@@ -84,6 +84,19 @@
   .cloud{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;padding:16px 8px;margin-top:8px;border:1px solid var(--line);border-radius:12px;min-height:200px;justify-content:center}
   .cloud button{border:0;background:transparent;font-family:inherit;color:var(--accent);padding:2px 4px;border-radius:6px;cursor:pointer;line-height:1.1}
   .cloud button:hover{background:var(--soft)}
+  /* 測試台（只在 ?userId= 模式出現） */
+  .bench{margin-top:14px;border:1px dashed #B9A7D9;border-radius:12px;padding:12px;background:#FAF8FF}
+  .bench h2{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+  .bench .row{display:flex;gap:6px;margin-top:6px}
+  .bench input,.bench select{font:inherit;font-size:13px;padding:8px 10px;border:1px solid #C9C9C9;border-radius:8px;min-width:0;background:#fff}
+  .bench input{flex:1}
+  .bench .ver button{font-size:12px;padding:4px 8px;border-radius:12px;border:1px solid #C9C9C9;background:#fff;font-family:inherit}
+  .bench .ver button[aria-pressed="true"]{background:#6B4FA3;border-color:#6B4FA3;color:#fff;font-weight:700}
+  .bench .res{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;line-height:1.5}
+  .bench .res .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .bench .res .opts button{font:inherit;font-size:12px;padding:6px 10px;border-radius:14px;border:1px solid var(--accent);background:#fff;color:var(--accent)}
+  .bench .res .opts button.pri{background:var(--accent);color:#fff}
+  .bench .hint{font-size:12px;color:var(--muted);margin:0}
   .empty{padding:40px 16px;text-align:center;color:var(--muted);font-size:14px}
   .bot{display:flex;gap:10px;margin-top:16px;align-items:flex-start}
   .avatar{flex:0 0 32px;height:32px;border-radius:16px;background:var(--accent);display:flex;align-items:center;justify-content:center}
@@ -119,6 +132,14 @@
     <div class="stat"><b id="sTotal">–</b><span>筆收藏</span></div>
     <div class="stat"><b id="sUnread">–</b><span>筆還沒看</span></div>
     <div class="stat warn" id="sPendBox"><b id="sPend">–</b><span>筆待整理</span></div>
+  </div>
+
+  <div class="bench" id="bench" hidden>
+    <h2><span>測試台（不用開 LINE）</span><span class="ver"><button type="button" data-v="A">A 版</button> <button type="button" data-v="B">B 版</button></span></h2>
+    <p class="hint">貼連結＋順手幾個字，走的是跟 LINE 一樣的分類和記錄。A 版不問、B 版不確定時會問。</p>
+    <div class="row"><input id="bUrl" type="url" placeholder="https://…（貼連結）"></div>
+    <div class="row"><input id="bNote" type="text" placeholder="順手打幾個字（可留白）"><button type="button" class="btn pri" id="bSave">存</button></div>
+    <div class="res" id="bRes" hidden></div>
   </div>
 
   <div class="crumbs" id="crumbs"></div>
@@ -184,7 +205,62 @@ async function main() {
     } catch (e) { $('#who').textContent = 'LIFF 初始化失敗：' + e.message; return; }
   }
   $('#who').textContent = USER.displayName || '';
+  if (qs.get('userId')) initBench();
   await load();
+}
+
+// ====== 測試台：不經 LINE 直接存一筆（只在 ?userId= 模式） ======
+let VERSION_NOW = '';
+async function initBench() {
+  const b = $('#bench'); b.hidden = false;
+  try { const d = await api('action=version'); if (d.ok) setVer(d.version); } catch (e) {}
+  b.querySelectorAll('.ver button').forEach(x => x.addEventListener('click', async () => {
+    const d = await api('action=version&v=' + x.dataset.v); if (d.ok) { setVer(d.version); toast('切到 ' + d.version + ' 版'); }
+  }));
+  $('#bSave').addEventListener('click', benchSave);
+  $('#bUrl').addEventListener('keydown', e => { if (e.key === 'Enter') benchSave(); });
+}
+function setVer(v) { VERSION_NOW = v; document.querySelectorAll('#bench .ver button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === v))); }
+async function benchSave(force) {
+  const url = $('#bUrl').value.trim(), note = $('#bNote').value.trim();
+  if (!/^https?:\/\//.test(url)) { toast('要先貼一個 http 開頭的連結'); return; }
+  const res = $('#bRes'); res.hidden = false; res.innerHTML = '存檔中…（抓網頁＋問 AI，約 5～10 秒）';
+  $('#bSave').disabled = true;
+  try {
+    const d = await api(`action=save&url=${encodeURIComponent(url)}&note=${encodeURIComponent(note)}${force ? '&force=1' : ''}`);
+    if (!d.ok) throw new Error(d.error || '失敗');
+    if (d.duplicate) {
+      res.innerHTML = `這篇 ${esc(d.duplicate.savedAt)} 就存過了，放在「${esc(d.duplicate.big)} › ${esc(d.duplicate.small)}」。<div class="opts"><button type="button" id="bForce">還是再存一次</button></div>`;
+      res.querySelector('#bForce').addEventListener('click', () => benchSave(true));
+      return;
+    }
+    showBenchItem(d.item, d);
+    $('#bUrl').value = ''; $('#bNote').value = '';
+    await load();
+  } catch (e) { res.innerHTML = '存失敗：' + esc(e.message); }
+  finally { $('#bSave').disabled = false; }
+}
+function showBenchItem(it, d) {
+  const res = $('#bRes');
+  let html = `<b>${esc(it.title)}</b><br>${it.summary ? esc(it.summary) + '<br>' : ''}主要分類：<b>${esc(it.big)} › ${esc(it.small)}</b>` +
+    (it.tags && it.tags.length ? `<div class="chips" style="margin-top:4px">${it.tags.map(t => `<span class="chip">#${esc(t)}</span>`).join('')}</div>` : '') +
+    (d && d.confidence != null ? `<div class="m" style="color:var(--muted);font-size:12px;margin-top:4px">AI 信心 ${Math.round(d.confidence * 100)}%${d.asked ? '（B 版：低於 80%，所以問你）' : ''}</div>` : '');
+  if (d && d.asked) {
+    html += `<div style="margin-top:8px">${esc(d.reason || '這篇我不太確定要放哪')}。要放哪？</div><div class="opts">` +
+      d.options.map((o, i) => `<button type="button" class="${i === 0 ? 'pri' : ''}" data-big="${esc(o.big)}" data-small="${esc(o.small)}" data-how="${o.flag === 'new' ? 'new' : 'picked'}">${esc(o.label)}</button>`).join('') +
+      `<button type="button" data-how="auto" data-big="${esc(it.big)}" data-small="${esc(it.small)}">你決定就好</button></div>` +
+      `<div class="row" style="margin-top:8px"><select id="bBig">${BIGS.map(b => `<option ${b === it.big ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select><input id="bSmall" placeholder="自己取名" style="flex:1"><button type="button" class="btn" id="bNamed">用這個</button></div>`;
+  }
+  res.innerHTML = html;
+  const answer = async (big, small, how) => {
+    res.innerHTML = '記錄中…';
+    const r = await api(`action=answer&id=${it.id}&big=${encodeURIComponent(big)}&small=${encodeURIComponent(small)}&how=${how}`);
+    if (!r.ok) { res.innerHTML = '失敗：' + esc(r.error); return; }
+    showBenchItem(r.item, null); toast(how === 'auto' ? '之後都讓 AI 決定（自動模式）' : '分好了'); await load();
+  };
+  res.querySelectorAll('.opts button').forEach(b => b.addEventListener('click', () => answer(b.dataset.big, b.dataset.small, b.dataset.how)));
+  const named = res.querySelector('#bNamed');
+  if (named) named.addEventListener('click', () => { const sm = res.querySelector('#bSmall').value.trim(); if (!sm) { toast('先打名字'); return; } answer(res.querySelector('#bBig').value, sm, 'named'); });
 }
 
 async function load() {
