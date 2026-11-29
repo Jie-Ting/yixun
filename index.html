@@ -21,7 +21,22 @@
   .seg button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;padding:8px 0;border-radius:8px}
   .seg button[aria-pressed="true"]{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.12)}
   .tabs{margin-top:14px}
-  .range{margin-top:10px}
+  /* 時間軸：一格一週，高度＝那週存的筆數；點一格只看那週 */
+  .timeline{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px 8px;background:#fff}
+  .tl-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink);min-height:26px}
+  .tl-head span{font-weight:600}
+  .tl-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-top:6px}
+  .tl-scroll::-webkit-scrollbar{display:none}
+  .tl-bars{display:flex;align-items:flex-end;gap:4px;height:48px;min-width:100%}
+  .tl-bars button{flex:1 0 22px;max-width:40px;height:100%;border:0;background:transparent;padding:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;cursor:pointer;position:relative;font:inherit}
+  .tl-bars b{display:block;border-radius:4px 4px 2px 2px;background:#C9D7E6;min-height:3px;transition:height .25s,background .15s}
+  .tl-bars button.cur b{background:#2E5C8A}
+  .tl-bars button.sel b{background:var(--warm)}
+  .tl-bars button.zero b{background:transparent;border-top:2px dotted #D5D5D5;min-height:0;height:0!important}
+  .tl-bars button .n{position:absolute;top:-2px;left:0;right:0;text-align:center;font-size:10px;color:var(--muted);opacity:0;transition:opacity .15s}
+  .tl-bars button.sel .n,.tl-bars button.cur .n{opacity:1}
+  .tl-months{display:flex;gap:4px;font-size:10px;color:var(--muted);margin-top:4px;min-height:14px;overflow:hidden}
+  .tl-months span{flex:1 0 22px;max-width:40px;text-align:center;white-space:nowrap}
   .stats{display:flex;gap:8px;margin-top:12px}
   .stat{flex:1;background:var(--soft);border-radius:10px;padding:10px 12px}
   .stat b{display:block;font-size:20px}
@@ -32,17 +47,32 @@
   .crumbs button:disabled{color:var(--ink);font-weight:700}
   .crumbs .sep{color:#AAA}
   .crumbs .back{margin-left:auto;border:1px solid #D5D5D5;color:var(--ink);padding:4px 10px;border-radius:14px}
-  #map{position:relative;width:100%;height:400px;margin-top:8px;overflow:hidden;border-radius:12px}
-  #map.wall{height:auto;min-height:200px;overflow:visible}
-  .cell{position:absolute;border-radius:10px;padding:10px;overflow:hidden;cursor:pointer;border:0;text-align:left;font:inherit;color:var(--ink);display:flex;flex-direction:column;justify-content:flex-end;transition:transform .12s}
-  .cell:active{transform:scale(.98)}
-  .cell .nm{font-weight:700;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .cell .ct{font-size:12px;opacity:.85}
-  .cell .ct2{font-size:11px;opacity:.75}
-  .cell.unread{border:1px dashed #9A9A9A;background:var(--grey)!important;color:#5A5A5A}
-  .cell.pendingbox{background:#F0F0F0;border:1px dashed #B0B0B0;color:#5A5A5A;justify-content:flex-start;align-items:center;flex-direction:row;gap:10px}
-  .cell.pendingbox .nm{flex:0 0 auto}
-  .cell.pendingbox .ct{flex:1 1 0;white-space:normal;line-height:1.3}
+  #mapbox{position:relative;width:100%;height:420px;margin-top:8px;overflow:hidden;border-radius:12px}
+  #mapbox.wall{height:auto;min-height:200px;overflow:visible}
+  .cell{position:absolute;border-radius:14px;padding:12px;overflow:hidden;cursor:pointer;border:0;text-align:left;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:6px;transition:transform .12s,box-shadow .12s;background:var(--tint);box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}
+  .cell:active{transform:scale(.985)}
+  .cell .hd{display:flex;justify-content:space-between;align-items:center;gap:6px;flex:0 0 auto}
+  .cell .nm{font-weight:700;font-size:15px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dark)}
+  .cell .pill{font-size:11px;font-weight:600;padding:2px 7px;border-radius:9px;background:rgba(255,255,255,.75);color:var(--dark);white-space:nowrap;flex:0 0 auto}
+  .cell .pill.warm{background:#FFF1E0;color:#9A4F0C}
+  .cell .mosaic{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));grid-auto-rows:38px;gap:4px;overflow:hidden;align-content:start;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+  .cell .mosaic img,.cell .mosaic i{display:block;width:100%;height:100%;object-fit:cover;border-radius:7px;background:rgba(255,255,255,.6)}
+  .cell .mosaic i{font-style:normal;font-size:10px;color:var(--dark);opacity:.7;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:2px;text-align:center;line-height:1.15}
+  .cell .mosaic img.unread,.cell .mosaic i.unread{opacity:.45;filter:grayscale(.6)}
+  .cell .ft{flex:0 0 auto;display:flex;align-items:baseline;gap:4px;color:var(--dark);margin-top:auto}
+  .cell .big{font-size:28px;font-weight:800;line-height:1;letter-spacing:-.5px}
+  .cell .unit{font-size:12px;opacity:.8}
+  .cell .bar{flex:0 0 auto;height:4px;border-radius:2px;background:rgba(255,255,255,.7);overflow:hidden}
+  .cell .bar b{display:block;height:100%;background:var(--accent);border-radius:2px}
+  .cell.tiny{padding:8px;gap:2px}
+  .cell.tiny .big{font-size:18px}
+  .cell.allunread{box-shadow:inset 0 0 0 1.5px var(--accent);background:#fff}
+  .cell.allunread .mosaic img,.cell.allunread .mosaic i{opacity:.5}
+  .cell.pendingbox{background:#F4F4F4;box-shadow:inset 0 0 0 1px #D8D8D8;color:#555;flex-direction:row;align-items:center;gap:10px;padding:0 14px;border-radius:12px}
+  .cell.pendingbox .nm{color:#555;flex:0 0 auto}
+  .cell.pendingbox .pill{background:#E4E4E4;color:#444}
+  .cell.pendingbox .hint{flex:1 1 0;font-size:12px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cell.pendingbox .chev{color:#999;font-size:18px;flex:0 0 auto}
   .zoomer{position:absolute;border-radius:10px;transition:left .28s ease,top .28s ease,width .28s ease,height .28s ease,opacity .2s ease;pointer-events:none;z-index:5}
   .fadein{animation:fi .25s ease both}
   @keyframes fi{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
@@ -98,72 +128,213 @@
   .bench .res .opts button.pri{background:var(--accent);color:#fff}
   .bench .hint{font-size:12px;color:var(--muted);margin:0}
   .empty{padding:40px 16px;text-align:center;color:var(--muted);font-size:14px}
+  /* 對話區 */
+  .chat{margin-top:18px;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+  .chat-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700}
+  .chat-head .hint{font-weight:400;color:var(--muted);font-size:11px;text-align:right}
+  .thread{overflow-y:auto;padding:12px 0 4px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+  .thread>*{flex-shrink:0}
+  .msg{display:flex;gap:8px;align-items:flex-end;max-width:100%}
+  .msg.me{justify-content:flex-end}
+  .msg .bubble{max-width:82%;white-space:pre-wrap;word-break:break-word}
+  .msg.me .bubble{background:var(--accent);color:#fff;border-radius:14px 4px 14px 14px}
+  .msg .bubble a{color:inherit;text-decoration:underline}
+  .msg.typing .bubble{color:var(--muted);letter-spacing:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .msg .chips{margin:0 0 0 42px}
+  .chipbtn{font:inherit;font-size:12px;padding:6px 11px;border-radius:15px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer}
+  .chipbtn:active{background:var(--soft)}
+  .chat-quick{display:flex;gap:6px;flex-wrap:wrap;padding:6px 12px 0}
+  .chat .search{margin:8px 12px 12px}
+  /* 對話裡的卡片 */
+  .ccard{margin-left:42px;max-width:88%;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .ccard .ch{display:flex;gap:10px;padding:10px;cursor:pointer}
+  .ccard .ch img,.ccard .ch .ph{width:64px;height:64px;border-radius:8px;object-fit:cover;background:#EEE;flex:0 0 64px;display:flex;align-items:center;justify-content:center;color:#999;font-size:11px}
+  .ccard .ct{min-width:0;display:flex;flex-direction:column;gap:3px}
+  .ccard .ct .k{font-size:11px;color:var(--accent);font-weight:700}
+  .ccard .ct .t{font-size:13px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .ccard .ct .s{font-size:12px;color:#444;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .ccard .ct .m{font-size:11px;color:var(--muted)}
+  .ccard .cb{display:flex;gap:6px;padding:0 10px 10px;flex-wrap:wrap}
+  .ccard .cb a,.ccard .cb button{font:inherit;font-size:12px;padding:5px 10px;border-radius:13px;border:1px solid #C9C9C9;background:#fff;color:#333;text-decoration:none;cursor:pointer}
+  .ccard .cb .pri{background:var(--accent);border-color:var(--accent);color:#fff}
+  .clist{margin-left:42px;display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;max-width:calc(100% - 42px)}
+  .clist::-webkit-scrollbar{display:none}
+  .clist .ccard{margin:0;flex:0 0 240px;max-width:240px}
   .bot{display:flex;gap:10px;margin-top:16px;align-items:flex-start}
   .avatar{flex:0 0 32px;height:32px;border-radius:16px;background:var(--accent);display:flex;align-items:center;justify-content:center}
   .bubble{background:var(--soft);border-radius:4px 14px 14px 14px;padding:12px 14px;font-size:14px;line-height:1.5}
   .search{display:flex;gap:8px;align-items:center;margin-top:12px}
+  .search button:disabled{opacity:.5}
   .search input{flex:1 1 0;height:44px;border:1px solid #D5D5D5;border-radius:22px;padding:0 16px;font-size:14px;font-family:inherit;color:#1E1E1E;background:#fff;min-width:0}
   .search button{flex:0 0 44px;height:44px;border:0;border-radius:22px;background:#1E1E1E;display:flex;align-items:center;justify-content:center}
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1E1E1E;color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
   .toast.show{opacity:1}
+  .toast button{margin-left:10px;border:0;background:#fff;color:#1E1E1E;font:inherit;font-size:13px;font-weight:700;padding:4px 10px;border-radius:12px}
+  .acts .danger{color:#B3261E;border-color:#E5B4B0}
+  .acts .danger.confirm{background:#B3261E;border-color:#B3261E;color:#fff}
+
+  /* ===== 版面：上方 app bar、手機底部導覽、電腦頂部導覽 ===== */
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .appbar{position:sticky;top:0;z-index:8;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.2) blur(8px);border-bottom:1px solid var(--line)}
+  .appbar-in{max-width:560px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+  .brand{display:flex;align-items:baseline;gap:8px;flex:1 1 auto;min-width:0}
+  .brand b{font-size:20px;letter-spacing:1px}
+  .brand .sub{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .more{border:0;background:#F0F0F0;width:34px;height:34px;border-radius:17px;font-size:18px;line-height:1;cursor:pointer;flex:0 0 auto}
+  .nav a{text-decoration:none;color:var(--muted);font-size:14px}
+  .nav a[aria-current="page"]{color:var(--accent);font-weight:700}
+  .nav-top{display:none;gap:4px}
+  .nav-top a{padding:6px 12px;border-radius:16px}
+  .nav-top a[aria-current="page"]{background:var(--soft)}
+  .nav-bottom{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+  .nav-bottom a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:4px 14px;min-width:64px}
+  .nav-bottom svg{width:22px;height:22px;fill:currentColor}
+  @media (min-width:720px){
+    body{padding-bottom:40px}
+    .appbar-in{max-width:760px}
+    .wrap{max-width:760px}
+    .nav-top{display:flex}
+    .nav-bottom{display:none}
+  }
+  .wrap{padding-top:14px}
+  .page{animation:fi .2s ease both}
+  .h2{font-size:15px;margin:18px 0 8px}
+  .muted{color:var(--muted);font-weight:400}
+  .small{font-size:12px}
+  /* 今天 */
+  .hello{display:flex;gap:10px;align-items:flex-start}
+  .today-acts{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0 42px}
+  .rowbtns{display:flex;gap:8px;margin-top:8px}
+  .rows{display:flex;flex-direction:column;gap:8px}
+  .row{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:var(--ink);width:100%}
+  .row img,.row .ph{width:52px;height:52px;border-radius:8px;object-fit:cover;background:#EEE;flex:0 0 52px;display:flex;align-items:center;justify-content:center;color:#999;font-size:11px}
+  .row .rt{min-width:0;flex:1 1 auto}
+  .row .t{font-size:14px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .row .m{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .dot{width:8px;height:8px;border-radius:4px;background:var(--warm);flex:0 0 8px}
+  .row .dot.seen{background:#D5D5D5}
+  .row input[type=checkbox]{width:20px;height:20px;flex:0 0 20px;accent-color:var(--accent)}
+  /* 清單 */
+  .filters{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .filters::-webkit-scrollbar{display:none}
+  .filters button{flex:0 0 auto;font:inherit;font-size:13px;padding:6px 12px;border-radius:16px;border:1px solid #D5D5D5;background:#fff;color:var(--ink);cursor:pointer}
+  .filters button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .listbar{display:flex;gap:6px;margin:10px 0}
+  .listbar input{flex:1 1 0;min-width:0;height:36px;border:1px solid #D5D5D5;border-radius:18px;padding:0 14px;font:inherit;font-size:13px}
+  .bulk{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--soft);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13px}
+  .bulk select,.bulk input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid #C9C9C9;border-radius:8px;min-width:0}
+  .bulk input{flex:1 1 80px}
+  .btn.danger{color:#B3261E;border-color:#E5B4B0}
+  /* 對話頁：滿版 */
+  .page-chat{display:flex;flex-direction:column;height:calc(100dvh - 58px - 64px - env(safe-area-inset-bottom) - 14px)}
+  @media (min-width:720px){.page-chat{height:calc(100dvh - 58px - 40px - 14px)}}
+  .page-chat .thread{flex:1 1 auto;max-height:none;min-height:0}
+  .page-chat .search{margin:8px 0 0}
+  /* ⋯ 選單 */
+  .menu{position:fixed;inset:0;z-index:12}
+  .menu-bg{position:absolute;inset:0;background:rgba(0,0,0,.25)}
+  .menu-box{position:absolute;top:56px;right:16px;width:min(320px,calc(100% - 32px));background:#fff;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.18);padding:6px 0;animation:fi .15s ease both}
+  .menu-item{display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:14px;flex-wrap:wrap}
+  .menu-item .btn{margin-left:auto}
+  .menu-item .btn+.btn{margin-left:0}
+  .menu-item .ver{margin-left:auto;display:flex;gap:4px}
+  .menu-item .ver .btn[aria-pressed="true"]{background:#6B4FA3;border-color:#6B4FA3;color:#fff;font-weight:700}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   @media (prefers-reduced-motion:reduce){.zoomer,.fadein,.sheet,.cell{transition:none;animation:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <h1>我的收藏地圖</h1>
-    <span class="sub" id="who">載入中…</span>
+<header class="appbar">
+  <div class="appbar-in">
+    <div class="brand"><b>憶尋</b><span id="who" class="sub">載入中…</span></div>
+    <nav class="nav nav-top" aria-label="主選單">
+      <a href="#today" data-page="today">今天</a><a href="#map" data-page="map">地圖</a><a href="#list" data-page="list">清單</a><a href="#chat" data-page="chat">對話</a>
+    </nav>
+    <button type="button" class="more" id="moreBtn" aria-label="更多">⋯</button>
   </div>
-  <p class="sub">點一區放大；格子越大存越多，灰色＝存了還沒看</p>
+</header>
 
-  <div class="seg tabs" role="tablist" aria-label="檢視">
-    <button data-tab="map" aria-pressed="true">地圖</button>
-    <button data-tab="tags" aria-pressed="false">標籤</button>
-  </div>
-  <div class="seg range" role="group" aria-label="時間範圍">
-    <button data-range="7" aria-pressed="false">一週</button>
-    <button data-range="30" aria-pressed="true">一個月</button>
-    <button data-range="365" aria-pressed="false">一年</button>
-  </div>
+<main class="wrap">
+  <!-- 今天 -->
+  <section class="page" id="page-today" hidden>
+    <div class="hello"><div class="avatar" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 13c1 1.5 2.5 2 4 2s3-.5 4-2"/><circle cx="9" cy="10" r="1" fill="#fff"/><circle cx="15" cy="10" r="1" fill="#fff"/></svg></div><div class="bubble" id="todaySentence">…</div></div>
+    <div class="today-acts" id="todayActs"></div>
+    <div class="stats" id="todayStats"></div>
+    <h2 class="h2">存了還沒看 <span class="muted" id="unreadCount"></span></h2>
+    <div class="rows" id="todayUnread"></div>
+    <div class="rowbtns"><button type="button" class="btn" id="randomBtn">抽一張</button><button type="button" class="btn" id="moreUnread">看全部沒看的</button></div>
+    <h2 class="h2">這週存了什麼</h2>
+    <div class="rows" id="todayWeek"></div>
+  </section>
 
-  <div class="stats">
-    <div class="stat"><b id="sTotal">–</b><span>筆收藏</span></div>
-    <div class="stat"><b id="sUnread">–</b><span>筆還沒看</span></div>
-    <div class="stat warn" id="sPendBox"><b id="sPend">–</b><span>筆待整理</span></div>
-  </div>
-
-  <div class="bench" id="bench" hidden>
-    <h2><span>測試台（不用開 LINE）</span><span class="ver"><button type="button" data-v="A">A 版</button> <button type="button" data-v="B">B 版</button></span></h2>
-    <p class="hint">貼連結＋順手幾個字，走的是跟 LINE 一樣的分類和記錄。A 版不問、B 版不確定時會問。</p>
-    <div class="row"><input id="bUrl" type="url" placeholder="https://…（貼連結）"></div>
-    <div class="row"><input id="bNote" type="text" placeholder="順手打幾個字（可留白）"><button type="button" class="btn pri" id="bSave">存</button></div>
-    <div class="res" id="bRes" hidden></div>
-  </div>
-
-  <div class="crumbs" id="crumbs"></div>
-  <div id="map"></div>
-  <div id="cloud" class="cloud" hidden></div>
-
-  <div class="legend">
-    <span id="legendText">點格子可以一層一層放大</span>
-    <button id="exportBtn" type="button" class="btn">匯出 CSV</button>
-  </div>
-
-  <div class="search">
-    <label for="ask" class="sr">想找什麼</label>
-    <input id="ask" type="text" placeholder="想找什麼？用口語描述也可以">
-    <button id="askBtn" type="button" aria-label="搜尋">
-      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-    </button>
-  </div>
-
-  <div class="bot">
-    <div class="avatar" aria-hidden="true">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 13c1 1.5 2.5 2 4 2s3-.5 4-2"/><circle cx="9" cy="10" r="1" fill="#fff"/><circle cx="15" cy="10" r="1" fill="#fff"/></svg>
+  <!-- 地圖 -->
+  <section class="page" id="page-map" hidden>
+    <div class="seg tabs" role="tablist" aria-label="檢視">
+      <button data-tab="map" aria-pressed="true">地圖</button>
+      <button data-tab="tags" aria-pressed="false">標籤</button>
     </div>
-    <div class="bubble" id="sentence">…</div>
+    <div class="stats">
+      <div class="stat"><b id="sTotal">–</b><span>筆收藏</span></div>
+      <div class="stat"><b id="sUnread">–</b><span>筆還沒看</span></div>
+      <div class="stat warn" id="sPendBox"><b id="sPend">–</b><span>筆待整理</span></div>
+    </div>
+    <div class="timeline" id="timeline" aria-label="時間軸">
+      <div class="tl-head"><span id="tlLabel">到目前為止</span><button type="button" id="tlReset" class="btn" hidden>看全部</button></div>
+      <div class="tl-scroll" id="tlScroll"><div class="tl-bars" id="tlBars"></div></div>
+      <div class="tl-months" id="tlMonths"></div>
+    </div>
+    <div class="crumbs" id="crumbs"></div>
+    <div id="mapbox"></div>
+    <div id="cloud" class="cloud" hidden></div>
+    <div class="legend"><span id="legendText">點格子可以一層一層放大</span></div>
+  </section>
+
+  <!-- 清單 -->
+  <section class="page" id="page-list" hidden>
+    <div class="filters" id="listFilters"></div>
+    <div class="listbar">
+      <input id="listSearch" type="search" placeholder="搜標題、重點、標籤…" aria-label="搜尋清單">
+      <button type="button" class="btn" id="sortBtn">新 → 舊</button>
+      <button type="button" class="btn" id="selectBtn">選取</button>
+    </div>
+    <div class="bulk" id="bulk" hidden>
+      <span id="bulkCount">已選 0 筆</span>
+      <select id="bulkBig"></select><input id="bulkSmall" list="smallList" placeholder="小區"><button type="button" class="btn pri" id="bulkRecat">改分類</button>
+      <button type="button" class="btn danger" id="bulkDel">刪除</button>
+    </div>
+    <datalist id="smallList"></datalist>
+    <div class="rows" id="listRows"></div>
+  </section>
+
+  <!-- 對話 -->
+  <section class="page page-chat" id="page-chat" hidden>
+    <div class="thread" id="thread"></div>
+    <form class="search" id="chatForm">
+      <label for="ask" class="sr">跟憶尋說</label>
+      <input id="ask" type="text" placeholder="貼連結、找東西、或打「說明」…" autocomplete="off">
+      <button id="askBtn" type="submit" aria-label="送出">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </form>
+  </section>
+</main>
+
+<nav class="nav nav-bottom" aria-label="主選單">
+  <a href="#today" data-page="today"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>今天</a>
+  <a href="#map" data-page="map"><svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></svg>地圖</a>
+  <a href="#list" data-page="list"><svg viewBox="0 0 24 24"><path d="M4 5h16v3H4zM4 10.5h16v3H4zM4 16h16v3H4z"/></svg>清單</a>
+  <a href="#chat" data-page="chat"><svg viewBox="0 0 24 24"><path d="M4 4h16v11H8l-4 4z"/></svg>對話</a>
+</nav>
+
+<!-- ⋯ 選單 -->
+<div class="menu" id="menu" hidden>
+  <div class="menu-bg" id="menuBg"></div>
+  <div class="menu-box">
+    <div class="menu-item" id="mDigest"><span>週報<br><span class="muted small">每週日 20:00 寄到 LINE</span></span><span class="ver"><button type="button" class="btn" id="digestOn">開啟</button><button type="button" class="btn" id="digestOff">關閉</button></span></div>
+    <div class="menu-item"><span>匯出 CSV</span><button type="button" class="btn" id="exportBtn">下載</button></div>
+    <div class="menu-item" id="mVer" hidden>研究版本 <span class="ver"><button type="button" class="btn" data-v="A">A 版</button><button type="button" class="btn" data-v="B">B 版</button></span></div>
+    <div class="menu-item muted small" id="mAbout">憶尋 · 看見自己的收藏</div>
   </div>
 </div>
 
@@ -179,14 +350,31 @@ const LIFF_ID = '2012381635-dXfpUtjN';                 // 例：2001234567-AbCdE
 const API_URL = 'https://script.google.com/macros/s/AKfycbykjzirlcHc1F0KvCUMV3nymcGD3sImDyBxDWR0OZzLGs9lgHjy9WKEuG-ay1m9mqQF7w/exec';         // 例：https://script.google.com/macros/s/AKfy.../exec
 /* ========================= */
 
-const BIG_COLOR = { '知識與學習': '#2E5C8A', '生活與實用': '#8FC4A8', '娛樂與文化': '#F2A95A', '時事與社會': '#B9A7D9' };
-const BIG_TEXT  = { '知識與學習': '#FFFFFF', '生活與實用': '#12301F', '娛樂與文化': '#3A2308', '時事與社會': '#2A1F45' };
-let ALL = [], BIGS = Object.keys(BIG_COLOR), PENDING = '待整理', RANGE = 30, USER = null, TAB = 'map';
+// 每個大區：強調色、深字色、淺底色
+const THEME = {
+  '知識與學習': { accent: '#2E5C8A', dark: '#1F3F60', tint: '#E3ECF6' },
+  '生活與實用': { accent: '#2F7A5B', dark: '#1E5440', tint: '#E2F1E8' },
+  '娛樂與文化': { accent: '#D07A2B', dark: '#7A4210', tint: '#FBEBDB' },
+  '時事與社會': { accent: '#6B4FA3', dark: '#45306E', tint: '#ECE7F6' },
+};
+const themeOf = b => THEME[b] || { accent: '#777', dark: '#444', tint: '#F0F0F0' };
+const applyTheme = (el, b) => { const t = themeOf(b); el.style.setProperty('--accent', t.accent); el.style.setProperty('--dark', t.dark); el.style.setProperty('--tint', t.tint); };
+// 縮圖馬賽克（沒圖的用淡色小磚，寫標題前兩個字）
+const mosaicHTML = (list, max) => `<div class="mosaic">` + list.slice(0, max).map(it => it.image
+  ? `<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" class="${it.openedAt ? '' : 'unread'}" onerror="this.outerHTML='<i class=&quot;${it.openedAt ? '' : 'unread'}&quot;>${esc((it.title || '').slice(0, 2))}</i>'">`
+  : `<i class="${it.openedAt ? '' : 'unread'}">${esc((it.title || '').slice(0, 2))}</i>`).join('') + `</div>`;
+const barHTML = (read, n) => `<div class="bar" aria-hidden="true"><b style="width:${n ? Math.round(read / n * 100) : 0}%"></b></div>`;
+let ALL = [], BIGS = Object.keys(THEME), PENDING = '待整理', WEEK = null /* 選到的那週（週一 0 點的時間戳）；null = 全部 */, USER = null, TAB = 'map';
 // 目前位置：{level:1} | {level:2,big} | {level:3,big,small} | {level:3,pending:true} | {level:3,tag} | {level:3,search:q,items}
 let POS = { level: 1 };
 
 const $ = s => document.querySelector(s);
-const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); };
+let toastTimer = null;
+const toast = (m, action) => {
+  const t = $('#toast'); t.innerHTML = esc(m) + (action ? ` <button type="button" id="toastAct">${esc(action.label)}</button>` : '');
+  if (action) { t.querySelector('#toastAct').addEventListener('click', () => { t.classList.remove('show'); action.run(); }); t.style.pointerEvents = 'auto'; } else t.style.pointerEvents = 'none';
+  t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), action ? 5000 : 1800);
+};
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = d => `${d.getMonth() + 1}/${d.getDate()}`;
 const fmtFull = d => `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -205,63 +393,47 @@ async function main() {
     } catch (e) { $('#who').textContent = 'LIFF 初始化失敗：' + e.message; return; }
   }
   $('#who').textContent = USER.displayName || '';
-  if (qs.get('userId')) initBench();
+  initMenu(!!qs.get('userId'));
+  // 進來要落在哪頁：LINE 按鈕帶 ?p=map → 地圖；自己開網址 → 今天
+  const want = qs.get('p') || (location.hash || '').slice(1) || ((window.liff && liff.isInClient && liff.isInClient()) ? 'map' : 'today');
+  showPage(PAGES.includes(want) ? want : 'today', true);
+  if (qs.get('f') === 'pending') LIST.filter = 'pending';
   await load();
 }
 
-// ====== 測試台：不經 LINE 直接存一筆（只在 ?userId= 模式） ======
-let VERSION_NOW = '';
-async function initBench() {
-  const b = $('#bench'); b.hidden = false;
-  try { const d = await api('action=version'); if (d.ok) setVer(d.version); } catch (e) {}
-  b.querySelectorAll('.ver button').forEach(x => x.addEventListener('click', async () => {
-    const d = await api('action=version&v=' + x.dataset.v); if (d.ok) { setVer(d.version); toast('切到 ' + d.version + ' 版'); }
-  }));
-  $('#bSave').addEventListener('click', benchSave);
-  $('#bUrl').addEventListener('keydown', e => { if (e.key === 'Enter') benchSave(); });
+// ====== 分頁 ======
+const PAGES = ['today', 'map', 'list', 'chat'];
+let PAGE = 'today';
+function showPage(name, silent) {
+  PAGE = name;
+  PAGES.forEach(pg => { $('#page-' + pg).hidden = pg !== name; });
+  document.querySelectorAll('.nav a').forEach(a => { if (a.dataset.page === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+  if (!silent) logEvent('page', name);
+  if (ALL.length || USER) render();
+  if (name === 'chat') setTimeout(() => { scrollThread(); }, 50);
+  window.scrollTo({ top: 0 });
 }
-function setVer(v) { VERSION_NOW = v; document.querySelectorAll('#bench .ver button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === v))); }
-async function benchSave(force) {
-  const url = $('#bUrl').value.trim(), note = $('#bNote').value.trim();
-  if (!/^https?:\/\//.test(url)) { toast('要先貼一個 http 開頭的連結'); return; }
-  const res = $('#bRes'); res.hidden = false; res.innerHTML = '存檔中…（抓網頁＋問 AI，約 5～10 秒）';
-  $('#bSave').disabled = true;
-  try {
-    const d = await api(`action=save&url=${encodeURIComponent(url)}&note=${encodeURIComponent(note)}${force ? '&force=1' : ''}`);
-    if (!d.ok) throw new Error(d.error || '失敗');
-    if (d.duplicate) {
-      res.innerHTML = `這篇 ${esc(d.duplicate.savedAt)} 就存過了，放在「${esc(d.duplicate.big)} › ${esc(d.duplicate.small)}」。<div class="opts"><button type="button" id="bForce">還是再存一次</button></div>`;
-      res.querySelector('#bForce').addEventListener('click', () => benchSave(true));
-      return;
-    }
-    showBenchItem(d.item, d);
-    $('#bUrl').value = ''; $('#bNote').value = '';
-    await load();
-  } catch (e) { res.innerHTML = '存失敗：' + esc(e.message); }
-  finally { $('#bSave').disabled = false; }
-}
-function showBenchItem(it, d) {
-  const res = $('#bRes');
-  let html = `<b>${esc(it.title)}</b><br>${it.summary ? esc(it.summary) + '<br>' : ''}主要分類：<b>${esc(it.big)} › ${esc(it.small)}</b>` +
-    (it.tags && it.tags.length ? `<div class="chips" style="margin-top:4px">${it.tags.map(t => `<span class="chip">#${esc(t)}</span>`).join('')}</div>` : '') +
-    (d && d.confidence != null ? `<div class="m" style="color:var(--muted);font-size:12px;margin-top:4px">AI 信心 ${Math.round(d.confidence * 100)}%${d.asked ? '（B 版：低於 80%，所以問你）' : ''}</div>` : '');
-  if (d && d.asked) {
-    html += `<div style="margin-top:8px">${esc(d.reason || '這篇我不太確定要放哪')}。要放哪？</div><div class="opts">` +
-      d.options.map((o, i) => `<button type="button" class="${i === 0 ? 'pri' : ''}" data-big="${esc(o.big)}" data-small="${esc(o.small)}" data-how="${o.flag === 'new' ? 'new' : 'picked'}">${esc(o.label)}</button>`).join('') +
-      `<button type="button" data-how="auto" data-big="${esc(it.big)}" data-small="${esc(it.small)}">你決定就好</button></div>` +
-      `<div class="row" style="margin-top:8px"><select id="bBig">${BIGS.map(b => `<option ${b === it.big ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select><input id="bSmall" placeholder="自己取名" style="flex:1"><button type="button" class="btn" id="bNamed">用這個</button></div>`;
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (PAGES.includes(h) && h !== PAGE) showPage(h); });
+document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); showPage(a.dataset.page); }));
+
+// ====== ⋯ 選單 ======
+function initMenu(isTest) {
+  const menu = $('#menu');
+  $('#moreBtn').addEventListener('click', () => { menu.hidden = false; });
+  $('#menuBg').addEventListener('click', () => { menu.hidden = true; });
+  $('#digestOn').addEventListener('click', () => { menu.hidden = true; showPage('chat'); send('開啟週報'); });
+  $('#digestOff').addEventListener('click', () => { menu.hidden = true; showPage('chat'); send('關閉週報'); });
+  if (isTest) {
+    $('#mVer').hidden = false;
+    api('action=version').then(d => { if (d.ok) setVer(d.version); }).catch(() => {});
+    document.querySelectorAll('#mVer .btn').forEach(x => x.addEventListener('click', async () => {
+      const d = await api('action=version&v=' + x.dataset.v); if (d.ok) { setVer(d.version); toast('切到 ' + d.version + ' 版'); }
+    }));
   }
-  res.innerHTML = html;
-  const answer = async (big, small, how) => {
-    res.innerHTML = '記錄中…';
-    const r = await api(`action=answer&id=${it.id}&big=${encodeURIComponent(big)}&small=${encodeURIComponent(small)}&how=${how}`);
-    if (!r.ok) { res.innerHTML = '失敗：' + esc(r.error); return; }
-    showBenchItem(r.item, null); toast(how === 'auto' ? '之後都讓 AI 決定（自動模式）' : '分好了'); await load();
-  };
-  res.querySelectorAll('.opts button').forEach(b => b.addEventListener('click', () => answer(b.dataset.big, b.dataset.small, b.dataset.how)));
-  const named = res.querySelector('#bNamed');
-  if (named) named.addEventListener('click', () => { const sm = res.querySelector('#bSmall').value.trim(); if (!sm) { toast('先打名字'); return; } answer(res.querySelector('#bBig').value, sm, 'named'); });
+  api('action=ping').then(d => { if (d.version) $('#mAbout').textContent = '憶尋 ' + d.version + ' · 看見自己的收藏'; }).catch(() => {});
 }
+function setVer(v) { document.querySelectorAll('#mVer .btn').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === v))); }
 
 async function load() {
   if (USER.userId === 'demo') { applyData(demoData()); return; }
@@ -270,7 +442,7 @@ async function load() {
     if (!d.ok) throw new Error(d.error || '後端回傳錯誤');
     applyData(d);
   } catch (e) {
-    $('#sentence').textContent = '拿不到資料：' + e.message + '。請確認 API_URL 有填對、Apps Script 有發布成「所有人」。';
+    setOpener('拿不到資料：' + e.message + '。請確認 API_URL 有填對、Apps Script 有發布成「所有人」。');
   }
 }
 
@@ -281,9 +453,11 @@ function applyData(d) {
   render();
 }
 
-const inRange = () => { const since = Date.now() - RANGE * 86400000; return ALL.filter(it => it.savedAt.getTime() >= since); };
+const WEEK_MS = 7 * 86400000;
+const weekStart = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.getTime(); };   // 週一為一週開始
+const inRange = () => WEEK == null ? ALL.slice() : ALL.filter(it => weekStart(it.savedAt) === WEEK);
 const isPending = it => it.big === PENDING || it.status === 'pending' || BIGS.indexOf(it.big) < 0;
-const rangeLabel = () => RANGE === 7 ? '這一週' : RANGE === 30 ? '這 30 天' : '這一年';
+const rangeLabel = () => { if (WEEK == null) return '到目前為止'; const now = weekStart(new Date()); if (WEEK === now) return '這週'; if (WEEK === now - WEEK_MS) return '上週'; return fmt(new Date(WEEK)) + ' 那週'; };
 
 // ====== 總控：依 TAB 與 POS 畫畫面 ======
 function render(opts) {
@@ -295,9 +469,13 @@ function render(opts) {
   const pend = items.filter(isPending);
   $('#sPend').textContent = pend.length;
   $('#sPendBox').style.display = pend.length ? '' : 'none';
-  $('#sentence').textContent = sentence(items);
+  setOpener(sentence(ALL));
+  if (PAGE === 'today') { renderToday(); return; }
+  if (PAGE === 'list') { renderList(); return; }
+  if (PAGE !== 'map') return;
+  renderTimeline();
 
-  const map = $('#map'), cloud = $('#cloud');
+  const map = $('#mapbox'), cloud = $('#cloud');
   if (TAB === 'tags' && POS.level === 1) { map.hidden = true; cloud.hidden = false; renderCloud(items); renderCrumbs(); return; }
   cloud.hidden = true; map.hidden = false;
   renderCrumbs();
@@ -328,7 +506,7 @@ function renderCrumbs() {
     const back = document.createElement('button'); back.type = 'button'; back.className = 'back'; back.textContent = '‹ 回上一層';
     back.addEventListener('click', goBack); c.appendChild(back);
   }
-  $('#legendText').textContent = POS.level === 1 ? (TAB === 'tags' ? '字越大出現越多次，點標籤看跨區的收藏' : '點一區放大；格子越大存越多，灰色＝存了還沒看')
+  $('#legendText').textContent = POS.level === 1 ? (TAB === 'tags' ? '字越大出現越多次，點標籤看跨區的收藏' : '點一區放大；格子越大存越多，底下那條是看過的比例')
     : POS.level === 2 ? '點小區看裡面的收藏' : '點卡片看詳情';
 }
 
@@ -350,7 +528,7 @@ function goto(pos, anim, fromRect) {
 
 // 放大動畫：一個同色方塊從格子長到整張地圖，再換內容
 function zoomIn(rect, done) {
-  const map = $('#map');
+  const map = $('#mapbox');
   const z = document.createElement('div');
   z.className = 'zoomer';
   Object.assign(z.style, { left: rect.x + 'px', top: rect.y + 'px', width: rect.w + 'px', height: rect.h + 'px', background: rect.color });
@@ -363,65 +541,80 @@ function zoomIn(rect, done) {
 }
 
 // ====== Level 1：四大區＋待整理 ======
+// 面積照筆數，但開 0.75 次方壓一下，筆數少的時候不會一格吃掉整張
 function renderL1(items, anim) {
-  const map = $('#map'); map.className = ''; map.innerHTML = '';
+  const map = $('#mapbox'); map.className = ''; map.innerHTML = '';
   if (!items.length) { map.innerHTML = `<div class="empty">${rangeLabel()}還沒有收藏。<br>在 LINE 分享連結給憶尋，格子就會長出來。</div>`; return; }
   const pend = items.filter(isPending);
-  const W = map.clientWidth, H = map.clientHeight, GAP = 8, PH = pend.length ? 52 : 0;
-  const bigs = BIGS.map(b => { const list = items.filter(it => it.big === b); return { name: b, n: list.length, unread: list.filter(it => !it.openedAt).length }; });
-  const nonzero = bigs.filter(b => b.n > 0);
-  const totalN = nonzero.reduce((a, b) => a + b.n, 0);
-  const rects = squarify(nonzero.map(b => Math.max(b.n, totalN * 0.18)), 0, 0, W, H - PH - (PH ? GAP : 0));   // 每區至少佔一點面積，小區才看得到
-  nonzero.forEach((b, i) => {
-    const q = rects[i];
+  const W = map.clientWidth, H = map.clientHeight, GAP = 10, PH = pend.length ? 44 : 0;
+  const bigs = BIGS.map(b => { const list = items.filter(it => it.big === b).sort((a, c) => c.savedAt - a.savedAt); return { name: b, list, n: list.length, read: list.filter(it => it.openedAt).length }; }).filter(b => b.n > 0);
+  const weights = bigs.map(b => Math.pow(b.n, 0.6));
+  const wsum = weights.reduce((a, b) => a + b, 0);
+  const rects = squarify(weights.map(w => Math.max(w, wsum * 0.2)), 0, 0, W, H - PH - (PH ? GAP : 0));   // 每區至少兩成，字才放得下
+  bigs.forEach((b, i) => {
+    const q = rects[i], w = q.w - GAP, h = q.h - GAP;
     const cell = document.createElement('button');
-    cell.className = 'cell' + (anim ? ' fadein' : '');
-    Object.assign(cell.style, { left: (q.x + GAP / 2) + 'px', top: (q.y + GAP / 2) + 'px', width: Math.max(q.w - GAP, 8) + 'px', height: Math.max(q.h - GAP, 8) + 'px', background: BIG_COLOR[b.name], color: BIG_TEXT[b.name] });
-    const smallCell = q.h - GAP < 90;
-    cell.innerHTML = `<span class="nm" style="font-size:${smallCell ? 15 : 17}px">${esc(b.name)}</span><span class="ct">${b.n} 筆${smallCell ? (b.unread ? ' · ' + b.unread + ' 筆還沒看' : '') : ''}</span>` + (smallCell ? '' : `<span class="ct2">${b.unread ? b.unread + ' 筆還沒看' : '都看過了'}</span>`);
-    cell.setAttribute('aria-label', `${b.name}，${b.n} 筆`);
-    cell.addEventListener('click', () => goto({ level: 2, big: b.name }, 'in', { x: q.x + GAP / 2, y: q.y + GAP / 2, w: q.w - GAP, h: q.h - GAP, color: BIG_COLOR[b.name] }));
+    const tiny = h < 96 || w < 110;
+    cell.className = 'cell' + (tiny ? ' tiny' : '') + (anim ? ' fadein' : '');
+    applyTheme(cell, b.name);
+    Object.assign(cell.style, { left: (q.x + GAP / 2) + 'px', top: (q.y + GAP / 2) + 'px', width: Math.max(w, 8) + 'px', height: Math.max(h, 8) + 'px' });
+    const unread = b.n - b.read;
+    const cols = Math.max(1, Math.floor((w - 24 + 4) / 42)), rows = Math.max(0, Math.floor((h - 24 - 26 - 40) / 42));
+    cell.innerHTML =
+      `<div class="hd"><span class="nm">${esc(b.name)}</span></div>` +
+      (tiny || rows < 1 ? '' : mosaicHTML(b.list, cols * rows)) +
+      `<div class="ft"><span class="big">${b.n}</span><span class="unit">筆</span>${unread && w >= 120 ? (w < 150 ? `<span class="unit">· ${unread} 沒看</span>` : `<span class="pill warm" style="margin-left:auto">${unread} 還沒看</span>`) : ''}</div>` +
+      barHTML(b.read, b.n);
+    cell.setAttribute('aria-label', `${b.name}，${b.n} 筆，看過 ${b.read}`);
+    cell.addEventListener('click', () => goto({ level: 2, big: b.name }, 'in', { x: q.x + GAP / 2, y: q.y + GAP / 2, w, h, color: themeOf(b.name).tint }));
     map.appendChild(cell);
   });
-  // 四區都空、但有待整理的情況
-  if (!nonzero.length) map.innerHTML = `<div class="empty" style="height:${H - PH}px">四大區還是空的，先去整理待整理區。</div>`;
+  if (!bigs.length) map.innerHTML = `<div class="empty" style="height:${H - PH}px">四大區還是空的，先去整理待整理區。</div>`;
   if (pend.length) {
     const p = document.createElement('button');
     p.className = 'cell pendingbox' + (anim ? ' fadein' : '');
     Object.assign(p.style, { left: '0px', top: (H - PH) + 'px', width: W + 'px', height: PH + 'px' });
-    p.innerHTML = `<span class="nm">${esc(PENDING)}</span><span class="ct">${pend.length} 筆，四區放不進去的；在 LINE 打「整理」或點進來改分類</span>`;
-    p.addEventListener('click', () => goto({ level: 3, pending: true }, 'in', { x: 0, y: H - PH, w: W, h: PH, color: '#F0F0F0' }));
+    p.innerHTML = `<span class="nm">${esc(PENDING)}</span><span class="pill">${pend.length}</span><span class="hint">四區放不進去的，點進來改</span><span class="chev">›</span>`;
+    p.setAttribute('aria-label', `${PENDING}，${pend.length} 筆`);
+    p.addEventListener('click', () => goto({ level: 3, pending: true }, 'in', { x: 0, y: H - PH, w: W, h: PH, color: '#F4F4F4' }));
     map.appendChild(p);
   }
 }
 
-// ====== Level 2：某大區的小區 ======
+// ====== Level 2：某大區的小區（面積＝筆數） ======
 function renderL2(items, anim) {
-  const map = $('#map'); map.className = ''; map.innerHTML = '';
+  const map = $('#mapbox'); map.className = ''; map.innerHTML = '';
   const list = items.filter(it => it.big === POS.big);
   if (!list.length) { map.innerHTML = `<div class="empty">${rangeLabel()}這一區還沒有收藏。</div>`; return; }
   const bySmall = {};
   list.forEach(it => { (bySmall[it.small] = bySmall[it.small] || []).push(it); });
-  const kids = Object.keys(bySmall).map(s => ({ name: s, items: bySmall[s], n: bySmall[s].length, opened: bySmall[s].filter(it => it.openedAt).length })).sort((a, b) => b.n - a.n);
-  const W = map.clientWidth, H = map.clientHeight, GAP = 8;
-  const rects = squarify(kids.map(k => k.n), 0, 0, W, H);
+  const kids = Object.keys(bySmall).map(sName => ({ name: sName, items: bySmall[sName].sort((a, c) => c.savedAt - a.savedAt), n: bySmall[sName].length, read: bySmall[sName].filter(it => it.openedAt).length })).sort((a, b) => b.n - a.n);
+  const W = map.clientWidth, H = map.clientHeight, GAP = 10;
+  const weights = kids.map(k => Math.pow(k.n, 0.85));
+  const wsum = weights.reduce((a, b) => a + b, 0);
+  const rects = squarify(weights.map(w => Math.max(w, wsum * 0.06)), 0, 0, W, H);
   kids.forEach((k, i) => {
-    const q = rects[i];
+    const q = rects[i], w = q.w - GAP, h = q.h - GAP;
     const cell = document.createElement('button');
-    cell.className = 'cell' + (k.opened === 0 ? ' unread' : '') + (anim ? ' fadein' : '');
-    Object.assign(cell.style, { left: (q.x + GAP / 2) + 'px', top: (q.y + GAP / 2) + 'px', width: Math.max(q.w - GAP, 8) + 'px', height: Math.max(q.h - GAP, 8) + 'px', background: BIG_COLOR[POS.big], color: BIG_TEXT[POS.big] });
-    if (k.opened > 0 && k.opened < k.n) cell.style.opacity = String(0.6 + 0.4 * k.opened / k.n);
-    const tiny = q.w < 52 || q.h < 36, small = q.w < 84 || q.h < 54;
-    cell.innerHTML = tiny ? '' : `<span class="nm">${esc(k.name)}</span>` + (small ? '' : `<span class="ct">${k.n} 筆 · 看過 ${k.opened}</span>`);
-    cell.setAttribute('aria-label', `${k.name}，${k.n} 筆，看過 ${k.opened}`);
-    cell.addEventListener('click', () => goto({ level: 3, big: POS.big, small: k.name }, 'in', { x: q.x + GAP / 2, y: q.y + GAP / 2, w: q.w - GAP, h: q.h - GAP, color: k.opened === 0 ? '#E6E6E6' : BIG_COLOR[POS.big] }));
+    const tiny = h < 70 || w < 90;
+    cell.className = 'cell' + (tiny ? ' tiny' : '') + (k.read === 0 ? ' allunread' : '') + (anim ? ' fadein' : '');
+    applyTheme(cell, POS.big);
+    Object.assign(cell.style, { left: (q.x + GAP / 2) + 'px', top: (q.y + GAP / 2) + 'px', width: Math.max(w, 8) + 'px', height: Math.max(h, 8) + 'px' });
+    const cols = Math.max(1, Math.floor((w - 24 + 4) / 42)), rows = Math.max(0, Math.floor((h - 24 - 26 - 40) / 42));
+    cell.innerHTML = (w < 44 || h < 30) ? '' :
+      `<div class="hd"><span class="nm">${esc(k.name)}</span></div>` +
+      (tiny || rows < 1 ? '' : mosaicHTML(k.items, cols * rows)) +
+      `<div class="ft"><span class="big">${k.n}</span><span class="unit">${tiny ? '' : '筆 · 看過 ' + k.read}</span></div>` +
+      barHTML(k.read, k.n);
+    cell.setAttribute('aria-label', `${k.name}，${k.n} 筆，看過 ${k.read}`);
+    cell.addEventListener('click', () => goto({ level: 3, big: POS.big, small: k.name }, 'in', { x: q.x + GAP / 2, y: q.y + GAP / 2, w, h, color: themeOf(POS.big).tint }));
     map.appendChild(cell);
   });
 }
 
 // ====== Level 3：卡片牆（小區／待整理／標籤／搜尋 共用） ======
 function renderL3(items, anim) {
-  const map = $('#map'); map.className = 'wall'; map.innerHTML = '';
+  const map = $('#mapbox'); map.className = 'wall'; map.innerHTML = '';
   let list;
   if (POS.small) list = items.filter(it => it.big === POS.big && it.small === POS.small);
   else if (POS.pending) list = items.filter(isPending);
@@ -433,13 +626,13 @@ function renderL3(items, anim) {
   list.forEach(it => {
     const c = document.createElement('button'); c.className = 'card'; c.type = 'button';
     c.innerHTML = `
-      ${it.image ? `<img class="th" src="${esc(it.image)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : `<div class="th ph">${esc(it.platform)}</div>`}
+      ${it.image ? `<img class="th" src="${esc(it.image)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.outerHTML='<div class=&quot;th ph&quot;>${esc(it.platform)}</div>'">` : `<div class="th ph">${esc(it.platform)}</div>`}
       <div class="b">
         <span class="badge ${it.openedAt ? 'seen' : ''}">${it.openedAt ? '看過' : '還沒看'}</span>
         <div class="t">${esc(it.title || '（沒有標題）')}</div>
         ${it.summary ? `<div class="s">${esc(it.summary)}</div>` : ''}
         ${it.tags.length ? `<div class="chips">${it.tags.slice(0, 3).map(t => `<span class="chip">#${esc(t)}</span>`).join('')}</div>` : ''}
-        <div class="m">${esc(it.platform)} · ${fmt(it.savedAt)}${POS.small ? '' : ' · ' + esc(it.big) + ' › ' + esc(it.small)}</div>
+        <div class="m">${esc(it.platform)}${it.author ? ' · ' + esc(it.author.replace(/（.*）/, '')) : ''} · ${fmt(it.savedAt)}${POS.small ? '' : ' · ' + esc(it.big) + ' › ' + esc(it.small)}</div>
       </div>`;
     c.addEventListener('click', () => openDetail(it));
     grid.appendChild(c);
@@ -453,7 +646,7 @@ function openDetail(it) {
   $('#sheetTitle').textContent = `${it.big} › ${it.small}`;
   const d = $('#detail');
   d.innerHTML = `
-    ${it.image ? `<img class="hero" src="${esc(it.image)}" alt="" referrerpolicy="no-referrer">` : ''}
+    ${it.image ? `<img class="hero" src="${esc(it.image)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
     <h3>${esc(it.title || '（沒有標題）')}</h3>
     ${it.summary ? `<div class="sum">${esc(it.summary)}</div>` : ''}
     <dl class="kv">
@@ -462,11 +655,12 @@ function openDetail(it) {
       ${it.note ? `<dt>你打的字</dt><dd>${esc(it.note)}</dd>` : ''}
       <dt>收藏時間</dt><dd>${fmtFull(it.savedAt)}</dd>
       <dt>狀態</dt><dd>${it.openedAt ? '看過（' + fmt(it.openedAt) + '）' + (it.opens > 1 ? '，開過 ' + it.opens + ' 次' : '') : '還沒看'}</dd>
-      <dt>來源</dt><dd>${esc(it.platform)}</dd>
+      <dt>來源</dt><dd>${esc(it.platform)}${it.author ? ' · ' + esc(it.author) : ''}</dd>
     </dl>
     <div class="acts">
       <a class="pri" href="${esc(it.url)}" target="_blank" rel="noopener" id="openOrig">開原文</a>
       <button type="button" id="recatBtn">重新分類</button>
+      <button type="button" id="delBtn" class="danger">刪除</button>
     </div>
     <div class="recat" id="recatBox">
       <select id="bigSel">${BIGS.map(b => `<option ${b === it.big ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>
@@ -477,6 +671,16 @@ function openDetail(it) {
   d.querySelector('#openOrig').addEventListener('click', () => markOpened(it));
   d.querySelector('#recatBtn').addEventListener('click', () => { const r = d.querySelector('#recatBox'); r.style.display = r.style.display === 'flex' ? 'none' : 'flex'; });
   d.querySelector('#saveBtn').addEventListener('click', () => recat(it, d.querySelector('#bigSel').value, d.querySelector('#smallIn').value.trim()));
+  const delBtn = d.querySelector('#delBtn');
+  let armTimer = null;
+  delBtn.addEventListener('click', () => {
+    if (!delBtn.classList.contains('confirm')) {   // 第一次按：變紅、問一次
+      delBtn.classList.add('confirm'); delBtn.textContent = '確定刪除？再按一次';
+      clearTimeout(armTimer); armTimer = setTimeout(() => { delBtn.classList.remove('confirm'); delBtn.textContent = '刪除'; }, 4000);
+      return;
+    }
+    clearTimeout(armTimer); removeItem(it);
+  });
   d.querySelectorAll('.chip[data-tag]').forEach(b => b.addEventListener('click', () => { closeSheet(); openTag(b.dataset.tag); }));
   $('#sheet').classList.add('open'); $('#sheet').setAttribute('aria-hidden', 'false');
 }
@@ -488,7 +692,23 @@ async function markOpened(it) {
   it.opens = (it.opens || 0) + 1;
   render();
 }
-async function recat(it, big, small) {
+async function removeItem(it) {
+  const idx = ALL.indexOf(it);
+  if (idx >= 0) ALL.splice(idx, 1);
+  closeSheet();
+  if (USER.userId !== 'demo') {
+    try { const d = await api(`action=delete&id=${it.id}`); if (!d.ok) throw new Error(d.error); }
+    catch (e) { if (idx >= 0) ALL.splice(idx, 0, it); toast('刪除失敗：' + e.message); render(); return; }
+  }
+  if (POS.level === 3 && POS.small && !ALL.some(x => x.big === it.big && x.small === it.small)) POS = { level: 2, big: it.big };
+  render();
+  toast(`刪了〈${(it.title || '').slice(0, 12)}〉`, { label: '復原', run: async () => {
+    if (idx >= 0) ALL.splice(Math.min(idx, ALL.length), 0, it); else ALL.push(it);
+    if (USER.userId !== 'demo') api(`action=undelete&id=${it.id}`).catch(() => {});
+    render(); toast('放回去了');
+  } });
+}
+async function recat(it, big, small, quiet) {
   if (!small) { toast('小區名稱不能空白'); return; }
   const oldBig = it.big, oldSmall = it.small;
   it.big = big; it.small = small; it.status = 'ok';
@@ -496,6 +716,7 @@ async function recat(it, big, small) {
     try { const d = await api(`action=recat&id=${it.id}&big=${encodeURIComponent(big)}&small=${encodeURIComponent(small)}`); if (!d.ok) throw new Error(d.error); }
     catch (e) { it.big = oldBig; it.small = oldSmall; toast('存失敗：' + e.message); return; }
   }
+  if (quiet) return;
   toast('改好了');
   closeSheet();
   if (POS.level === 3 && POS.small && POS.small !== small) goto({ level: 2, big }, 'out'); else render();
@@ -515,7 +736,7 @@ function renderCloud(items) {
     const size = max === min ? 20 : 13 + 19 * (count[t] - min) / (max - min);
     const dom = Object.keys(bigOf[t]).sort((x, y) => bigOf[t][y] - bigOf[t][x])[0];
     b.style.fontSize = size.toFixed(1) + 'px'; b.style.fontWeight = size > 22 ? '700' : '500';
-    b.style.color = dom === '生活與實用' ? '#3F7A5C' : dom === '娛樂與文化' ? '#B8651F' : dom === '時事與社會' ? '#6B4FA3' : '#2E5C8A';
+    b.style.color = themeOf(dom).accent;
     b.textContent = '#' + t; b.title = `${count[t]} 筆`;
     b.addEventListener('click', () => openTag(t));
     cloud.appendChild(b);
@@ -534,6 +755,98 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
   render({ anim: 'fade' });
 }));
 
+
+// ====== 今天 ======
+const rowEl = (it, opts) => {
+  opts = opts || {};
+  const b = document.createElement(opts.check ? 'label' : 'button'); b.className = 'row'; if (!opts.check) b.type = 'button';
+  b.innerHTML = (opts.check ? `<input type="checkbox" data-id="${esc(it.id)}" ${opts.checked ? 'checked' : ''}>` : '') +
+    (it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;ph&quot;>${esc(it.platform)}</div>'">` : `<div class="ph">${esc(it.platform)}</div>`) +
+    `<div class="rt"><div class="t">${esc(it.title || '（沒有標題）')}</div><div class="m">${esc(it.big)} › ${esc(it.small)} · ${fmt(it.savedAt)}${it.tags.length ? ' · ' + it.tags.slice(0, 2).map(t => '#' + esc(t)).join(' ') : ''}</div></div>` +
+    `<span class="dot ${it.openedAt ? 'seen' : ''}" title="${it.openedAt ? '看過' : '還沒看'}"></span>`;
+  if (!opts.check) b.addEventListener('click', () => openDetail(it));
+  return b;
+};
+function renderToday() {
+  $('#todaySentence').textContent = sentence(ALL);
+  const acts = $('#todayActs'); acts.innerHTML = '';
+  const pend = ALL.filter(isPending);
+  const mk = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chipbtn'; b.textContent = label; b.addEventListener('click', fn); acts.appendChild(b); };
+  mk('看地圖', () => showPage('map'));
+  if (pend.length) mk(`整理待整理（${pend.length}）`, () => { LIST.filter = 'pending'; showPage('list'); });
+  mk('跟憶尋說話', () => showPage('chat'));
+  const now = weekStart(new Date());
+  const week = ALL.filter(it => weekStart(it.savedAt) === now);
+  const unread = ALL.filter(it => !it.openedAt).sort((a, b) => a.savedAt - b.savedAt);
+  $('#todayStats').innerHTML = `<div class="stat"><b>${week.length}</b><span>這週存了</span></div><div class="stat"><b>${week.filter(it => it.openedAt).length}</b><span>這週看過</span></div><div class="stat ${pend.length ? 'warn' : ''}"><b>${pend.length}</b><span>待整理</span></div>`;
+  $('#unreadCount').textContent = unread.length ? `· ${unread.length} 筆，最早的在前面` : '';
+  const ul = $('#todayUnread'); ul.innerHTML = '';
+  if (!unread.length) ul.innerHTML = '<div class="empty" style="padding:16px">都看過了，很可以。</div>';
+  unread.slice(0, 5).forEach(it => ul.appendChild(rowEl(it)));
+  $('#moreUnread').hidden = unread.length <= 5;
+  const wk = $('#todayWeek'); wk.innerHTML = '';
+  if (!week.length) wk.innerHTML = '<div class="empty" style="padding:16px">這週還沒存東西。</div>';
+  week.sort((a, b) => b.savedAt - a.savedAt).slice(0, 8).forEach(it => wk.appendChild(rowEl(it)));
+}
+$('#randomBtn').addEventListener('click', () => {
+  const pool = ALL.filter(it => !it.openedAt); const list = pool.length ? pool : ALL;
+  if (!list.length) { toast('還沒有收藏'); return; }
+  logEvent('random', ''); openDetail(list[Math.floor(Math.random() * list.length)]);
+});
+$('#moreUnread').addEventListener('click', () => { LIST.filter = 'unread'; showPage('list'); });
+
+// ====== 清單 ======
+const LIST = { filter: 'all', q: '', desc: true, selecting: false, selected: new Set() };
+function listItems() {
+  let list = ALL.slice();
+  if (LIST.filter === 'pending') list = list.filter(isPending);
+  else if (LIST.filter === 'unread') list = list.filter(it => !it.openedAt);
+  else if (LIST.filter !== 'all') list = list.filter(it => it.big === LIST.filter);
+  if (LIST.q) { const q = LIST.q.toLowerCase(); list = list.filter(it => (it.title + ' ' + it.small + ' ' + (it.summary || '') + ' ' + it.tags.join(' ') + ' ' + (it.author || '')).toLowerCase().includes(q)); }
+  list.sort((a, b) => LIST.desc ? b.savedAt - a.savedAt : a.savedAt - b.savedAt);
+  return list;
+}
+function renderList() {
+  const f = $('#listFilters'); f.innerHTML = '';
+  const pendN = ALL.filter(isPending).length, unreadN = ALL.filter(it => !it.openedAt).length;
+  const opts = [['all', `全部 ${ALL.length}`], ['unread', `還沒看 ${unreadN}`]].concat(BIGS.map(b => [b, `${b} ${ALL.filter(it => it.big === b).length}`]));
+  if (pendN) opts.push(['pending', `${PENDING} ${pendN}`]);
+  opts.forEach(([k, label]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(LIST.filter === k)); b.addEventListener('click', () => { LIST.filter = k; logEvent('list_filter', k); renderList(); }); f.appendChild(b); });
+  $('#sortBtn').textContent = LIST.desc ? '新 → 舊' : '舊 → 新';
+  $('#selectBtn').textContent = LIST.selecting ? '取消' : '選取';
+  $('#bulk').hidden = !LIST.selecting;
+  $('#bulkBig').innerHTML = BIGS.map(b => `<option>${esc(b)}</option>`).join('');
+  $('#smallList').innerHTML = [...new Set(ALL.map(x => x.small))].filter(x => x && x !== '未分類').map(x => `<option value="${esc(x)}">`).join('');
+  $('#bulkCount').textContent = `已選 ${LIST.selected.size} 筆`;
+  const rows = $('#listRows'); rows.innerHTML = '';
+  const list = listItems();
+  if (!list.length) { rows.innerHTML = '<div class="empty">這裡沒有東西。</div>'; return; }
+  list.forEach(it => {
+    const r = rowEl(it, { check: LIST.selecting, checked: LIST.selected.has(it.id) });
+    if (LIST.selecting) r.querySelector('input').addEventListener('change', e => { if (e.target.checked) LIST.selected.add(it.id); else LIST.selected.delete(it.id); $('#bulkCount').textContent = `已選 ${LIST.selected.size} 筆`; });
+    rows.appendChild(r);
+  });
+}
+$('#listSearch').addEventListener('input', e => { LIST.q = e.target.value.trim(); renderList(); });
+$('#sortBtn').addEventListener('click', () => { LIST.desc = !LIST.desc; renderList(); });
+$('#selectBtn').addEventListener('click', () => { LIST.selecting = !LIST.selecting; LIST.selected.clear(); renderList(); });
+$('#bulkRecat').addEventListener('click', async () => {
+  const big = $('#bulkBig').value, small = $('#bulkSmall').value.trim();
+  if (!LIST.selected.size) { toast('先勾幾筆'); return; }
+  if (!small) { toast('小區名稱不能空白'); return; }
+  const ids = [...LIST.selected]; toast(`改 ${ids.length} 筆中…`);
+  for (const id of ids) { const it = ALL.find(x => x.id === id); if (it) await recat(it, big, small, true); }
+  LIST.selecting = false; LIST.selected.clear(); toast('改好了'); render();
+});
+$('#bulkDel').addEventListener('click', async () => {
+  if (!LIST.selected.size) { toast('先勾幾筆'); return; }
+  const btn = $('#bulkDel');
+  if (!btn.classList.contains('confirm')) { btn.classList.add('confirm'); btn.textContent = `確定刪 ${LIST.selected.size} 筆？再按一次`; setTimeout(() => { btn.classList.remove('confirm'); btn.textContent = '刪除'; }, 4000); return; }
+  const ids = [...LIST.selected];
+  for (const id of ids) { const it = ALL.find(x => x.id === id); if (it) { ALL.splice(ALL.indexOf(it), 1); if (USER.userId !== 'demo') api(`action=delete&id=${it.id}`).catch(() => {}); } }
+  LIST.selecting = false; LIST.selected.clear(); btn.classList.remove('confirm'); btn.textContent = '刪除'; toast(`刪了 ${ids.length} 筆`); render();
+});
+
 // ====== 那一句話（跟 LINE 端同一套規則） ======
 function sentence(items) {
   const label = rangeLabel();
@@ -549,46 +862,155 @@ function sentence(items) {
   return `${label}${top}佔 ${share} 成，${where}有 ${unread.length} 篇存了還沒打開。要不要先看〈${pick.title}〉？`;
 }
 
-// ====== 搜尋 ======
-async function search() {
-  const q = $('#ask').value.trim();
-  if (!q) return;
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  let hits = ALL.filter(it => { const hay = (it.title + ' ' + it.big + ' ' + it.small + ' ' + (it.note || '') + ' ' + (it.summary || '') + ' ' + it.tags.join(' ')).toLowerCase(); return words.some(w => hay.includes(w)); });
-  if (!hits.length && USER.userId !== 'demo') {
-    toast('關鍵字沒中，請 AI 想一下…');
-    try { const d = await api(`action=find&q=${encodeURIComponent(q)}`); if (d.ok) hits = d.ids.map(id => ALL.find(it => it.id === id)).filter(Boolean); } catch (e) { /* 當沒找到 */ }
-  }
-  logEvent('search', q + ' → ' + hits.length);
-  if (!hits.length) { toast('沒找到，換個說法試試'); return; }
-  TAB = 'map'; setTab();
-  POS = { level: 3, search: q, items: hits };
-  render({ anim: 'fade' });
+// ====== 對話：跟 LINE 同一顆腦 ======
+const AVATAR = `<div class="avatar" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 13c1 1.5 2.5 2 4 2s3-.5 4-2"/><circle cx="9" cy="10" r="1" fill="#fff"/><circle cx="15" cy="10" r="1" fill="#fff"/></svg></div>`;
+let openerEl = null, busy = false;
+const linkify = t => esc(t).replace(/https?:\/\/[^\s]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+const scrollThread = () => { const th = $('#thread'); th.scrollTop = th.scrollHeight; };
+
+// 開場那一句（跟 LINE 的「嗨」同一套規則），資料變了就更新
+function setOpener(t) {
+  if (!openerEl) {
+    openerEl = addBot(t, [{ label: '統計', data: 'cmd|stats' }, { label: '沒看的', data: 'cmd|unread' }, { label: '抽一張', data: 'cmd|random' }, { label: '說明', data: 'cmd|help' }]);
+  } else openerEl.querySelector('.bubble').innerHTML = linkify(t);
 }
-$('#askBtn').addEventListener('click', search);
-$('#ask').addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
+function addBot(t, quick) {
+  const th = $('#thread');
+  const wrap = document.createElement('div'); wrap.className = 'msg';
+  wrap.innerHTML = AVATAR + `<div class="bubble">${linkify(t)}</div>`;
+  th.appendChild(wrap);
+  if (quick && quick.length) th.appendChild(chipRow(quick));
+  scrollThread();
+  return wrap;
+}
+function addMe(t) {
+  const th = $('#thread');
+  const wrap = document.createElement('div'); wrap.className = 'msg me';
+  wrap.innerHTML = `<div class="bubble">${esc(t)}</div>`;
+  th.appendChild(wrap); scrollThread();
+}
+function chipRow(quick) {
+  const row = document.createElement('div'); row.className = 'chips';
+  quick.forEach(q => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chipbtn'; b.textContent = q.label;
+    b.addEventListener('click', () => {
+      if (q.uri) { if (/liff\.line\.me|github\.io/.test(q.uri)) { POS = { level: 1 }; showPage('map'); } else window.open(q.uri, '_blank'); return; }
+      row.remove(); send(q.label, q.data);
+    });
+    row.appendChild(b);
+  });
+  return row;
+}
+// 一張卡（收好了／找到的）
+function cardEl(it, kind, source) {
+  const el = document.createElement('div'); el.className = 'ccard';
+  const local = ALL.find(x => x.id === it.id);
+  el.innerHTML = `
+    <div class="ch">
+      ${it.image ? `<img src="${esc(it.image)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;ph&quot;>${esc(it.platform || '')}</div>'">` : `<div class="ph">${esc(it.platform || '')}</div>`}
+      <div class="ct">
+        ${kind === 'saved' ? '<span class="k">收好了</span>' : ''}
+        <div class="t">${esc(it.title || '（沒有標題）')}</div>
+        ${it.summary ? `<div class="s">${esc(it.summary)}</div>` : ''}
+        <div class="m">${esc(it.big)} › ${esc(it.small)}${it.author ? ' · ' + esc(String(it.author).replace(/（.*）/, '')) : ''}${it.tags && it.tags.length ? '<br>' + it.tags.map(t => '#' + esc(t)).join(' ') : ''}</div>
+      </div>
+    </div>
+    <div class="cb">
+      <a class="pri" href="${esc(it.url)}" target="_blank" rel="noopener" data-act="open">開原文</a>
+      <button type="button" data-act="recat">改分類</button>
+      <button type="button" data-act="del">刪除</button>
+    </div>`;
+  el.querySelector('.ch').addEventListener('click', () => { if (local) openDetail(local); });
+  el.querySelector('[data-act=open]').addEventListener('click', () => { if (local && !local.openedAt) { local.openedAt = new Date(); render(); } api(`action=chat&data=${encodeURIComponent('open|' + it.id + '|' + (source || 'web'))}`).catch(() => {}); });
+  el.querySelector('[data-act=recat]').addEventListener('click', () => send('改分類', 'recat|' + it.id));
+  el.querySelector('[data-act=del]').addEventListener('click', () => send('刪除', 'del|' + it.id));
+  return el;
+}
+function renderBotMessage(m) {
+  const th = $('#thread');
+  if (m.kind === 'saved') { addBot('收好了。'); th.appendChild(cardEl(m.item, 'saved')); }
+  else if (m.kind === 'list') {
+    const box = document.createElement('div'); box.className = 'clist';
+    m.items.forEach(it => box.appendChild(cardEl(it, 'list', m.source)));
+    th.appendChild(box);
+  }
+  else if (m.kind === 'link') { addBot(m.title); const a = document.createElement('div'); a.className = 'chips'; a.innerHTML = `<a class="chipbtn" href="${esc(m.url)}" target="_blank" rel="noopener">開原文</a>`; th.appendChild(a); }
+  else if (m.kind === 'map') { addBot('帶你去地圖。', [{ label: '打開地圖', uri: 'https://liff.line.me/' }]); }
+  else addBot(m.text || '', null);
+  if (m.quick && m.quick.length && m.kind !== 'map') th.appendChild(chipRow(m.quick));
+  scrollThread();
+}
+async function send(shown, data) {
+  if (busy) return;
+  const textIn = data ? '' : shown;
+  if (!data && !textIn) return;
+  addMe(shown);
+  if (USER.userId === 'demo') { addBot('示範模式沒有接機器人。用 LINE 打開地圖，或在網址加 ?userId= 進來試。'); return; }
+  busy = true; $('#askBtn').disabled = true;
+  const typing = document.createElement('div'); typing.className = 'msg typing'; typing.innerHTML = AVATAR + '<div class="bubble">…</div>'; $('#thread').appendChild(typing); scrollThread();
+  try {
+    const d = await api(data ? `action=chat&data=${encodeURIComponent(data)}` : `action=chat&text=${encodeURIComponent(textIn)}`);
+    typing.remove();
+    if (!d.ok) throw new Error(d.error || '失敗');
+    (d.messages || []).forEach(renderBotMessage);
+    if (!d.messages || !d.messages.length) addBot('（沒有回應）');
+    // 資料可能變了（存了、改了、刪了）：靜靜重抓，不算一次打開地圖
+    try { const dd = await api('action=data&silent=1'); if (dd.ok) { const keep = POS; applyData(dd); POS = keep; render(); } } catch (e) {}
+  } catch (e) { typing.remove(); addBot('出錯了：' + e.message); }
+  finally { busy = false; $('#askBtn').disabled = false; $('#ask').focus(); }
+}
+$('#chatForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#ask').value.trim(); if (!v) return; $('#ask').value = ''; send(v); });
 
 // ====== 匯出 CSV（目前時間範圍） ======
 $('#exportBtn').addEventListener('click', () => {
+  $('#menu').hidden = true;
   const items = inRange();
-  if (!items.length) { toast('這段時間沒有收藏'); return; }
+  if (!items.length) { toast('這週沒有收藏'); return; }
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const rows = [['標題', '重點', '大區', '小區', '標籤', '平台', '存入時間', '打開時間', '備註', '網址']]
     .concat(items.map(it => [it.title, it.summary || '', it.big, it.small, it.tags.join(' '), it.platform, it.savedAt.toISOString().slice(0, 10), it.openedAt ? it.openedAt.toISOString().slice(0, 10) : '', it.note || '', it.url]));
   const csv = '﻿' + rows.map(r => r.map(q).join(',')).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-  a.download = `憶尋收藏_${RANGE}天.csv`;
+  a.download = `憶尋收藏_${WEEK == null ? '全部' : fmt(new Date(WEEK)).replace('/', '-') + '那週'}.csv`;
   a.click();
 });
 
-// ====== 時間切換 ======
-document.querySelectorAll('.range button').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('.range button').forEach(x => x.setAttribute('aria-pressed', 'false'));
-  b.setAttribute('aria-pressed', 'true');
-  RANGE = Number(b.dataset.range);
-  render();
-}));
+// ====== 時間軸：一格一週 ======
+let tlDrawnKey = '';
+function renderTimeline() {
+  const now = weekStart(new Date());
+  const first = ALL.length ? Math.min(...ALL.map(it => weekStart(it.savedAt))) : now;
+  const nWeeks = Math.max(8, Math.round((now - first) / WEEK_MS) + 1);   // 至少畫 8 格，版面才穩
+  const start = now - (nWeeks - 1) * WEEK_MS;
+  const counts = {};
+  ALL.forEach(it => { const w = weekStart(it.savedAt); counts[w] = (counts[w] || 0) + 1; });
+  const max = Math.max(1, ...Object.values(counts));
+  const bars = $('#tlBars'), months = $('#tlMonths');
+  const key = nWeeks + ':' + ALL.length + ':' + WEEK;
+  if (key !== tlDrawnKey) {
+    tlDrawnKey = key;
+    bars.innerHTML = ''; months.innerHTML = '';
+    let lastMonth = -1;
+    for (let i = 0; i < nWeeks; i++) {
+      const w = start + i * WEEK_MS, n = counts[w] || 0, d = new Date(w);
+      const b = document.createElement('button'); b.type = 'button';
+      b.className = (n ? '' : 'zero') + (w === now ? ' cur' : '') + (w === WEEK ? ' sel' : '');
+      b.title = `${fmt(d)} 那週：${n} 筆`; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', String(w === WEEK));
+      b.innerHTML = `<span class="n">${n || ''}</span><b style="height:${Math.max(3, Math.round(n / max * 40))}px"></b>`;
+      b.addEventListener('click', () => { WEEK = (WEEK === w) ? null : w; logEvent('week_pick', WEEK == null ? 'all' : fmt(new Date(WEEK))); if (POS.level === 3 && POS.search) POS = { level: 1 }; render({ anim: 'fade' }); });
+      bars.appendChild(b);
+      const m = document.createElement('span');
+      if (d.getMonth() !== lastMonth) { m.textContent = (d.getMonth() + 1) + '月'; lastMonth = d.getMonth(); }
+      months.appendChild(m);
+    }
+    requestAnimationFrame(() => { const sc = $('#tlScroll'); sc.scrollLeft = sc.scrollWidth; });   // 最新的在右邊，捲到最右
+  }
+  const items = inRange();
+  $('#tlLabel').textContent = WEEK == null ? `到目前為止 · ${ALL.length} 筆` : `${rangeLabel()}（${fmt(new Date(WEEK))}–${fmt(new Date(WEEK + 6 * 86400000))}）· ${items.length} 筆`;
+  $('#tlReset').hidden = WEEK == null;
+}
+$('#tlReset').addEventListener('click', () => { WEEK = null; render({ anim: 'fade' }); });
 window.addEventListener('resize', () => ALL.length && render());
 
 // ====== 格子地圖演算法（squarified treemap，簡化版） ======
@@ -626,7 +1048,7 @@ function squarify(values, x, y, w, h) {
 function demoData() {
   const day = n => new Date(Date.now() - n * 86400000).toISOString();
   let i = 0;
-  const mk = (big, small, title, summary, tags, daysAgo, opened, platform) => ({ id: 'd' + (i++), url: 'https://example.com/' + i, title, summary, tags, image: '', platform: platform || 'Instagram', big, small, savedAt: day(daysAgo), openedAt: opened ? day(Math.max(daysAgo - 1, 0)) : null, status: 'ok', note: '', opens: opened ? 1 : 0 });
+  const mk = (big, small, title, summary, tags, daysAgo, opened, platform) => ({ id: 'd' + (i++), url: 'https://example.com/' + i, title, summary, tags, image: 'https://picsum.photos/seed/yx' + i + '/160/160', platform: platform || 'Instagram', big, small, savedAt: day(daysAgo), openedAt: opened ? day(Math.max(daysAgo - 1, 0)) : null, status: 'ok', note: '', opens: opened ? 1 : 0 });
   const items = [];
   for (let k = 0; k < 14; k++) items.push(mk('娛樂與文化', '海綿寶寶', '派大星名場面 ' + (k + 1), '派大星驚訝臉的梗圖，常用來回「蛤？」', ['海綿寶寶', '梗圖'], 2 + k, k < 12, 'Threads'));
   for (let k = 0; k < 9; k++) items.push(mk('娛樂與文化', '甄嬛傳', '臣妾做不到 ' + (k + 1), '甄嬛傳「臣妾做不到」改作業版梗圖', ['甄嬛傳', '梗圖', '改作業'], 1 + k, k < 6, 'Threads'));
