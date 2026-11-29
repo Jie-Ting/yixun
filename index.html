@@ -207,6 +207,14 @@
   .hello{display:flex;gap:10px;align-items:flex-start}
   .today-acts{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0 42px}
   .rowbtns{display:flex;gap:8px;margin-top:8px}
+  .recap{margin-top:14px;border-radius:14px;padding:14px 16px;background:linear-gradient(135deg,#F3F6FA,#EEF3F8);border:1px solid #DCE4EE}
+  .recap-h{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:14px;color:var(--accent)}
+  .recap-t{margin:8px 0 0;font-size:15px;line-height:1.6}
+  .recap-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .recap-acts .chipbtn[aria-pressed="true"]{background:var(--accent);color:#fff}
+  .recap-note{display:flex;gap:6px;margin-top:8px}
+  .recap-note input{flex:1;min-width:0;font:inherit;font-size:13px;padding:7px 10px;border:1px solid #C9C9C9;border-radius:8px;background:#fff}
+  .recap-thanks{margin-top:6px}
   .expbox{margin-top:12px;border:1px dashed #B9A7D9;background:#FAF8FF;border-radius:12px;padding:10px 12px;font-size:13px}
   .expbox .bar{height:6px;border-radius:3px;background:#E6E0F3;margin-top:6px;overflow:hidden}
   .expbox .bar b{display:block;height:100%;background:#6B4FA3}
@@ -281,6 +289,17 @@
     <div class="hello"><div class="avatar" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 13c1 1.5 2.5 2 4 2s3-.5 4-2"/><circle cx="9" cy="10" r="1" fill="#fff"/><circle cx="15" cy="10" r="1" fill="#fff"/></svg></div><div class="bubble" id="todaySentence">…</div></div>
     <div class="today-acts" id="todayActs"></div>
     <div class="expbox" id="expBox" hidden></div>
+    <section class="recap" id="recap">
+      <div class="recap-h"><span>最近的你</span><span class="muted small" id="recapRange"></span></div>
+      <p class="recap-t" id="recapText">整理中…</p>
+      <div class="recap-acts" id="recapActs" hidden>
+        <button type="button" class="chipbtn" data-fb="ok">準</button>
+        <button type="button" class="chipbtn" data-fb="no">不太準</button>
+        <button type="button" class="chipbtn" id="recapAgain">再整理一次</button>
+      </div>
+      <div class="recap-note" id="recapNote" hidden><input type="text" id="recapNoteIn" placeholder="哪裡不準？（可不填）"><button type="button" class="btn" id="recapNoteSend">送出</button></div>
+      <div class="recap-thanks muted small" id="recapThanks" hidden></div>
+    </section>
     <div class="stats" id="todayStats"></div>
     <h2 class="h2">存了還沒看 <span class="muted" id="unreadCount"></span></h2>
     <div class="rows" id="todayUnread"></div>
@@ -803,8 +822,40 @@ const rowEl = (it, opts) => {
   if (!opts.check) b.addEventListener('click', () => openDetail(it));
   return b;
 };
+let RECAP_LOADED_FOR = '';
+async function loadRecap(force) {
+  const t = $('#recapText'), acts = $('#recapActs');
+  if (USER.userId === 'demo') { t.textContent = '這 10 篇裡有 6 篇在講 AI 工具，從出學習單到看圖辨識，看起來是在找課堂能用的；梗圖比前一批少了。另外有 3 篇教室佈置存了都還沒打開。'; $('#recapRange').textContent = '11/15～今天 · 10 篇'; acts.hidden = false; return; }
+  const key = ALL.slice(0, 10).map(x => x.id).join(',');
+  if (!force && RECAP_LOADED_FOR === key) return;
+  RECAP_LOADED_FOR = key;
+  t.textContent = '整理中…'; acts.hidden = true; $('#recapThanks').hidden = true; $('#recapNote').hidden = true;
+  try {
+    const d = await api('action=recap' + (force ? '&force=1' : ''));
+    if (!d.ok) throw new Error(d.error);
+    t.textContent = d.text;
+    $('#recapRange').textContent = d.enough ? `${d.range} · ${d.n} 篇` : '';
+    acts.hidden = !d.enough;
+    acts.querySelectorAll('[data-fb]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    if (!force) logEvent('recap_view', d.cached ? 'cached' : 'new');
+  } catch (e) { t.textContent = '這次沒整理出來，等一下再試。'; }
+}
+$('#recapActs').querySelectorAll('[data-fb]').forEach(b => b.addEventListener('click', async () => {
+  $('#recapActs').querySelectorAll('[data-fb]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  if (USER.userId !== 'demo') api(`action=recap_fb&v=${b.dataset.fb}`).catch(() => {});
+  if (b.dataset.fb === 'no') { $('#recapNote').hidden = false; $('#recapNoteIn').focus(); }
+  else { $('#recapNote').hidden = true; $('#recapThanks').hidden = false; $('#recapThanks').textContent = '謝啦，那我有看懂。'; }
+}));
+$('#recapNoteSend').addEventListener('click', async () => {
+  const note = $('#recapNoteIn').value.trim();
+  if (note && USER.userId !== 'demo') api(`action=recap_fb&v=no&note=${encodeURIComponent(note)}`).catch(() => {});
+  $('#recapNote').hidden = true; $('#recapThanks').hidden = false; $('#recapThanks').textContent = '收到，謝謝。下次我會注意。';
+});
+$('#recapAgain').addEventListener('click', () => { logEvent('recap_again', ''); loadRecap(true); });
+
 function renderToday() {
   $('#todaySentence').textContent = sentence(ALL);
+  loadRecap(false);
   const acts = $('#todayActs'); acts.innerHTML = '';
   const pend = ALL.filter(isPending);
   const mk = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chipbtn'; b.textContent = label; b.addEventListener('click', fn); acts.appendChild(b); };
