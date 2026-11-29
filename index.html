@@ -207,12 +207,17 @@
   .hello{display:flex;gap:10px;align-items:flex-start}
   .today-acts{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0 42px}
   .rowbtns{display:flex;gap:8px;margin-top:8px}
+  .expbox{margin-top:12px;border:1px dashed #B9A7D9;background:#FAF8FF;border-radius:12px;padding:10px 12px;font-size:13px}
+  .expbox .bar{height:6px;border-radius:3px;background:#E6E0F3;margin-top:6px;overflow:hidden}
+  .expbox .bar b{display:block;height:100%;background:#6B4FA3}
+  .expbox .muted{display:block;margin-top:4px}
   .rows{display:flex;flex-direction:column;gap:8px}
   .row{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:var(--ink);width:100%}
   .row img,.row .ph{width:52px;height:52px;border-radius:8px;object-fit:cover;background:#EEE;flex:0 0 52px;display:flex;align-items:center;justify-content:center;color:#999;font-size:11px}
   .row .rt{min-width:0;flex:1 1 auto}
   .row .t{font-size:14px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
   .row .m{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .vtag{font-size:10px;font-weight:700;color:#6B4FA3;background:#ECE7F6;padding:1px 6px;border-radius:8px;flex:0 0 auto}
   .row .dot{width:8px;height:8px;border-radius:4px;background:var(--warm);flex:0 0 8px}
   .row .dot.seen{background:#D5D5D5}
   .row input[type=checkbox]{width:20px;height:20px;flex:0 0 20px;accent-color:var(--accent)}
@@ -275,6 +280,7 @@
   <section class="page" id="page-today" hidden>
     <div class="hello"><div class="avatar" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 13c1 1.5 2.5 2 4 2s3-.5 4-2"/><circle cx="9" cy="10" r="1" fill="#fff"/><circle cx="15" cy="10" r="1" fill="#fff"/></svg></div><div class="bubble" id="todaySentence">…</div></div>
     <div class="today-acts" id="todayActs"></div>
+    <div class="expbox" id="expBox" hidden></div>
     <div class="stats" id="todayStats"></div>
     <h2 class="h2">存了還沒看 <span class="muted" id="unreadCount"></span></h2>
     <div class="rows" id="todayUnread"></div>
@@ -414,16 +420,21 @@ async function main() {
     } catch (e) { $('#who').textContent = 'LIFF 初始化失敗：' + e.message; return; }
   }
   $('#who').textContent = USER.displayName || '';
-  initMenu(!!qs.get('userId'));
+  ADMIN = !!qs.get('userId');
+  initMenu(ADMIN);
   // 進來要落在哪頁：LINE 按鈕帶 ?p=map → 地圖；自己開網址 → 今天
   const want = qs.get('p') || (location.hash || '').slice(1) || ((window.liff && liff.isInClient && liff.isInClient()) ? 'map' : 'today');
   showPage(PAGES.includes(want) ? want : 'today', true);
   if (qs.get('f') === 'pending') LIST.filter = 'pending';
+  if (qs.get('review')) { REVIEW.on = true; REVIEW.onlyAmb = true; REVIEW.done = {}; logEvent('review_start', 'self'); }
   await load();
+  if (qs.get('review')) showPage('list', true);
 }
 
 // ====== 分頁 ======
 const PAGES = ['today', 'map', 'list', 'chat'];
+let ADMIN = false;   // ?userId= 模式＝研究者在看，多出 A／B 篩選
+let EXP = null;      // 實驗進度（後端回的；一般使用者是 null）
 let PAGE = 'today';
 function showPage(name, silent) {
   PAGE = name;
@@ -448,7 +459,7 @@ function initMenu(isTest) {
   if (isTest) {
     $('#mVer').hidden = false;
     $('#mReview').hidden = false;
-    $('#reviewBtn').addEventListener('click', () => { menu.hidden = true; REVIEW.on = true; REVIEW.done = {}; LIST.filter = 'all'; LIST.desc = false; LIST.selecting = false; logEvent('review_start', ''); showPage('list'); });
+    $('#reviewBtn').addEventListener('click', () => { menu.hidden = true; REVIEW.on = true; REVIEW.onlyAmb = false; REVIEW.done = {}; LIST.filter = 'all'; LIST.desc = false; LIST.selecting = false; logEvent('review_start', ''); showPage('list'); });
     api('action=version').then(d => { if (d.ok) setVer(d.version); }).catch(() => {});
     document.querySelectorAll('#mVer .btn').forEach(x => x.addEventListener('click', async () => {
       const d = await api('action=version&v=' + x.dataset.v); if (d.ok) { setVer(d.version); toast('切到 ' + d.version + ' 版'); }
@@ -471,6 +482,7 @@ async function load() {
 
 function applyData(d) {
   ALL = d.items.map(it => ({ ...it, tags: it.tags || [], savedAt: new Date(it.savedAt), openedAt: it.openedAt ? new Date(it.openedAt) : null }));
+  EXP = d.exp || null;
   if (d.bigCats) BIGS = d.bigCats;
   if (d.pendingCat) PENDING = d.pendingCat;
   render();
@@ -786,6 +798,7 @@ const rowEl = (it, opts) => {
   b.innerHTML = (opts.check ? `<input type="checkbox" data-id="${esc(it.id)}" ${opts.checked ? 'checked' : ''}>` : '') +
     (it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;ph&quot;>${esc(it.platform)}</div>'">` : `<div class="ph">${esc(it.platform)}</div>`) +
     `<div class="rt"><div class="t">${esc(it.title || '（沒有標題）')}</div><div class="m">${esc(it.big)} › ${esc(it.small)} · ${fmt(it.savedAt)}${it.tags.length ? ' · ' + it.tags.slice(0, 2).map(t => '#' + esc(t)).join(' ') : ''}</div></div>` +
+    (ADMIN && it.ver ? `<span class="vtag">${esc(it.ver)}</span>` : '') +
     `<span class="dot ${it.openedAt ? 'seen' : ''}" title="${it.openedAt ? '看過' : '還沒看'}"></span>`;
   if (!opts.check) b.addEventListener('click', () => openDetail(it));
   return b;
@@ -802,6 +815,13 @@ function renderToday() {
   const week = ALL.filter(it => weekStart(it.savedAt) === now);
   const unread = ALL.filter(it => !it.openedAt).sort((a, b) => a.savedAt - b.savedAt);
   $('#todayStats').innerHTML = `<div class="stat"><b>${week.length}</b><span>這週存了</span></div><div class="stat"><b>${week.filter(it => it.openedAt).length}</b><span>這週看過</span></div><div class="stat ${pend.length ? 'warn' : ''}"><b>${pend.length}</b><span>待整理</span></div>`;
+  const eb = $('#expBox');
+  if (EXP && EXP.stage < 3) {
+    eb.hidden = false;
+    const n = Math.min(EXP.n, EXP.N);
+    eb.innerHTML = `<b>${EXP.stage === 1 ? '第一種模式' : '第二種模式'}：第 ${n}／${EXP.N} 篇</b><div class="bar"><b style="width:${Math.round(n / EXP.N * 100)}%"></b></div>` +
+      `<span class="muted">${n >= EXP.N ? (EXP.stage === 1 ? '滿 10 篇了，想換另一種模式就跟憶尋說「換模式」。' : '兩種都用過了，跟憶尋說「看結果」。') : '照平常存東西就好，滿 10 篇憶尋會跟你說。'}</span>`;
+  } else eb.hidden = true;
   $('#unreadCount').textContent = unread.length ? `· ${unread.length} 筆，最早的在前面` : '';
   const ul = $('#todayUnread'); ul.innerHTML = '';
   if (!unread.length) ul.innerHTML = '<div class="empty" style="padding:16px">都看過了，很可以。</div>';
@@ -824,19 +844,21 @@ function listItems() {
   let list = ALL.slice();
   if (LIST.filter === 'pending') list = list.filter(isPending);
   else if (LIST.filter === 'unread') list = list.filter(it => !it.openedAt);
+  else if (LIST.filter.indexOf('ver:') === 0) list = list.filter(it => it.ver === LIST.filter.slice(4));
   else if (LIST.filter !== 'all') list = list.filter(it => it.big === LIST.filter);
   if (LIST.q) { const q = LIST.q.toLowerCase(); list = list.filter(it => (it.title + ' ' + it.small + ' ' + (it.summary || '') + ' ' + it.tags.join(' ') + ' ' + (it.author || '')).toLowerCase().includes(q)); }
   list.sort((a, b) => LIST.desc ? b.savedAt - a.savedAt : a.savedAt - b.savedAt);
   return list;
 }
-const REVIEW = { on: false, done: {} };   // done[id] = 'agree' | 'change'
+const REVIEW = { on: false, onlyAmb: false, done: {} };   // done[id] = 'agree' | 'change'；onlyAmb = 只列 AI 當時不確定的
 $('#reviewEnd').addEventListener('click', () => { REVIEW.on = false; logEvent('review_end', Object.keys(REVIEW.done).length + '/' + ALL.length); renderList(); });
 function renderReview() {
   $('#reviewBar').hidden = false;
   $('#listFilters').innerHTML = ''; $('#bulk').hidden = true; $('.listbar').hidden = true;
-  const list = ALL.slice().sort((a, b) => a.savedAt - b.savedAt);
+  let list = ALL.slice().sort((a, b) => a.savedAt - b.savedAt);
+  if (REVIEW.onlyAmb) { const amb = list.filter(it => it.aiGuess && it.aiGuess.amb); if (amb.length) list = amb; }
   const n = Object.keys(REVIEW.done).length;
-  $('#reviewText').textContent = `逐篇確認 ${n}/${list.length}：AI 這樣分，你同意嗎？`;
+  $('#reviewText').textContent = n >= list.length && list.length ? `都確認好了，回 LINE 按「確認好了」` : `逐篇確認 ${n}/${list.length}：AI 這樣分，你同意嗎？`;
   const rows = $('#listRows'); rows.innerHTML = '';
   list.forEach(it => {
     const box = document.createElement('div'); box.className = 'rv' + (REVIEW.done[it.id] ? ' done' : '');
@@ -865,7 +887,7 @@ function renderReview() {
     });
     rows.appendChild(box);
   });
-  if (n && n === list.length) toast('全部確認完了');
+  if (n && n === list.length) { toast('全部確認完了'); logEvent('review_done', String(n)); }
 }
 function renderList() {
   if (REVIEW.on) { renderReview(); return; }
@@ -874,6 +896,7 @@ function renderList() {
   const pendN = ALL.filter(isPending).length, unreadN = ALL.filter(it => !it.openedAt).length;
   const opts = [['all', `全部 ${ALL.length}`], ['unread', `還沒看 ${unreadN}`]].concat(BIGS.map(b => [b, `${b} ${ALL.filter(it => it.big === b).length}`]));
   if (pendN) opts.push(['pending', `${PENDING} ${pendN}`]);
+  if (ADMIN) ['A', 'B'].forEach(v => { const n = ALL.filter(it => it.ver === v).length; if (n) opts.push(['ver:' + v, `${v} 版存的 ${n}`]); });
   opts.forEach(([k, label]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(LIST.filter === k)); b.addEventListener('click', () => { LIST.filter = k; logEvent('list_filter', k); renderList(); }); f.appendChild(b); });
   $('#sortBtn').textContent = LIST.desc ? '新 → 舊' : '舊 → 新';
   $('#selectBtn').textContent = LIST.selecting ? '取消' : '選取';
