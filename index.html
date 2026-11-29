@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>憶尋 收藏地圖</title>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="config.js"></script>   <!-- 你的 LIFF_ID 與 API_URL 放在 config.js，只要建一次；index.html 以後直接覆蓋 -->
 <style>
   :root{
     --ink:#1E1E1E; --muted:#6B6B6B; --line:#E6E6E6; --bg:#FFFFFF; --soft:#F3F6FA; --accent:#2E5C8A;
@@ -226,6 +227,20 @@
   .bulk select,.bulk input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid #C9C9C9;border-radius:8px;min-width:0}
   .bulk input{flex:1 1 80px}
   .btn.danger{color:#B3261E;border-color:#E5B4B0}
+  .reviewbar{display:flex;justify-content:space-between;align-items:center;background:#FFF4E8;border:1px solid #F3D9BC;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px;font-weight:600}
+  .rv{display:flex;flex-direction:column;gap:6px}
+  .rv .row{cursor:default}
+  .rv .rvb{display:flex;gap:6px;flex-wrap:wrap;padding:0 8px 8px;align-items:center}
+  .rv .rvb .btn{font-size:13px;padding:7px 14px}
+  .rv .rvb .btn.ok{border-color:#3F7A5C;color:#3F7A5C}
+  .rv .rvb .btn.ok[aria-pressed="true"]{background:#3F7A5C;color:#fff}
+  .rv .rvb .btn.chg{border-color:var(--warm);color:var(--warm)}
+  .rv .rvb .btn.chg[aria-pressed="true"]{background:var(--warm);color:#fff}
+  .rv .rvb select,.rv .rvb input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid #C9C9C9;border-radius:8px;min-width:0}
+  .rv .rvb input{flex:1 1 70px}
+  .rv.done{opacity:.6}
+  .rv{border:1px solid var(--line);border-radius:12px;background:#fff}
+  .rv .row{border:0}
   /* 對話頁：滿版 */
   .page-chat{display:flex;flex-direction:column;height:calc(100dvh - 58px - 64px - env(safe-area-inset-bottom) - 14px)}
   @media (min-width:720px){.page-chat{height:calc(100dvh - 58px - 40px - 14px)}}
@@ -292,6 +307,7 @@
 
   <!-- 清單 -->
   <section class="page" id="page-list" hidden>
+    <div class="reviewbar" id="reviewBar" hidden><span id="reviewText">逐篇確認</span><button type="button" class="btn" id="reviewEnd">結束</button></div>
     <div class="filters" id="listFilters"></div>
     <div class="listbar">
       <input id="listSearch" type="search" placeholder="搜標題、重點、標籤…" aria-label="搜尋清單">
@@ -333,6 +349,7 @@
   <div class="menu-box">
     <div class="menu-item" id="mDigest"><span>週報<br><span class="muted small">每週日 20:00 寄到 LINE</span></span><span class="ver"><button type="button" class="btn" id="digestOn">開啟</button><button type="button" class="btn" id="digestOff">關閉</button></span></div>
     <div class="menu-item"><span>匯出 CSV</span><button type="button" class="btn" id="exportBtn">下載</button></div>
+    <div class="menu-item" id="mReview" hidden><span>逐篇確認<br><span class="muted small">實驗用：受試者逐篇按同意／我會改</span></span><button type="button" class="btn" id="reviewBtn">開始</button></div>
     <div class="menu-item" id="mVer" hidden>研究版本 <span class="ver"><button type="button" class="btn" data-v="A">A 版</button><button type="button" class="btn" data-v="B">B 版</button></span></div>
     <div class="menu-item muted small" id="mAbout">憶尋 · 看見自己的收藏</div>
   </div>
@@ -345,10 +362,13 @@
 <div class="toast" id="toast"></div>
 
 <script>
-/* ====== 只要改這兩行 ====== */
-const LIFF_ID = '2012381635-dXfpUtjN';                 // 例：2001234567-AbCdEfGh
-const API_URL = 'https://script.google.com/macros/s/AKfycbykjzirlcHc1F0KvCUMV3nymcGD3sImDyBxDWR0OZzLGs9lgHjy9WKEuG-ay1m9mqQF7w/exec';         // 例：https://script.google.com/macros/s/AKfy.../exec
-/* ========================= */
+/* ====== 設定在 config.js（同資料夾），不用改這裡 ======
+   config.js 內容長這樣（照 config.example.js 建一個）：
+   window.YIXUN_CONFIG = { LIFF_ID: '2001234567-AbCdEfGh', API_URL: 'https://script.google.com/macros/s/AKfy.../exec' };
+   ===================================================== */
+const CFG = window.YIXUN_CONFIG || {};
+const LIFF_ID = CFG.LIFF_ID || '請填你的 LIFF ID';
+const API_URL = CFG.API_URL || '請填你的 Apps Script 網址';
 
 // 每個大區：強調色、深字色、淺底色
 const THEME = {
@@ -383,6 +403,7 @@ const logEvent = (event, detail) => { if (USER && USER.userId !== 'demo') api(`a
 
 async function main() {
   const qs = new URLSearchParams(location.search);
+  if (!CFG.API_URL && !qs.get('demo')) { $('#who').textContent = '還沒有 config.js'; setOpener('找不到設定：請在 GitHub 的 yixun 資料夾建一個 config.js（照程式包裡的 config.example.js），填 LIFF_ID 和 API_URL。'); }
   if (qs.get('userId')) USER = { userId: qs.get('userId'), displayName: '測試' };
   else if (qs.get('demo')) USER = { userId: 'demo', displayName: '示範' };
   else {
@@ -426,6 +447,8 @@ function initMenu(isTest) {
   $('#digestOff').addEventListener('click', () => { menu.hidden = true; showPage('chat'); send('關閉週報'); });
   if (isTest) {
     $('#mVer').hidden = false;
+    $('#mReview').hidden = false;
+    $('#reviewBtn').addEventListener('click', () => { menu.hidden = true; REVIEW.on = true; REVIEW.done = {}; LIST.filter = 'all'; LIST.desc = false; LIST.selecting = false; logEvent('review_start', ''); showPage('list'); });
     api('action=version').then(d => { if (d.ok) setVer(d.version); }).catch(() => {});
     document.querySelectorAll('#mVer .btn').forEach(x => x.addEventListener('click', async () => {
       const d = await api('action=version&v=' + x.dataset.v); if (d.ok) { setVer(d.version); toast('切到 ' + d.version + ' 版'); }
@@ -806,7 +829,47 @@ function listItems() {
   list.sort((a, b) => LIST.desc ? b.savedAt - a.savedAt : a.savedAt - b.savedAt);
   return list;
 }
+const REVIEW = { on: false, done: {} };   // done[id] = 'agree' | 'change'
+$('#reviewEnd').addEventListener('click', () => { REVIEW.on = false; logEvent('review_end', Object.keys(REVIEW.done).length + '/' + ALL.length); renderList(); });
+function renderReview() {
+  $('#reviewBar').hidden = false;
+  $('#listFilters').innerHTML = ''; $('#bulk').hidden = true; $('.listbar').hidden = true;
+  const list = ALL.slice().sort((a, b) => a.savedAt - b.savedAt);
+  const n = Object.keys(REVIEW.done).length;
+  $('#reviewText').textContent = `逐篇確認 ${n}/${list.length}：AI 這樣分，你同意嗎？`;
+  const rows = $('#listRows'); rows.innerHTML = '';
+  list.forEach(it => {
+    const box = document.createElement('div'); box.className = 'rv' + (REVIEW.done[it.id] ? ' done' : '');
+    const r = rowEl(it); r.addEventListener('click', e => e.stopPropagation()); box.appendChild(r);
+    const bar = document.createElement('div'); bar.className = 'rvb';
+    const st = REVIEW.done[it.id];
+    bar.innerHTML = `<button type="button" class="btn ok" aria-pressed="${st === 'agree'}">同意</button><button type="button" class="btn chg" aria-pressed="${st === 'change'}">我會改</button><span class="muted small">${st === 'agree' ? '✓ 同意' : st === 'change' ? '✎ 已改' : ''}</span>`;
+    box.appendChild(bar);
+    bar.querySelector('.ok').addEventListener('click', async () => {
+      REVIEW.done[it.id] = 'agree';
+      if (USER.userId !== 'demo') api(`action=review&id=${it.id}&verdict=agree`).catch(() => {});
+      renderReview();
+    });
+    bar.querySelector('.chg').addEventListener('click', () => {
+      if (bar.querySelector('select')) return;
+      const f = document.createElement('div'); f.className = 'rvb'; f.style.padding = '0 8px 8px';
+      f.innerHTML = `<select>${BIGS.map(b => `<option ${b === it.big ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select><input list="smallList" placeholder="小區" value="${esc(it.small === '未分類' ? '' : it.small)}"><button type="button" class="btn pri">改成這樣</button>`;
+      bar.appendChild(f);
+      f.querySelector('.btn').addEventListener('click', async () => {
+        const big = f.querySelector('select').value, small = f.querySelector('input').value.trim();
+        if (!small) { toast('小區名稱不能空白'); return; }
+        it.big = big; it.small = small; it.status = 'ok'; REVIEW.done[it.id] = 'change';
+        if (USER.userId !== 'demo') api(`action=review&id=${it.id}&verdict=change&big=${encodeURIComponent(big)}&small=${encodeURIComponent(small)}`).catch(() => {});
+        renderReview();
+      });
+    });
+    rows.appendChild(box);
+  });
+  if (n && n === list.length) toast('全部確認完了');
+}
 function renderList() {
+  if (REVIEW.on) { renderReview(); return; }
+  $('#reviewBar').hidden = true; $('.listbar').hidden = false;
   const f = $('#listFilters'); f.innerHTML = '';
   const pendN = ALL.filter(isPending).length, unreadN = ALL.filter(it => !it.openedAt).length;
   const opts = [['all', `全部 ${ALL.length}`], ['unread', `還沒看 ${unreadN}`]].concat(BIGS.map(b => [b, `${b} ${ALL.filter(it => it.big === b).length}`]));
