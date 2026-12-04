@@ -269,6 +269,58 @@
   .menu-item .ver{margin-left:auto;display:flex;gap:4px}
   .menu-item .ver .btn[aria-pressed="true"]{background:#6B4FA3;border-color:#6B4FA3;color:#fff;font-weight:700}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  /* 管理者頁 */
+  .adm-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .adm-head h2{margin:0;font-size:18px}
+  .adm-head .sp{flex:1}
+  .adm-head a.btn{text-decoration:none}
+  .card{border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px;margin-top:12px}
+  .card h3{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:8px}
+  .card h3 .muted{font-weight:400}
+  .srow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #F0F0F0;font-size:14px}
+  .srow:first-of-type{border-top:0}
+  .srow .lbl{flex:1;min-width:0}
+  .srow .lbl small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .srow input[type=number]{width:64px;font:inherit;font-size:14px;padding:5px 8px;border:1px solid #C9C9C9;border-radius:8px;text-align:center}
+  .sw{position:relative;width:44px;height:26px;border-radius:13px;border:0;background:#D5D5D5;cursor:pointer;flex:0 0 auto;transition:background .15s;padding:0}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+  .sw[aria-checked="true"]{background:#2F7A5B}
+  .sw[aria-checked="true"]::after{left:21px}
+  .sw:disabled{opacity:.5;cursor:default}
+  .ab{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  .ab .box{background:var(--soft);border-radius:10px;padding:10px 12px}
+  .ab .box b{display:block;font-size:13px;margin-bottom:4px}
+  .ab .box b.a{color:#2E5C8A}.ab .box b.b{color:#6B4FA3}
+  .ab .box span{display:block;font-size:12px;color:var(--muted);line-height:1.6}
+  .ab .box span i{font-style:normal;color:var(--ink);font-weight:600}
+  .ufilter{display:flex;gap:6px;margin:8px 0 4px;flex-wrap:wrap}
+  .ufilter .chipbtn[aria-pressed="true"]{background:var(--accent);color:#fff}
+  .uc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:#fff}
+  .uc .u1{display:flex;align-items:center;gap:8px}
+  .uc .u1 b{font-size:15px}
+  .uc .u1 .tag{font-size:11px;padding:2px 7px;border-radius:9px;background:#EEE;color:#555;white-space:nowrap}
+  .uc .u1 .tag.on{background:#E2F1E8;color:#1E5440}
+  .uc .u1 .tag.done{background:#ECE7F6;color:#45306E}
+  .uc .u1 .tag.v{background:#E3ECF6;color:#1F3F60;font-weight:700}
+  .uc .u1 .id{margin-left:auto;font-size:11px;color:#AAA;font-family:ui-monospace,monospace}
+  .uc .u2{font-size:13px;color:var(--ink);margin-top:4px}
+  .uc .u3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;font-size:12px;color:var(--muted)}
+  .uc .pb{height:6px;border-radius:3px;background:#EEE;overflow:hidden;margin-top:3px}
+  .uc .pb b{display:block;height:100%;border-radius:3px;background:#2E5C8A}
+  .uc .pb.b b{background:#6B4FA3}
+  .uc .u4{font-size:12px;color:var(--muted);margin-top:6px}
+  .uc .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .uc .acts .btn{font-size:12px}
+  .uc .acts .ver .btn[aria-pressed="true"]{background:#1F3F60;border-color:#1F3F60;color:#fff;font-weight:700}
+  .uc .ev{margin-top:8px;border-top:1px dashed #E6E6E6;padding-top:6px;font-size:12px;color:var(--muted);max-height:220px;overflow:auto}
+  .uc .ev div{padding:2px 0;display:flex;gap:8px}
+  .uc .ev div span:first-child{color:#AAA;white-space:nowrap}
+  .uc .ev div span:nth-child(2){color:var(--ink);white-space:nowrap}
+  .uc .ev div span:last-child{word-break:break-all}
+  .pwbox{margin-top:24px;text-align:center}
+  .pwbox input{font:inherit;font-size:15px;padding:9px 12px;border:1px solid #C9C9C9;border-radius:10px;width:220px;max-width:100%}
+  .pwbox .btn{margin-left:6px;padding:9px 14px;font-size:14px}
+  .pwbox p{color:var(--muted);font-size:13px}
   @media (prefers-reduced-motion:reduce){.zoomer,.fadein,.sheet,.cell{transition:none;animation:none}}
 </style>
 </head>
@@ -359,6 +411,39 @@
       </button>
     </form>
   </section>
+
+  <!-- 管理（只有管理者看得到） -->
+  <section class="page" id="page-admin" hidden>
+    <div class="pwbox" id="admPw">
+      <p>管理者頁面，請輸入管理密碼（指令碼屬性 ADMIN_KEY）</p>
+      <input type="password" id="admPwIn" placeholder="管理密碼" autocomplete="off"><button type="button" class="btn pri" id="admPwGo">進入</button>
+    </div>
+    <div id="admBody" hidden>
+      <div class="adm-head">
+        <h2>管理</h2><span class="muted small" id="admVer"></span><span class="sp"></span>
+        <a class="btn" id="admSheet" href="#" target="_blank" rel="noopener">開試算表</a>
+        <button type="button" class="btn" id="admReport">產生報表</button>
+        <button type="button" class="btn" id="admReload" aria-label="重新整理">↻</button>
+      </div>
+      <div class="card">
+        <h3>實驗設定 <span class="muted small">改了馬上生效，不用重新部署</span></h3>
+        <div class="srow"><div class="lbl">實驗模式<small>開啟後，新加好友的人自動進入實驗；舊的人要在下面手動「加入」</small></div><button type="button" class="sw" id="swMode" role="switch" aria-checked="false" data-k="EXP_MODE"></button></div>
+        <div class="srow"><div class="lbl">自動換模式<small>答完兩題直接換下一種、第二輪答完直接看結果（不問要不要）</small></div><button type="button" class="sw" id="swAuto" role="switch" aria-checked="false" data-k="EXP_AUTO"></button></div>
+        <div class="srow"><div class="lbl">每種模式幾篇<small>存到這個數就問兩題</small></div><input type="number" id="inN" min="1" max="100" data-k="EXP_N"></div>
+        <div class="srow"><div class="lbl">幾天沒動就提醒<small>最多提醒的次數在右邊第二格</small></div><input type="number" id="inDays" min="1" max="30" data-k="EXP_NUDGE_DAYS"><input type="number" id="inMax" min="0" max="10" data-k="EXP_NUDGE_MAX"></div>
+        <div class="srow"><div class="lbl">問的門檻<small>B 版開口問的條件：<span id="admThresh"></span>（要改在 Code.gs）</small></div></div>
+      </div>
+      <div class="card">
+        <h3>兩版合計 <span class="muted small">只算沒刪掉的收藏</span></h3>
+        <div class="ab" id="admTotals"></div>
+      </div>
+      <div class="card">
+        <h3>受試者 <span class="muted small" id="admCount"></span></h3>
+        <div class="ufilter" id="admFilter"><button type="button" class="chipbtn" data-f="all" aria-pressed="true">全部</button><button type="button" class="chipbtn" data-f="exp" aria-pressed="false">實驗中</button><button type="button" class="chipbtn" data-f="done" aria-pressed="false">完成</button><button type="button" class="chipbtn" data-f="none" aria-pressed="false">一般</button></div>
+        <div id="admUsers"></div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <nav class="nav nav-bottom" aria-label="主選單">
@@ -376,6 +461,7 @@
     <div class="menu-item"><span>匯出 CSV</span><button type="button" class="btn" id="exportBtn">下載</button></div>
     <div class="menu-item" id="mReview" hidden><span>逐篇確認<br><span class="muted small">實驗用：受試者逐篇按同意／我會改</span></span><button type="button" class="btn" id="reviewBtn">開始</button></div>
     <div class="menu-item" id="mVer" hidden>研究版本 <span class="ver"><button type="button" class="btn" data-v="A">A 版</button><button type="button" class="btn" data-v="B">B 版</button></span></div>
+    <div class="menu-item" id="mAdmin" hidden><span>管理<br><span class="muted small">實驗開關、受試者進度</span></span><button type="button" class="btn" id="adminBtn">打開</button></div>
     <div class="menu-item muted small" id="mAbout">憶尋 · 看見自己的收藏</div>
   </div>
 </div>
@@ -424,13 +510,14 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const fmt = d => `${d.getMonth() + 1}/${d.getDate()}`;
 const fmtFull = d => `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 const api = (q) => fetch(`${API_URL}?${q}&userId=${encodeURIComponent(USER.userId)}`).then(r => r.json());
-const logEvent = (event, detail) => { if (USER && USER.userId !== 'demo') api(`action=log&event=${event}&detail=${encodeURIComponent(detail || '')}`).catch(() => {}); };
+const logEvent = (event, detail) => { if (USER && USER.userId !== 'demo' && USER.userId !== 'admin') api(`action=log&event=${event}&detail=${encodeURIComponent(detail || '')}`).catch(() => {}); };
 
 async function main() {
   const qs = new URLSearchParams(location.search);
   if (!CFG.API_URL && !qs.get('demo')) { $('#who').textContent = '還沒有 config.js'; setOpener('找不到設定：請在 GitHub 的 yixun 資料夾建一個 config.js（照程式包裡的 config.example.js），填 LIFF_ID 和 API_URL。'); }
   if (qs.get('userId')) USER = { userId: qs.get('userId'), displayName: '測試' };
   else if (qs.get('demo')) USER = { userId: 'demo', displayName: '示範' };
+  else if (qs.get('admin')) USER = { userId: 'admin', displayName: '管理者' };   // 電腦開管理頁，不用登入 LINE
   else {
     try {
       await liff.init({ liffId: LIFF_ID });
@@ -441,8 +528,11 @@ async function main() {
   $('#who').textContent = USER.displayName || '';
   ADMIN = !!qs.get('userId');
   initMenu(ADMIN);
+  if (qs.get('admin')) { ADM.key = qs.get('admin'); try { localStorage.setItem('yixun_admin_key', ADM.key); } catch (e) {} $('#mAdmin').hidden = false; }
+  else { try { ADM.key = localStorage.getItem('yixun_admin_key') || ''; } catch (e) {} }
+  if (ADM.key) $('#mAdmin').hidden = false;
   // 進來要落在哪頁：LINE 按鈕帶 ?p=map → 地圖；自己開網址 → 今天
-  const want = qs.get('p') || (location.hash || '').slice(1) || ((window.liff && liff.isInClient && liff.isInClient()) ? 'map' : 'today');
+  const want = qs.get('admin') ? 'admin' : (qs.get('p') || (location.hash || '').slice(1) || ((window.liff && liff.isInClient && liff.isInClient()) ? 'map' : 'today'));
   showPage(PAGES.includes(want) ? want : 'today', true);
   if (qs.get('f') === 'pending') LIST.filter = 'pending';
   if (qs.get('review')) { REVIEW.on = true; REVIEW.onlyAmb = true; REVIEW.done = {}; logEvent('review_start', 'self'); }
@@ -451,7 +541,7 @@ async function main() {
 }
 
 // ====== 分頁 ======
-const PAGES = ['today', 'map', 'list', 'chat'];
+const PAGES = ['today', 'map', 'list', 'chat', 'admin'];   // admin 不在導覽列，從 ⋯ 進
 let ADMIN = false;   // ?userId= 模式＝研究者在看，多出 A／B 篩選
 let EXP = null;      // 實驗進度（後端回的；一般使用者是 null）
 let PAGE = 'today';
@@ -484,12 +574,14 @@ function initMenu(isTest) {
       const d = await api('action=version&v=' + x.dataset.v); if (d.ok) { setVer(d.version); toast('切到 ' + d.version + ' 版'); }
     }));
   }
+  $('#adminBtn').addEventListener('click', () => { menu.hidden = true; showPage('admin'); });
   api('action=ping').then(d => { if (d.version) $('#mAbout').textContent = '憶尋 ' + d.version + ' · 看見自己的收藏'; }).catch(() => {});
 }
 function setVer(v) { document.querySelectorAll('#mVer .btn').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === v))); }
 
 async function load() {
   if (USER.userId === 'demo') { applyData(demoData()); return; }
+  if (USER.userId === 'admin') return;   // 管理者模式沒有自己的收藏
   try {
     const d = await api('action=data');
     if (!d.ok) throw new Error(d.error || '後端回傳錯誤');
@@ -502,6 +594,7 @@ async function load() {
 function applyData(d) {
   ALL = d.items.map(it => ({ ...it, tags: it.tags || [], savedAt: new Date(it.savedAt), openedAt: it.openedAt ? new Date(it.openedAt) : null }));
   EXP = d.exp || null;
+  if (d.isAdmin) $('#mAdmin').hidden = false;   // 這個 LINE 帳號是 ADMIN_USER_ID
   if (d.bigCats) BIGS = d.bigCats;
   if (d.pendingCat) PENDING = d.pendingCat;
   render();
@@ -524,6 +617,7 @@ function render(opts) {
   $('#sPend').textContent = pend.length;
   $('#sPendBox').style.display = pend.length ? '' : 'none';
   setOpener(sentence(ALL));
+  if (PAGE === 'admin') { renderAdmin(); return; }
   if (PAGE === 'today') { renderToday(); return; }
   if (PAGE === 'list') { renderList(); return; }
   if (PAGE !== 'map') return;
@@ -1202,6 +1296,106 @@ function demoData() {
   items.push(mk('待整理', '未分類', 'Threads 的貼文', '看不出內容', [], 2, false, 'Threads'));
   return { ok: true, bigCats: ['知識與學習', '生活與實用', '娛樂與文化', '時事與社會'], pendingCat: '待整理', items, sentence: '' };
 }
+
+// ====== 管理者頁（研究者用）======
+// 入口：⋯ 裡的「管理」（ADMIN_USER_ID 從 LINE 進來會看到）或網址加 ?admin=管理密碼（電腦用）
+// 所有動作都打 action=admin，後端用 ADMIN_KEY（沒設就用 DEPLOY_KEY）驗證；密碼記在這台瀏覽器
+const ADM = { key: '', data: null, filter: 'all', busy: false, ev: {} };
+const admApi = q => fetch(`${API_URL}?action=admin&key=${encodeURIComponent(ADM.key)}&${q}`).then(r => r.json()).then(d => { if (!d.ok) throw new Error(d.error || '後端錯誤'); return d; });
+function renderAdmin() {
+  const hasKey = !!ADM.key;
+  $('#admPw').hidden = hasKey; $('#admBody').hidden = !hasKey;
+  if (hasKey && !ADM.data && !ADM.busy) admLoad();
+}
+async function admLoad(q) {
+  ADM.busy = true;
+  try { ADM.data = await admApi(q || 'do=list'); admPaint(); }
+  catch (e) {
+    toast(e.message);
+    if (/密碼/.test(e.message)) { ADM.key = ''; ADM.data = null; try { localStorage.removeItem('yixun_admin_key'); } catch (x) {} renderAdmin(); }
+  }
+  ADM.busy = false;
+}
+$('#admPwGo').addEventListener('click', () => { const v = $('#admPwIn').value.trim(); if (!v) return; ADM.key = v; try { localStorage.setItem('yixun_admin_key', v); } catch (e) {} $('#mAdmin').hidden = false; renderAdmin(); });
+$('#admPwIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#admPwGo').click(); });
+$('#admReload').addEventListener('click', () => admLoad());
+$('#admReport').addEventListener('click', async () => { if (!confirm('會在試算表裡重新產生「實驗結果」「訪談」分頁，繼續？')) return; try { await admApi('do=report'); toast('報表產好了，開試算表看'); } catch (e) { toast(e.message); } });
+document.querySelectorAll('#admFilter .chipbtn').forEach(b => b.addEventListener('click', () => { ADM.filter = b.dataset.f; document.querySelectorAll('#admFilter .chipbtn').forEach(x => x.setAttribute('aria-pressed', String(x === b))); admPaint(); }));
+// 設定：開關按了就存；數字改完離開欄位才存
+async function admSet(name, value) {
+  try { const d = await admApi(`do=set&name=${name}&value=${encodeURIComponent(value)}`); ADM.data.settings = d.settings; admPaintSettings(); toast('已更新'); }
+  catch (e) { toast(e.message); admPaintSettings(); }
+}
+document.querySelectorAll('.sw').forEach(sw => sw.addEventListener('click', () => { const on = sw.getAttribute('aria-checked') !== 'true'; sw.setAttribute('aria-checked', String(on)); admSet(sw.dataset.k, on ? 'on' : 'off'); }));
+document.querySelectorAll('.srow input[type=number]').forEach(inp => inp.addEventListener('change', () => { const v = Number(inp.value); if (!(v >= Number(inp.min))) { admPaintSettings(); return; } admSet(inp.dataset.k, v); }));
+function admPaintSettings() {
+  const s = ADM.data.settings;
+  $('#admVer').textContent = s.VERSION || '';
+  $('#admSheet').href = s.sheetUrl || '#';
+  $('#swMode').setAttribute('aria-checked', String(!!s.EXP_MODE));
+  $('#swAuto').setAttribute('aria-checked', String(!!s.EXP_AUTO));
+  $('#inN').value = s.EXP_N; $('#inDays').value = s.EXP_NUDGE_DAYS; $('#inMax').value = s.EXP_NUDGE_MAX;
+  $('#admThresh').textContent = `信心 < ${s.CONFIDENCE_OK}${s.ASK_ON_CROSS_BIG ? '，跨大區也問' : ''}`;
+}
+const admStage = u => {
+  if (!u.exp) return u.finalChoice ? { t: '做完了 · 最後選「' + u.finalChoice + '」', k: 'done' } : { t: '一般使用者', k: 'none' };
+  if (u.stage >= 3 || u.finalChoice) return { t: '做完了 · 最後選「' + (u.finalChoice || '？') + '」', k: 'done' };
+  const iv = { review: '看結果：逐篇確認中', summary: '看結果：看對照', q1: '訪談第 1 題', q2: '訪談第 2 題', q3: '訪談第 3 題', final: '等他做最後選擇' }[u.interviewState];
+  if (iv) return { t: iv, k: 'on' };
+  const sv = { like: '答第 1 題（像不像）', annoy: '答第 2 題（煩不煩）', offered: u.stage === 1 ? '問他要不要換模式' : '等他按「看結果」' }[u.surveyState];
+  if (sv) return { t: (u.stage === 1 ? '第一輪 ' : '第二輪 ') + u.version + ' · ' + sv, k: 'on' };
+  return { t: (u.stage === 1 ? '第一輪' : '第二輪') + '：' + u.version + ' 版用了 ' + u[u.version === 'A' ? 'A' : 'B'].n + ' 篇', k: 'on' };
+};
+const ago = iso => { const t = iso ? new Date(iso).getTime() : 0; if (!t) return '還沒動過'; const d = Math.floor((Date.now() - t) / 864e5); return d === 0 ? '今天有動' : d + ' 天前'; };
+function admPaint() {
+  const D = ADM.data; if (!D) return;
+  admPaintSettings();
+  const N = D.settings.EXP_N;
+  const box = (v, o) => `<div class="box"><b class="${v.toLowerCase()}">${v} 版${v === 'A' ? '：自己決定' : '：不確定時問'}</b><span>存了 <i>${o.n}</i> 篇</span><span>問了 <i>${o.asked}</i> 次 · 回答 <i>${o.answered}</i> · 推翻 <i>${o.overturned}</i></span><span>自己改分類 <i>${o.recat}</i> 次</span><span>逐篇確認：同意 <i>${o.agree}</i> · 要改 <i>${o.change}</i></span></div>`;
+  $('#admTotals').innerHTML = box('A', D.totals.A) + box('B', D.totals.B);
+  const users = D.users.filter(u => { const k = admStage(u).k; return ADM.filter === 'all' || k === (ADM.filter === 'exp' ? 'on' : ADM.filter === 'done' ? 'done' : 'none'); })
+    .sort((a, b) => (b.lastActive || '').localeCompare(a.lastActive || ''));
+  $('#admCount').textContent = `${users.length} 人${ADM.filter === 'all' ? '' : '（全部 ' + D.users.length + '）'}`;
+  $('#admUsers').innerHTML = users.map(u => {
+    const st = admStage(u);
+    const pb = (v, o) => `<div><span>${v} 版 ${o.n}/${N}${o.like !== '' && o.like != null ? ` · 像 ${o.like} 煩 ${o.annoy}` : ''}</span><div class="pb ${v.toLowerCase()}"><b style="width:${Math.min(100, Math.round(o.n / N * 100))}%"></b></div></div>`;
+    const inExp = st.k === 'on';
+    const acts = [
+      `<span class="ver"><button type="button" class="btn" data-a="version" data-v="A" aria-pressed="${u.version === 'A'}">A</button><button type="button" class="btn" data-a="version" data-v="B" aria-pressed="${u.version === 'B'}">B</button></span>`,
+      u.exp ? `<button type="button" class="btn" data-a="unenroll">退出實驗</button>` : `<button type="button" class="btn pri" data-a="enroll">加入實驗</button>`,
+      inExp && u.stage === 1 ? `<button type="button" class="btn" data-a="switch">強制換模式</button>` : '',
+      inExp && u.stage === 2 ? `<button type="button" class="btn" data-a="reveal">強制看結果</button>` : '',
+      inExp ? `<button type="button" class="btn" data-a="nudge">催一下</button>` : '',
+      `<a class="btn" href="?userId=${encodeURIComponent(u.userId)}#map" target="_blank" rel="noopener">看他的地圖</a>`,
+      `<button type="button" class="btn" data-a="events">${ADM.ev[u.userId] ? '收起紀錄' : '最近紀錄'}</button>`,
+      `<button type="button" class="btn danger" data-a="resetuser">清他的資料</button>`,
+    ].filter(Boolean).join('');
+    const ev = ADM.ev[u.userId] ? `<div class="ev">${ADM.ev[u.userId].length ? ADM.ev[u.userId].map(e => `<div><span>${esc(e.t ? fmtFull(new Date(e.t)) : '')}</span><span>${esc(e.event)}</span><span>${esc(e.detail)}</span></div>`).join('') : '沒有紀錄'}</div>` : '';
+    return `<div class="uc" data-uid="${esc(u.userId)}">
+      <div class="u1"><b>${esc(u.name || '（沒名字）')}</b><span class="tag v">${esc(u.version || '?')}</span><span class="tag ${st.k}">${u.exp ? '實驗' : st.k === 'done' ? '完成' : '一般'}</span>${u.autoMode ? '<span class="tag">自動</span>' : ''}<span class="id">${esc(u.userId.slice(-6))}</span></div>
+      <div class="u2">${esc(st.t)}${u.firstVer ? `<span class="muted"> · 先 ${esc(u.firstVer)} 後 ${u.firstVer === 'A' ? 'B' : 'A'}</span>` : ''}</div>
+      <div class="u3">${pb('A', u.A)}${pb('B', u.B)}</div>
+      <div class="u4">${ago(u.lastActive)}${u.nudges ? ` · 提醒過 ${u.nudges} 次` : ''}${u.joined ? ` · ${fmt(new Date(u.joined))} 加入` : ''}</div>
+      <div class="acts">${acts}</div>${ev}
+    </div>`;
+  }).join('') || '<p class="muted small">沒有符合的人</p>';
+}
+$('#admUsers').addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const uid = b.closest('.uc').dataset.uid, u = ADM.data.users.find(x => x.userId === uid), a = b.dataset.a, st = admStage(u);
+  if (a === 'events') { if (ADM.ev[uid]) { delete ADM.ev[uid]; admPaint(); return; } try { ADM.ev[uid] = (await admApi(`do=events&n=20&userId=${encodeURIComponent(uid)}`)).events; admPaint(); } catch (x) { toast(x.message); } return; }
+  const ask = {
+    version: st.k === 'on' ? `${u.name} 正在實驗中（${st.t}），手動切版本會打亂輪次統計。確定切到 ${b.dataset.v} 版？` : '',
+    enroll: `把 ${u.name} 加入實驗？會從現在的 ${u.version} 版開始算第一輪。`, unenroll: `讓 ${u.name} 退出實驗？進度會清掉（收藏不會）。`,
+    switch: `不等他答問卷，直接把 ${u.name} 換到另一種模式？`, reveal: `不等第二輪存滿，直接讓 ${u.name} 看結果？`,
+    nudge: `現在就推一則提醒給 ${u.name}？`, resetuser: `清掉 ${u.name} 的全部收藏與紀錄？這個不能復原！`,
+  }[a];
+  if (ask && !confirm(ask)) return;
+  if (a === 'resetuser' && !confirm('再確認一次：真的要清掉 ' + u.name + ' 的所有資料？')) return;
+  b.disabled = true;
+  try { ADM.data = await admApi(`do=${a}&userId=${encodeURIComponent(uid)}${a === 'version' ? '&v=' + b.dataset.v : ''}`); admPaint(); toast('好了'); }
+  catch (x) { toast(x.message); b.disabled = false; }
+});
 
 main();
 </script>
