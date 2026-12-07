@@ -431,7 +431,7 @@
         <div class="srow"><div class="lbl">自動換模式<small>答完兩題直接換下一種、第二輪答完直接看結果（不問要不要）</small></div><button type="button" class="sw" id="swAuto" role="switch" aria-checked="false" data-k="EXP_AUTO"></button></div>
         <div class="srow"><div class="lbl">每種模式幾篇<small>存到這個數就問兩題</small></div><input type="number" id="inN" min="1" max="100" data-k="EXP_N"></div>
         <div class="srow"><div class="lbl">幾天沒動就提醒<small>最多提醒的次數在右邊第二格</small></div><input type="number" id="inDays" min="1" max="30" data-k="EXP_NUDGE_DAYS"><input type="number" id="inMax" min="0" max="10" data-k="EXP_NUDGE_MAX"></div>
-        <div class="srow"><div class="lbl">問的門檻<small>B 版開口問的條件：<span id="admThresh"></span>（要改在 Code.gs）</small></div></div>
+        <div class="srow"><div class="lbl">問的門檻（信心）<small>AI 自評信心低於這個數，B 版就會問；<span id="admThresh"></span>。問太少就調高（0.95），太多就調低</small></div><input type="number" id="inConf" min="0.5" max="1" step="0.05" data-k="CONFIDENCE_OK"></div>
       </div>
       <div class="card">
         <h3>兩版合計 <span class="muted small">只算沒刪掉的收藏</span></h3>
@@ -535,6 +535,7 @@ async function main() {
   const want = qs.get('admin') ? 'admin' : (qs.get('p') || (location.hash || '').slice(1) || ((window.liff && liff.isInClient && liff.isInClient()) ? 'map' : 'today'));
   showPage(PAGES.includes(want) ? want : 'today', true);
   if (qs.get('f') === 'pending') LIST.filter = 'pending';
+  if (qs.get('f') === 'unread') LIST.filter = 'unread';
   if (qs.get('review')) { REVIEW.on = true; REVIEW.onlyAmb = true; REVIEW.done = {}; logEvent('review_start', 'self'); }
   await load();
   if (qs.get('review')) showPage('list', true);
@@ -1125,7 +1126,15 @@ function chipRow(quick) {
   quick.forEach(q => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'chipbtn'; b.textContent = q.label;
     b.addEventListener('click', () => {
-      if (q.uri) { if (/liff\.line\.me|github\.io/.test(q.uri)) { POS = { level: 1 }; showPage('map'); } else window.open(q.uri, '_blank'); return; }
+      if (q.uri) {
+        if (/liff\.line\.me|github\.io/.test(q.uri)) {   // 機器人給的站內連結：看是哪一頁、有沒有篩選
+          const u = new URL(q.uri); const pg = u.searchParams.get('p') || 'map', f = u.searchParams.get('f');
+          if (f === 'unread' || f === 'pending') LIST.filter = f;
+          if (u.searchParams.get('review')) { REVIEW.on = true; REVIEW.onlyAmb = true; REVIEW.done = {}; }
+          POS = { level: 1 }; showPage(PAGES.includes(pg) ? pg : 'map');
+        } else window.open(q.uri, '_blank');
+        return;
+      }
       row.remove(); send(q.label, q.data);
     });
     row.appendChild(b);
@@ -1335,7 +1344,7 @@ function admPaintSettings() {
   $('#swMode').setAttribute('aria-checked', String(!!s.EXP_MODE));
   $('#swAuto').setAttribute('aria-checked', String(!!s.EXP_AUTO));
   $('#inN').value = s.EXP_N; $('#inDays').value = s.EXP_NUDGE_DAYS; $('#inMax').value = s.EXP_NUDGE_MAX;
-  $('#admThresh').textContent = `信心 < ${s.CONFIDENCE_OK}${s.ASK_ON_CROSS_BIG ? '，跨大區也問' : ''}`;
+  $('#inConf').value = s.CONFIDENCE_OK; $('#admThresh').textContent = s.ASK_ON_CROSS_BIG ? '候選跨大區時也會問' : '只看信心';
 }
 const admStage = u => {
   if (!u.exp) return u.finalChoice ? { t: '做完了 · 最後選「' + u.finalChoice + '」', k: 'done' } : { t: '一般使用者', k: 'none' };
@@ -1351,7 +1360,7 @@ function admPaint() {
   const D = ADM.data; if (!D) return;
   admPaintSettings();
   const N = D.settings.EXP_N;
-  const box = (v, o) => `<div class="box"><b class="${v.toLowerCase()}">${v} 版${v === 'A' ? '：自己決定' : '：不確定時問'}</b><span>存了 <i>${o.n}</i> 篇</span><span>問了 <i>${o.asked}</i> 次 · 回答 <i>${o.answered}</i> · 推翻 <i>${o.overturned}</i></span><span>自己改分類 <i>${o.recat}</i> 次</span><span>逐篇確認：同意 <i>${o.agree}</i> · 要改 <i>${o.change}</i></span></div>`;
+  const box = (v, o) => `<div class="box"><b class="${v.toLowerCase()}">${v} 版${v === 'A' ? '：自己決定' : '：不確定時問'}</b><span>存了 <i>${o.n}</i> 篇</span><span>問了 <i>${o.asked}</i> 次${o.n ? `（${Math.round(o.asked / o.n * 100)}%）` : ''} · 回答 <i>${o.answered}</i> · 推翻 <i>${o.overturned}</i></span><span>自己改分類 <i>${o.recat}</i> 次</span><span>逐篇確認：同意 <i>${o.agree}</i> · 要改 <i>${o.change}</i></span></div>`;
   $('#admTotals').innerHTML = box('A', D.totals.A) + box('B', D.totals.B);
   const users = D.users.filter(u => { const k = admStage(u).k; return ADM.filter === 'all' || k === (ADM.filter === 'exp' ? 'on' : ADM.filter === 'done' ? 'done' : 'none'); })
     .sort((a, b) => (b.lastActive || '').localeCompare(a.lastActive || ''));
