@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="憶尋：看見自己的收藏，忘了的時候用對話找回來。介面設計、使用者測試設計與進度。">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>憶尋 實驗介紹</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* 版面：頂端固定的四格目錄；每一段是一欄文字＋一排手機畫面。LINE 對話都用同一套泡泡元件，內容由程式實際跑出來。 */
+:root{
+  --bg:#F3F5F8; --panel:#FFFFFF; --ink:#1B2230; --muted:#5F6B7D; --line:#D9DFE8;
+  --chat:#DCE6F2; --bot:#FFFFFF; --me:#BFEFA5; --me-ink:#16300A;
+  --accent:#2E5C8A; --accent-soft:#E3ECF6; --a:#2E5C8A; --b:#6B4FA3; --b-soft:#ECE7F6;
+  --ok:#2F7A5B; --ok-soft:#E2F1E8; --warn:#9A5B0B; --warn-soft:#FFF3DC; --prog:#6B4FA3;
+  --font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#11151C; --panel:#1A202A; --ink:#E8ECF2; --muted:#9AA5B5; --line:#2D3644;
+  --chat:#1F2835; --bot:#2A3442; --me:#3F7A2C; --me-ink:#F1FBEA;
+  --accent:#8DB8E6; --accent-soft:#213349; --a:#8DB8E6; --b:#B9A4E6; --b-soft:#2D2542;
+  --ok:#7FCBA6; --ok-soft:#1C3329; --warn:#F0C674; --warn-soft:#33290F; --prog:#B9A4E6; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#11151C; --panel:#1A202A; --ink:#E8ECF2; --muted:#9AA5B5; --line:#2D3644;
+  --chat:#1F2835; --bot:#2A3442; --me:#3F7A2C; --me-ink:#F1FBEA;
+  --accent:#8DB8E6; --accent-soft:#213349; --a:#8DB8E6; --b:#B9A4E6; --b-soft:#2D2542;
+  --ok:#7FCBA6; --ok-soft:#1C3329; --warn:#F0C674; --warn-soft:#33290F; --prog:#B9A4E6; color-scheme:dark }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.75}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+.in{max-width:1000px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--panel);border-bottom:1px solid var(--line)}
+nav.top .in{display:flex;align-items:center;gap:6px;padding-block:8px;flex-wrap:wrap}
+nav.top b{font-weight:900;margin-right:auto;letter-spacing:1px}
+nav.top a{font-size:14px;color:var(--muted);text-decoration:none;padding:4px 10px;border-radius:999px}
+nav.top a:hover{background:var(--accent-soft);color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hero .in{padding-block:44px 28px}
+.hero .eyebrow{font-size:13px;letter-spacing:2px;color:var(--accent);font-weight:700}
+.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.2;margin:6px 0 12px;font-weight:900;text-wrap:balance}
+.hero p{max-width:34em;color:var(--muted);margin:0 0 18px;font-size:17px}
+.q{display:inline-block;background:var(--accent);color:#fff;font-weight:700;font-size:clamp(17px,3vw,22px);padding:10px 18px;border-radius:12px}
+:root[data-theme="dark"] .q{color:#0D1622}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .q{color:#0D1622} }
+section{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 56px)}
+section .in{padding-block:30px}
+h2{font-size:26px;font-weight:900;margin:0 0 4px;text-wrap:balance}
+h2 small{display:block;font-size:13px;letter-spacing:2px;color:var(--accent);font-weight:700}
+h3{font-size:18px;margin:26px 0 8px;font-weight:700}
+p{margin:0 0 10px;max-width:38em}
+.muted{color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:12px 0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.box h4{margin:0 0 4px;font-size:16px}
+.box p{font-size:14.5px;color:var(--muted);margin:0}
+.box.a{border-top:4px solid var(--a)} .box.b{border-top:4px solid var(--b)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
+.tag.b{background:var(--b-soft);color:var(--b)}
+ul.plain{margin:0 0 10px;padding-left:1.2em;max-width:40em} ul.plain li{margin:3px 0}
+/* 手機畫面 */
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin:14px 0}
+figure{margin:0;min-width:0}
+figure img{display:block;width:100%;border-radius:18px;border:1px solid var(--line);background:var(--panel)}
+figcaption{font-size:14px;margin-top:8px;line-height:1.55}
+figcaption b{display:block}
+figcaption span{color:var(--muted)}
+.menuimg{max-width:520px}
+/* LINE 對話元件 */
+.chats{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:14px 0;align-items:start}
+.chatbox{min-width:0}
+.chatbox>b{display:block;font-size:14.5px;margin-bottom:6px}
+.phone{background:var(--chat);border:1px solid var(--line);border-radius:20px;padding:12px 10px 14px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.stage{align-self:center;font-size:12px;font-weight:700;color:var(--accent);background:var(--panel);padding:3px 12px;border-radius:999px;margin-top:12px;scroll-margin-top:120px;text-align:center}
+.stage:first-child{margin-top:0}
+.sys{align-self:center;font-size:12px;color:var(--muted);text-align:center;max-width:92%}
+.row{display:flex;gap:7px;max-width:100%}
+.row.me{justify-content:flex-end}
+.av{flex:0 0 28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.col{display:flex;flex-direction:column;gap:6px;min-width:0;max-width:88%}
+.bub{background:var(--bot);border-radius:15px;padding:7px 11px;white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.6}
+.me .bub{background:var(--me);color:var(--me-ink);max-width:84%}
+.me .bub.tap::before{content:"按 ";opacity:.6;font-size:12px}
+.me .bub.share small{display:block;opacity:.7;font-size:11.5px;text-decoration:underline}
+.quick{display:flex;flex-wrap:wrap;gap:5px}
+.quick span{font-size:12px;border:1px solid var(--accent);color:var(--accent);background:var(--panel);padding:2px 9px;border-radius:999px}
+.card{background:var(--bot);border-radius:13px;overflow:hidden;font-size:12.5px;border:1px solid var(--line);line-height:1.55}
+.card .body{padding:9px 11px 7px;display:flex;flex-direction:column;gap:1px}
+.card .k{color:var(--accent);font-weight:700;font-size:12px}
+.card .t{font-weight:700;font-size:14.5px;line-height:1.4}
+.card .s{color:var(--muted)} .card .p{color:var(--prog);font-size:11.5px}
+.card .btns{display:flex;gap:5px;padding:0 9px 9px}
+.card .btns span{flex:1;text-align:center;font-size:12px;padding:5px 3px;border-radius:8px;background:var(--accent-soft);color:var(--accent)}
+.card .btns span:first-child{background:var(--accent);color:#fff}
+.cards{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px} .cards .card{flex:0 0 78%}
+.note{align-self:stretch;font-size:12.5px;color:var(--warn);background:var(--warn-soft);border:1px dashed var(--warn);border-radius:10px;padding:5px 10px}
+.note::before{content:"備註　";font-weight:700}
+/* 流程 */
+ol.flow{list-style:none;padding:0;margin:12px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;counter-reset:f}
+ol.flow li{counter-increment:f;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}
+ol.flow li::before{content:counter(f);display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;align-items:center;justify-content:center;margin-right:6px}
+ol.flow li b{display:inline}
+ol.flow li span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.tw{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14.5px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:500;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700;white-space:nowrap}
+.pv{display:grid;grid-template-columns:190px minmax(0,440px);gap:22px;align-items:start;margin-top:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:14px;border:0;background:transparent;color:var(--muted);padding:6px 13px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:500}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 64px);display:flex;flex-direction:column;gap:1px;font-size:13px}
+.toc a{color:var(--muted);text-decoration:none;padding:4px 8px;border-radius:6px}
+.toc a:hover{color:var(--ink);background:var(--panel)}
+.status{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:12px 0}
+.status .box h4{display:flex;align-items:center;gap:8px}
+.pill{font-size:12px;font-weight:700;padding:1px 9px;border-radius:999px}
+.pill.done{background:var(--ok-soft);color:var(--ok)} .pill.now{background:var(--warn-soft);color:var(--warn)} .pill.next{background:var(--accent-soft);color:var(--accent)}
+.status ul{margin:6px 0 0;padding-left:1.1em;font-size:14.5px} .status li{margin:3px 0}
+footer .in{padding-block:20px 60px;color:var(--muted);font-size:13px}
+@media (max-width:720px){ .pv{grid-template-columns:minmax(0,1fr)} .toc{position:static;flex-direction:row;flex-wrap:wrap;gap:4px} .toc a{border:1px solid var(--line);background:var(--panel);padding:2px 9px;border-radius:999px} nav.top b{width:100%} }
+</style>
+
+</head>
+<body>
+<nav class="top"><div class="in"><b>憶尋</b><a href="#why">為什麼做</a><a href="#design">介面設計</a><a href="#test">使用者測試</a><a href="#progress">進度</a></div></nav>
+
+<div class="hero"><div class="in">
+  <div class="eyebrow">對話機器人設計・期末專題</div>
+  <h1>看見自己的收藏，<br>忘了的時候用對話找回來</h1>
+  <p>憶尋是一個 LINE 機器人加上一個收藏地圖網頁。看到想留的貼文，分享給它，它幫你收好、寫重點、分類；之後可以在地圖上看自己存了什麼，或用一句話把它找回來。</p>
+  <div class="q">研究問題：AI 拿不準的時候，該不該開口問？</div>
+</div></div>
+
+<section id="why"><div class="in">
+  <h2><small>為什麼做</small>收藏從未停止，學習從未開始</h2>
+  <p>大家都會按「收藏」，但存完就忘：不知道自己存了什麼，想找的時候也找不到。憶尋想解決這兩件事。</p>
+  <div class="two">
+    <div class="box"><h4>看見</h4><p>把收藏排成一張地圖：四個大區、底下的小區、每一篇的重點。一眼看到自己都在存什麼、哪些存了沒看。</p></div>
+    <div class="box"><h4>找回</h4><p>不用記標題。用口語描述「上週那篇做便當的」，機器人幫你找；找不到會問你還記得什麼。</p></div>
+  </div>
+  <p>這兩件事都要靠「分類分得對」。所以研究問題落在分類上：AI 自己決定就好，還是拿不準時先問使用者一句？問了比較準，但也可能比較煩。</p>
+</div></section>
+
+<section id="design"><div class="in">
+  <h2><small>介面設計</small>LINE 負責存和找，網頁負責看</h2>
+  <p>使用者平常只需要 LINE。網頁從 LINE 的選單打開，不用另外登入。</p>
+
+  <h3>LINE：圖文選單</h3>
+  <p class="muted">聊天室下方固定六格，不用記指令。</p>
+  <img class="menuimg" src="img/richmenu.webp" alt="LINE 圖文選單：看地圖、找東西、沒看的、抽一張、最近的你、怎麼用" style="border-radius:14px;border:1px solid var(--line);width:100%">
+
+  <h3>LINE：對話</h3>
+  <p class="muted">下面的對話是用目前的程式實際跑出來的，文字就是使用者會看到的字。貼文內容是示範用的。</p>
+  <div class="chats" id="samples"></div>
+
+  <h3>對話設計的五個原則</h3>
+  <ul class="plain">
+    <li><b>每句都讓人知道下一步</b>：是問句就一定有按鈕，按鈕寫完整（知識與學習 › 語言）。</li>
+    <li><b>聽不懂就說</b>：短句先找一次，找不到就問「你是要找東西嗎？」，不硬找。</li>
+    <li><b>一次只做一件事</b>：正在問問題時不插別的話。</li>
+    <li><b>用人話</b>：不講「模式」「版本」，講「自動分類」「拿不準時問你」。</li>
+    <li><b>找回是對話</b>：找不到先給最接近的三篇，再一次問線索。</li>
+  </ul>
+
+  <h3>網頁：收藏地圖</h3>
+  <p class="muted">四個分頁：今天、地圖、清單、對話。下面是示範資料的實際畫面。</p>
+  <div class="shots">
+    <figure><img src="img/today.webp" alt="今天頁" loading="lazy"><figcaption><b>今天</b><span>一句話說最近存了什麼、「最近的你」回顧、存了還沒看的。</span></figcaption></figure>
+    <figure><img src="img/map1.webp" alt="地圖第一層" loading="lazy"><figcaption><b>地圖：四大區</b><span>格子大小代表篇數。上面是每週存了幾篇的時間軸。</span></figcaption></figure>
+    <figure><img src="img/map2.webp" alt="地圖第二層" loading="lazy"><figcaption><b>地圖：點進小區</b><span>點一個大區，放大看底下的小區。</span></figcaption></figure>
+    <figure><img src="img/map3.webp" alt="地圖第三層" loading="lazy"><figcaption><b>地圖：卡片牆</b><span>再點進去是每一篇的重點和標籤，點卡片看詳情、開原文。</span></figcaption></figure>
+    <figure><img src="img/list.webp" alt="清單頁" loading="lazy"><figcaption><b>清單</b><span>全部收藏，可以搜尋、篩選、一次改分類或刪除。</span></figcaption></figure>
+    <figure><img src="img/chat.webp" alt="對話頁" loading="lazy"><figcaption><b>對話</b><span>機器人在網頁上也能用，跟 LINE 是同一個。</span></figcaption></figure>
+  </div>
+
+  <h3>管理頁（研究者用）</h3>
+  <p class="muted">只有研究者看得到。不用開試算表就能開關實驗、看每個人做到哪。畫面中是測試資料。</p>
+  <div class="shots" style="grid-template-columns:repeat(auto-fit,minmax(200px,280px))">
+    <figure><img src="img/admin.webp" alt="管理頁：實驗設定" loading="lazy"><figcaption><b>實驗設定與合計</b><span>實驗開關、每種方式幾篇、提醒、問的門檻；兩種方式各問了幾次、被推翻幾次。</span></figcaption></figure>
+    <figure><img src="img/admin2.webp" alt="管理頁：受試者" loading="lazy"><figcaption><b>受試者一覽</b><span>每個人在哪一步、兩種方式的進度、多久沒動；可以催一下或看他的地圖。</span></figcaption></figure>
+  </div>
+</div></section>
+
+<section id="test"><div class="in">
+  <h2><small>使用者測試設計</small>同一個人，兩種整理方式都用一次</h2>
+  <div class="two">
+    <div class="box a"><h4><span class="tag">A</span>自動分類</h4><p>AI 自己決定放哪，不問。分錯了，使用者按卡片上的「改分類」。</p></div>
+    <div class="box b"><h4><span class="tag b">B</span>拿不準時問你</h4><p>AI 有把握就直接放；信心低於 0.9 時，給三個可能的分類請使用者選，也可以按「你決定」或自己打。</p></div>
+  </div>
+
+  <h3>怎麼做</h3>
+  <ul class="plain">
+    <li>每位受試者兩種都用，各存 10 篇自己平常會收藏的貼文（重複的、刪掉的不算）。</li>
+    <li>順序各一半：一半的人先 A 後 B，一半先 B 後 A，由系統輪流分配。</li>
+    <li>全程在自己的 LINE 上、照自己的步調做，不用到場。研究者只做開場說明。</li>
+    <li>問卷和訪談都由機器人在對話裡完成；三天沒動會自動提醒，最多兩次。</li>
+  </ul>
+
+  <h3>流程</h3>
+  <ol class="flow">
+    <li><b>加好友</b><span>機器人先說這陣子會怎麼分</span></li>
+    <li><b>第一種方式</b><span>存 10 篇</span></li>
+    <li><b>兩個小問題</b><span>各 1～5 分</span></li>
+    <li><b>問要不要換</b><span>按「是」才換</span></li>
+    <li><b>第二種方式</b><span>再存 10 篇</span></li>
+    <li><b>兩個小問題</b><span>同樣兩題</span></li>
+    <li><b>看結果</b><span>逐篇確認、兩種對照</span></li>
+    <li><b>三題訪談</b><span>打字回答</span></li>
+    <li><b>最後選一種</b><span>之後就用這種</span></li>
+  </ol>
+
+  <h3>想知道什麼、怎麼看</h3>
+  <div class="tw"><table>
+    <thead><tr><th>想知道</th><th>問卷／訪談</th><th>系統自動記的行為</th></tr></thead>
+    <tbody>
+      <tr><td>認同</td><td>「這 10 篇最後放的位置，符合你的想法嗎？」1～5 分；訪談第 1 題</td><td>事後改分類的篇數；逐篇確認時按「同意／我會改」；B 被問時沒選 AI 第一名的次數</td></tr>
+      <tr><td>負擔</td><td>「會不會覺得有點煩？」1～5 分（A 問自己改、B 問跳選項）；訪談第 2 題</td><td>B 被問的次數；按「你決定」的次數</td></tr>
+      <tr><td>AI 有沒有越來越懂</td><td>訪談第 3 題</td><td>每一篇都存 AI 原本的判斷，比較前半和後半被推翻的比例</td></tr>
+      <tr><td>最後要哪一種</td><td>「自動分類就好／拿不準時問我」二選一</td><td>選擇結果與先用哪一種的關係</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">人數不多，以訪談內容為主，數字只做描述，不做統計檢定。</p>
+
+  <h3>受試者會看到的完整對話</h3>
+  <p class="muted">用目前的程式實際跑出來的。機器人說的話是固定的；貼文、分類、受試者的回答是示範。每一輪的 10 篇只留第一篇、被問的那一篇和最後一篇。</p>
+  <div class="seg" role="group" aria-label="先用哪一種">
+    <button type="button" id="ordA" aria-pressed="true">先 A 後 B</button>
+    <button type="button" id="ordB" aria-pressed="false">先 B 後 A</button>
+  </div>
+  <div class="pv"><nav class="toc" id="toc" aria-label="階段"></nav><div class="phone" id="phone"></div></div>
+</div></section>
+
+<section id="progress"><div class="in">
+  <h2><small>進度</small>系統完成，準備開始收資料</h2>
+  <div class="status">
+    <div class="box"><h4><span class="pill done">已完成</span>系統</h4><ul>
+      <li>LINE 機器人：存、分類、寫重點、標籤、找回、刪除、改分類、圖文選單</li>
+      <li>收藏地圖網頁：今天、地圖、清單、對話四個分頁</li>
+      <li>支援 Threads、Instagram、Facebook、YouTube、Dcard、Google 地圖等來源；讀不到內容時請使用者截圖</li>
+      <li>對話全部重寫過一輪（v7）</li>
+    </ul></div>
+    <div class="box"><h4><span class="pill done">已完成</span>實驗工具</h4><ul>
+      <li>實驗流程全自動：問卷、換方式、看結果、訪談都在對話裡</li>
+      <li>每一篇記錄 AI 原本的判斷和使用者的決定</li>
+      <li>管理頁：開關實驗、看每個人的進度、產生報表</li>
+      <li>研究者自己完整走過一輪前測</li>
+    </ul></div>
+    <div class="box"><h4><span class="pill now">進行中</span>這一週</h4><ul>
+      <li>依前測調整機器人的問法和語氣（v7.4）</li>
+      <li>B 版問的門檻定在信心 0.9，觀察會不會問太多或太少</li>
+      <li>招募受試者</li>
+    </ul></div>
+    <div class="box"><h4><span class="pill next">接下來</span>收資料與分析</h4><ul>
+      <li>清掉前測資料，開啟實驗模式，受試者加入</li>
+      <li>每人兩種方式各 10 篇，照自己的步調完成</li>
+      <li>整理問卷分數、行為紀錄和訪談，寫成期末報告</li>
+    </ul></div>
+  </div>
+  <h3>目前知道的限制</h3>
+  <ul class="plain">
+    <li>有些貼文機器人讀不到內容（字在圖片裡、需要登入），要靠使用者截圖或補幾個字。</li>
+    <li>AI 自己說的「信心」不一定準，門檻需要邊做邊調。</li>
+    <li>後用的那一種方式，AI 已經比較認識這個人，所以順序用一半一半來平衡。</li>
+    <li>人數少，結果只能說明這幾位使用者的經驗。</li>
+  </ul>
+</div></section>
+<footer><div class="in">憶尋 v7.4・畫面與對話皆為示範資料</div></footer>
+
+<script>
+const DATA = {"A":[{"stage":"① 加好友","user":"（加機器人好友）","bot":[{"kind":"text","text":"嗨，我是憶尋。看到想留的貼文，按「分享」選我，我幫你收好、分好類。\n忘了放哪時直接用口語問我，像「上週那篇做便當的」。","quick":[]},{"kind":"text","text":"這陣子你分享的貼文，我會自動幫你分類，不會提問。分錯了按卡片上的「改分類」就好。存滿 10 篇會請你回兩個小問題。","quick":["看怎麼用","看地圖"]}],"note":""},{"stage":"② 第一輪（A：自動分類）","user":"（分享一篇貼文）用 AI 出探究學習單","bot":[{"kind":"card","lines":[{"t":"收好了","size":"sm","weight":"bold","color":"#2E5C8A"},{"t":"用 AI 出探究學習單","size":"md","weight":"bold","color":""},{"t":"重點：示範用 ChatGPT 生成探究式學習單的提問","size":"sm","weight":"","color":"#333333"},{"t":"放進 知識與學習 › AI 教學","size":"sm","weight":"","color":"#555555"},{"t":"#AI #學習單 #探究","size":"xs","weight":"","color":"#2E5C8A"},{"t":"這陣子第 1／10 篇","size":"xs","weight":"","color":"#6B4FA3"}],"buttons":["看地圖","改分類","刪除"],"quick":[]}],"note":""},{"stage":"② 第一輪（A：自動分類）","gap":"…中間幾篇一樣，每篇回一張「收好了」卡片，不會問任何問題…"},{"stage":"② 第一輪：存滿 10 篇","user":"（分享一篇貼文）全民英檢準備心得","bot":[{"kind":"card","lines":[{"t":"收好了","size":"sm","weight":"bold","color":"#2E5C8A"},{"t":"全民英檢準備心得","size":"md","weight":"bold","color":""},{"t":"重點：中級初試一個月準備法","size":"sm","weight":"","color":"#333333"},{"t":"放進 知識與學習 › 語言","size":"sm","weight":"","color":"#555555"},{"t":"#英檢 #考試 #英文","size":"xs","weight":"","color":"#2E5C8A"},{"t":"這陣子第 10／10 篇","size":"xs","weight":"","color":"#6B4FA3"}],"buttons":["看地圖","改分類","刪除"],"quick":[]},{"kind":"text","text":"已經幫你收了 10 篇。想請你回兩個小問題。\n第一個：這 10 篇最後放的位置，符合你的想法嗎？","quick":["1 完全不符合","2","3","4","5 很符合"]}],"note":""},{"stage":"③ 兩個小問題","user":"（按）4","bot":[{"kind":"text","text":"第二個：這陣子都由我自動分類，分錯的要自己改，會不會覺得有點煩？","quick":["1 完全不會","2","3","4","5 很煩"]}],"note":""},{"stage":"③ 兩個小問題","user":"（按）2","bot":[{"kind":"text","text":"接下來是另一種整理方式：遇到我無法分類的貼文，會跳出選項請你選。是否繼續？","quick":["是","否"]}],"note":""},{"stage":"④ 換另一種整理方式","user":"（按）是","bot":[{"kind":"text","text":"好，換好了。接下來遇到我無法分類的貼文，會跳出選項請你選。一樣存 10 篇。","quick":[]}],"note":"按「否」→「好，先維持現在的方式。想換的時候，按卡片上的『換另一種整理方式』。」"},{"stage":"⑤ 第二輪（B：拿不準時問）","user":"（分享一篇貼文）用 AI 出探究學習單（二）","bot":[{"kind":"card","lines":[{"t":"收好了","size":"sm","weight":"bold","color":"#2E5C8A"},{"t":"用 AI 出探究學習單（二）","size":"md","weight":"bold","color":""},{"t":"重點：示範用 ChatGPT 生成探究式學習單的提問","size":"sm","weight":"","color":"#333333"},{"t":"放進 知識與學習 › AI 教學","size":"sm","weight":"","color":"#555555"},{"t":"#AI #學習單 #探究","size":"xs","weight":"","color":"#2E5C8A"},{"t":"這陣子第 1／10 篇","size":"xs","weight":"","color":"#6B4FA3"}],"buttons":["看地圖","改分類","刪除"],"quick":[]}],"note":""},{"stage":"⑤ 第二輪（B：拿不準時問）","user":"（分享一篇貼文）十分鐘便當三道菜（二）","bot":[{"kind":"text","text":"〈十分鐘便當三道菜（二）〉這篇我拿不準，比較像哪一個？","quick":["生活與實用 › 料理","生活與實用 › 生活日常","娛樂與文化 › 影視動漫","你決定","我自己打"]}],"note":""},{"stage":"⑤ 第二輪（B：拿不準時問）","user":"（按）生活與實用 › 生活日常","bot":[{"kind":"card","lines":[{"t":"收好了","size":"sm","weight":"bold","color":"#2E5C8A"},{"t":"十分鐘便當三道菜（二）","size":"md","weight":"bold","color":""},{"t":"重點：三道不用開火的便當菜做法","size":"sm","weight":"","color":"#333333"},{"t":"放進 生活與實用 › 生活日常","size":"sm","weight":"","color":"#555555"},{"t":"#便當 #省時","size":"xs","weight":"","color":"#2E5C8A"},{"t":"這陣子第 2／10 篇","size":"xs","weight":"","color":"#6B4FA3"}],"buttons":["看地圖","改分類","刪除"],"quick":[]}],"note":""},{"stage":"⑤ 第二輪：存滿 10 篇","user":"（分享一篇貼文）全民英檢準備心得（二）","bot":[{"kind":"card","lines":[{"t":"收好了","size":"sm","weight":"bold","color":"#2E5C8A"},{"t":"全民英檢準備心得（二）","size":"md","weight":"bold","color":""},{"t":"重點：中級初試一個月準備法","size":"sm","weight":"","color":"#333333"},{"t":"放進 知識與學習 › 語言","size":"sm","weight":"","color":"#555555"},{"t":"#英檢 #考試 #英文","size":"xs","weight":"","color":"#2E5C8A"},{"t":"這陣子第 10／10 篇","size":"xs","weight":"","color":"#6B4FA3"}],"buttons":["看地圖","改分類","刪除"],"quick":[]},{"kind":"text","text":"已經幫你收了 10 篇。想請你回兩個小問題。\n第一個：這 10 篇最後放的位置，符合你的想法嗎？","quick":["1 完全不符合","2","3","4","5 很符合"]}],"note":""},{"stage":"⑥ 再兩個小問題","user":"（按）5 很符合","bot":[{"kind":"text","text":"第二個：這陣子當我無法分類時會跳出選項請你選，會不會覺得有點煩？","quick":["1 完全不會","2","3","4","5 很煩"]}],"note":""},{"stage":"⑥ 再兩個小問題","user":"（按）3","bot":[{"kind":"text","text":"兩種整理方式你都用過了。接下來花 3 分鐘看結果，好嗎？","quick":["看結果","晚點"]}],"note":""},{"stage":"⑦ 看結果","user":"（按）看結果","bot":[{"kind":"text","text":"這 20 篇裡有 6 篇我當時拿不準。請幫我看一下分得對不對：對就按「同意」，不對按「我會改」。按完回來按「確認好了」。","quick":["去確認","確認好了"]}],"note":"「去確認」會打開網頁，一篇一篇按「同意／我會改」"},{"stage":"⑦ 看結果","user":"（按）確認好了","bot":[{"kind":"text","text":"這是你 20 篇的對照：\n前 10 篇（自動分類）：我拿不準的有 3 篇；你事後改了 0 篇。\n後 10 篇（拿不準時問你）：我拿不準的有 3 篇，我問了你 3 次，你有 3 次沒選我原本猜的；你事後改了 0 篇。","quick":[]},{"kind":"text","text":"接下來三個問題，請打字回我，想到什麼說什麼。\n1／3：兩種整理方式，哪一種分出來比較符合你的想法？為什麼？","quick":[]}],"note":""},{"stage":"⑧ 三題（打字回）","user":"會先問我的那種，因為拿不準的時候它會讓我選，放的位置比較是我要的","bot":[{"kind":"text","text":"2／3：哪一種用起來比較煩？什麼時候會覺得煩？","quick":[]}],"note":""},{"stage":"⑧ 三題（打字回）","user":"會問的那種偶爾會煩，連續存很多篇的時候不想一直選","bot":[{"kind":"text","text":"3／3：以後如果 AI 要幫你整理收藏，你希望它怎麼做？","quick":[]}],"note":""},{"stage":"⑧ 三題（打字回）","user":"希望它平常自己分，真的不確定再問我","bot":[{"kind":"text","text":"最後請選一種，之後就用這種：","quick":["自動分類就好","拿不準時問我"]}],"note":""},{"stage":"⑨ 最後選一種","user":"（按）拿不準時問我","bot":[{"kind":"text","text":"好，之後就用「拿不準時問你」。這一輪到這裡結束，機器人可以照常使用。","quick":[]}],"note":""}],"B":[{"stage":"① 加好友","user":"（加機器人好友）","bot":[{"kind":"text","text":"嗨，我是憶尋。看到想留的貼文，按「分享」選我，我幫你收好、分好類。\n忘了放哪時直接用口語問我，像「上週那篇做便當的」。","quick":[]},{"kind":"text","text":"這陣子你分享的貼文，遇到我無法分類的，會跳出選項請你選。存滿 10 篇會請你回兩個小問題。","quick":["看怎麼用","看地圖"]}],"note":""},{"stage":"② 第一輪（B：拿不準時問）","user":"（分享一篇貼文）用 AI 出探究學習單","bot":[{"kind":"card","lines":[{"t":"收好了","size":"sm","weight":"bold","color":"#2E5C8A"},{"t":"用 AI 出探究學習單","size":"md","weight":"bold","color":""},{"t":"重點：示範用 ChatGPT 生成探究式學習單的提問","size":"sm","weight":"","color":"#333333"},{"t":"放進 知識與學習 › AI 教學","size":"sm","weight":"","color":"#555555"},{"t":"#AI #學習單 #探究","size":"xs","weight":"","color":"#2E5C8A"},{"t":"這陣子第 1／10 篇","size":"xs","weight":"","color":"#6B4FA3"}],"buttons":["看地圖","改分類","刪除"],"quick":[]}],"note":""},{"stage":"② 第一輪（B：拿不準時問）","gap":"…中間幾篇一樣，每篇回一張「收好了」卡片；AI 拿不準的會像下面這樣問…"},{"stage":"② 第一輪（B：拿不準時問）","user":"（分享一篇貼文）臣妾做不到 改作業版","bot":[{"kind":"text","text":"〈臣妾做不到 改作業版〉這篇我拿不準，比較像哪一個？","quick":["娛樂與文化 › 迷因梗圖","知識與學習 › 班級經營","生活與實用 › 生活日常","你決定","我自己打"]}],"note":""},{"stage":"② 第一輪（B：拿不準時問）","user":"（按）知識與學習 › 班級經營","bot":[{"kind":"card","lines":[{"t":"收好了","size":"sm","weight":"bold","color":"#2E5C8A"},{"t":"臣妾做不到 改作業版","size":"md","weight":"bold","color":""},{"t":"重點：甄嬛傳梗圖改成老師改作業","size":"sm","weight":"","color":"#333333"},{"t":"放進 知識與學習 › 班級經營","size":"sm","weight":"","color":"#555555"},{"t":"#梗圖 #改作業 #甄嬛傳","size":"xs","weight":"","color":"#2E5C8A"},{"t":"這陣子第 4／10 篇","size":"xs","weight":"","color":"#6B4FA3"}],"buttons":["看地圖","改分類","刪除"],"quick":[]}],"note":""},{"stage":"② 第一輪：存滿 10 篇","user":"（分享一篇貼文）全民英檢準備心得","bot":[{"kind":"text","text":"〈全民英檢準備心得〉這篇我拿不準，比較像哪一個？","quick":["知識與學習 › 語言","生活與實用 › 考試","娛樂與文化 › 迷因梗圖","你決定","我自己打"]}],"note":""},{"stage":"② 第一輪：存滿 10 篇","user":"（按）生活與實用 › 考試","bot":[{"kind":"card","lines":[{"t":"收好了","size":"sm","weight":"bold","color":"#2E5C8A"},{"t":"全民英檢準備心得","size":"md","weight":"bold","color":""},{"t":"重點：中級初試一個月準備法","size":"sm","weight":"","color":"#333333"},{"t":"放進 生活與實用 › 考試","size":"sm","weight":"","color":"#555555"},{"t":"#英檢 #考試 #英文","size":"xs","weight":"","color":"#2E5C8A"},{"t":"這陣子第 10／10 篇","size":"xs","weight":"","color":"#6B4FA3"}],"buttons":["看地圖","改分類","刪除"],"quick":[]},{"kind":"text","text":"已經幫你收了 10 篇。想請你回兩個小問題。\n第一個：這 10 篇最後放的位置，符合你的想法嗎？","quick":["1 完全不符合","2","3","4","5 很符合"]}],"note":""},{"stage":"③ 兩個小問題","user":"（按）4","bot":[{"kind":"text","text":"第二個：這陣子當我無法分類時會跳出選項請你選，會不會覺得有點煩？","quick":["1 完全不會","2","3","4","5 很煩"]}],"note":""},{"stage":"③ 兩個小問題","user":"（按）2","bot":[{"kind":"text","text":"接下來是另一種整理方式：由我自動幫你分類，不會再提問。是否繼續？","quick":["是","否"]}],"note":""},{"stage":"④ 換另一種整理方式","user":"（按）是","bot":[{"kind":"text","text":"好，換好了。接下來由我自動幫你分類，不會再提問；分錯了按「改分類」。一樣存 10 篇。","quick":[]}],"note":"按「否」→「好，先維持現在的方式。想換的時候，按卡片上的『換另一種整理方式』。」"},{"stage":"⑤ 第二輪（A：自動分類）","user":"（分享一篇貼文）用 AI 出探究學習單（二）","bot":[{"kind":"card","lines":[{"t":"收好了","size":"sm","weight":"bold","color":"#2E5C8A"},{"t":"用 AI 出探究學習單（二）","size":"md","weight":"bold","color":""},{"t":"重點：示範用 ChatGPT 生成探究式學習單的提問","size":"sm","weight":"","color":"#333333"},{"t":"放進 知識與學習 › AI 教學","size":"sm","weight":"","color":"#555555"},{"t":"#AI #學習單 #探究","size":"xs","weight":"","color":"#2E5C8A"},{"t":"這陣子第 1／10 篇","size":"xs","weight":"","color":"#6B4FA3"}],"buttons":["看地圖","改分類","刪除"],"quick":[]}],"note":""},{"stage":"⑤ 第二輪（A：自動分類）","gap":"…中間幾篇一樣，每篇回一張「收好了」卡片，不會問任何問題…"},{"stage":"⑤ 第二輪：存滿 10 篇","user":"（分享一篇貼文）全民英檢準備心得（二）","bot":[{"kind":"card","lines":[{"t":"收好了","size":"sm","weight":"bold","color":"#2E5C8A"},{"t":"全民英檢準備心得（二）","size":"md","weight":"bold","color":""},{"t":"重點：中級初試一個月準備法","size":"sm","weight":"","color":"#333333"},{"t":"放進 知識與學習 › 語言","size":"sm","weight":"","color":"#555555"},{"t":"#英檢 #考試 #英文","size":"xs","weight":"","color":"#2E5C8A"},{"t":"這陣子第 10／10 篇","size":"xs","weight":"","color":"#6B4FA3"}],"buttons":["看地圖","改分類","刪除"],"quick":[]},{"kind":"text","text":"已經幫你收了 10 篇。想請你回兩個小問題。\n第一個：這 10 篇最後放的位置，符合你的想法嗎？","quick":["1 完全不符合","2","3","4","5 很符合"]}],"note":""},{"stage":"⑥ 再兩個小問題","user":"（按）5 很符合","bot":[{"kind":"text","text":"第二個：這陣子都由我自動分類，分錯的要自己改，會不會覺得有點煩？","quick":["1 完全不會","2","3","4","5 很煩"]}],"note":""},{"stage":"⑥ 再兩個小問題","user":"（按）3","bot":[{"kind":"text","text":"兩種整理方式你都用過了。接下來花 3 分鐘看結果，好嗎？","quick":["看結果","晚點"]}],"note":""},{"stage":"⑦ 看結果","user":"（按）看結果","bot":[{"kind":"text","text":"這 20 篇裡有 6 篇我當時拿不準。請幫我看一下分得對不對：對就按「同意」，不對按「我會改」。按完回來按「確認好了」。","quick":["去確認","確認好了"]}],"note":"「去確認」會打開網頁，一篇一篇按「同意／我會改」"},{"stage":"⑦ 看結果","user":"（按）確認好了","bot":[{"kind":"text","text":"這是你 20 篇的對照：\n前 10 篇（拿不準時問你）：我拿不準的有 3 篇，我問了你 3 次，你有 3 次沒選我原本猜的；你事後改了 0 篇。\n後 10 篇（自動分類）：我拿不準的有 3 篇；你事後改了 0 篇。","quick":[]},{"kind":"text","text":"接下來三個問題，請打字回我，想到什麼說什麼。\n1／3：兩種整理方式，哪一種分出來比較符合你的想法？為什麼？","quick":[]}],"note":""},{"stage":"⑧ 三題（打字回）","user":"會先問我的那種，因為拿不準的時候它會讓我選，放的位置比較是我要的","bot":[{"kind":"text","text":"2／3：哪一種用起來比較煩？什麼時候會覺得煩？","quick":[]}],"note":""},{"stage":"⑧ 三題（打字回）","user":"會問的那種偶爾會煩，連續存很多篇的時候不想一直選","bot":[{"kind":"text","text":"3／3：以後如果 AI 要幫你整理收藏，你希望它怎麼做？","quick":[]}],"note":""},{"stage":"⑧ 三題（打字回）","user":"希望它平常自己分，真的不確定再問我","bot":[{"kind":"text","text":"最後請選一種，之後就用這種：","quick":["自動分類就好","拿不準時問我"]}],"note":""},{"stage":"⑨ 最後選一種","user":"（按）拿不準時問我","bot":[{"kind":"text","text":"好，之後就用「拿不準時問你」。這一輪到這裡結束，機器人可以照常使用。","quick":[]}],"note":""}]};
+const SAMPLES = [{"title":"存：分享貼文，自動收好","steps":[{"user":"（分享一篇貼文）用 AI 出探究學習單","bot":[{"kind":"card","lines":[{"t":"收好了"},{"t":"用 AI 出探究學習單"},{"t":"重點：示範用 ChatGPT 生成探究式學習單的提問"},{"t":"放進 知識與學習 › AI 教學"},{"t":"#AI #學習單 #探究"}],"buttons":["看地圖","改分類","刪除"],"quick":[]}]}]},{"title":"存：AI 拿不準時，給選項（B）","steps":[{"user":"（分享一篇貼文）全民英檢準備心得","bot":[{"kind":"text","text":"〈全民英檢準備心得〉這篇我拿不準，比較像哪一個？","quick":["知識與學習 › 語言","生活與實用 › 考試","娛樂與文化 › 迷因梗圖","你決定","我自己打"]}]},{"user":"（按）知識與學習 › 語言","bot":[{"kind":"card","lines":[{"t":"收好了"},{"t":"全民英檢準備心得"},{"t":"重點：中級初試一個月準備法"},{"t":"放進 知識與學習 › 語言"},{"t":"#英檢 #考試 #英文"}],"buttons":["看地圖","改分類","刪除"],"quick":[]}]}]},{"title":"找：用一句話找回來","steps":[{"user":"上次那篇做便當的","bot":[{"kind":"text","text":"應該是這篇：","quick":[]},{"kind":"cards","cards":[{"lines":[{"t":"十分鐘便當三道菜"},{"t":"三道不用開火的便當菜做法"},{"t":"生活與實用 › 料理 · X · 12/7 · 還沒看"}],"buttons":["開原文","改分類","刪除"]}],"quick":["都不是，再找","找到了"]}]},{"user":"（按）找到了","bot":[{"kind":"text","text":"好。","quick":[]}]}]},{"title":"找：找不到時，先給最接近的，再問線索","steps":[{"user":"那篇講班級經營常規的","bot":[{"kind":"text","text":"沒有很像的。最接近的是這幾篇，有在裡面嗎？","quick":[]},{"kind":"cards","cards":[{"lines":[{"t":"全民英檢準備心得"},{"t":"中級初試一個月準備法"},{"t":"知識與學習 › 語言 · X · 12/7 · 還沒看"}],"buttons":["開原文","改分類","刪除"]},{"lines":[{"t":"衣櫃直立收納法"},{"t":"衣服直立摺法，抽屜一眼看到全部"},{"t":"生活與實用 › 整理 · X · 12/7 · 還沒看"}],"buttons":["開原文","改分類","刪除"]},{"lines":[{"t":"把教室變成森林角落"},{"t":"用綠色植物和木箱佈置閱讀角"},{"t":"知識與學習 › 教室佈置 · X · 12/7 · 還沒看"}],"buttons":["開原文","改分類","刪除"]}],"quick":[]},{"kind":"text","text":"都不是的話，再跟我說一點點：大概什麼時候存的、畫面裡有什麼、或當時為什麼想存。想到什麼說什麼，直接打字。","quick":["這週","這個月","更早","是圖片","是影片","找到了"]}]}]},{"title":"讀不到內容時，請使用者截圖","steps":[{"user":"（分享一篇貼文）https://www.threads.com/share/GD6Zt…","bot":[{"kind":"text","text":"〈@practice332026 的 Threads 貼文〉這篇我看不到內容，先放「待整理」。截個圖傳給我，我照截圖分；或打幾個字也行，像「英檢考試」。","quick":["傳截圖","補幾個字","先這樣"]}]},{"user":"（按）傳截圖","bot":[{"kind":"text","text":"傳給我。","quick":[]}]},{"user":"（傳一張截圖）","bot":[{"kind":"card","lines":[{"t":"收好了"},{"t":"奶奶的冷笑話"},{"t":"重點：奶奶說天冷要穿緊身衣的冷笑話"},{"t":"放進 娛樂與文化 › 迷因梗圖"},{"t":"#冷笑話 #奶奶 #梗圖"}],"buttons":["看地圖","改分類","刪除"],"quick":[]}]}]},{"title":"看：打招呼時，告訴你最近存了什麼","steps":[{"user":"嗨","bot":[{"kind":"text","text":"這 30 天你最常存的是「知識與學習」（3 篇）。有 6 篇存了還沒打開，最久的是〈用 AI 出探究學習單〉。","quick":["打開這篇","看全部沒看的","看地圖"]}]}]}];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function userBubble(u){
+  if (/^（加機器人好友）/.test(u)) return '<div class="sys">受試者把機器人加為好友</div>';
+  if (/^（傳一張截圖）/.test(u)) return '<div class="row me"><div class="bub">🖼 （一張截圖）</div></div>';
+  if (/^（按）/.test(u)) return `<div class="row me"><div class="bub tap">${esc(u.replace('（按）',''))}</div></div>`;
+  if (/^（分享一篇貼文）/.test(u)) { const t = u.replace('（分享一篇貼文）',''); return `<div class="row me"><div class="bub share">${/^https?:/.test(t) ? `<small>${esc(t)}</small>` : `<small>https://www.threads.com/share/…</small>${esc(t)}`}</div></div>`; }
+  return `<div class="row me"><div class="bub">${esc(u)}</div></div>`;
+}
+function cardHtml(c){
+  const ls = c.lines.map((l,i)=>`<div class="${i===0&&/^(收好了|應該)/.test(l.t)?'k':(i===0||(i===1&&/^收好了/.test(c.lines[0].t)))?'t':/^這陣子第/.test(l.t)?'p':'s'}">${esc(l.t)}</div>`).join('');
+  const btns = [...new Set(c.buttons)].map(x=>`<span>${esc(x)}</span>`).join('');
+  return `<div class="card"><div class="body">${ls}</div>${btns?`<div class="btns">${btns}</div>`:''}</div>`;
+}
+function botMsg(b){
+  const quick = b.quick && b.quick.length ? `<div class="quick">${b.quick.map(q=>`<span>${esc(q)}</span>`).join('')}</div>` : '';
+  if (b.kind === 'card') return cardHtml(b) + quick;
+  if (b.kind === 'cards') return `<div class="cards">${b.cards.map(cardHtml).join('')}</div>` + quick;
+  return `<div class="bub">${esc(b.text)}</div>${quick}`;
+}
+const stepHtml = s => userBubble(s.user) + (s.bot.length ? `<div class="row"><div class="av">憶</div><div class="col">${s.bot.map(botMsg).join('')}</div></div>` : '') + (s.note ? `<div class="note">${esc(s.note)}</div>` : '');
+document.getElementById('samples').innerHTML = SAMPLES.map(s => `<div class="chatbox"><b>${esc(s.title)}</b><div class="phone">${s.steps.map(stepHtml).join('')}</div></div>`).join('');
+function render(ord){
+  const steps = DATA[ord]; let html = '', last = '', toc = '', n = 0;
+  steps.forEach(s => {
+    if (s.stage !== last){ last = s.stage; const id = 'st' + (n++); html += `<div class="stage" id="${id}">${esc(s.stage)}</div>`; toc += `<a href="#${id}" data-st="${id}">${esc(s.stage)}</a>`; }
+    if (s.gap){ html += `<div class="sys">${esc(s.gap)}</div>`; return; }
+    html += stepHtml(s);
+  });
+  html += '<div class="note">之後三天沒動會自動提醒一次（最多兩次）。</div>';
+  document.getElementById('phone').innerHTML = html;
+  document.getElementById('toc').innerHTML = toc;
+  document.getElementById('ordA').setAttribute('aria-pressed', String(ord==='A'));
+  document.getElementById('ordB').setAttribute('aria-pressed', String(ord==='B'));
+}
+document.getElementById('ordA').addEventListener('click', () => render('A'));
+document.getElementById('ordB').addEventListener('click', () => render('B'));
+document.getElementById('toc').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); const el = document.getElementById(a.dataset.st); if (el) el.scrollIntoView({behavior:'smooth',block:'start'}); });
+render('A');
+</script>
+</body>
+</html>
