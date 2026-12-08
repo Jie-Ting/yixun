@@ -122,12 +122,24 @@ td:first-child{font-weight:700;white-space:nowrap}
 .pill.done{background:var(--ok-soft);color:var(--ok)} .pill.now{background:var(--warn-soft);color:var(--warn)} .pill.next{background:var(--accent-soft);color:var(--accent)}
 .status ul{margin:6px 0 0;padding-left:1.1em;font-size:14.5px} .status li{margin:3px 0}
 footer .in{padding-block:20px 60px;color:var(--muted);font-size:13px}
+/* 加好友 */
+.join{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+.join .qr{background:#FFFFFF;border-radius:12px;padding:6px;border:1px solid var(--line)}
+.join .qr img{display:block;width:100%;height:auto}
+.join .who{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.join .who img{width:56px;height:56px;border-radius:50%;border:1px solid var(--line)}
+.join h2{margin:0;font-size:24px}
+.join ol{margin:10px 0 14px;padding-left:1.3em;max-width:36em} .join ol li{margin:5px 0}
+.join .id{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;background:var(--accent-soft);color:var(--accent);padding:1px 8px;border-radius:6px;user-select:all}
+.join .go{display:inline-block;background:#06C755;color:#FFFFFF;font-weight:700;text-decoration:none;padding:10px 20px;border-radius:10px;font-size:16px}
+.join .small{font-size:13px;color:var(--muted);margin:12px 0 0;max-width:44em}
+@media (max-width:720px){ .join{grid-template-columns:minmax(0,1fr);padding:18px} .join .qr{max-width:240px;margin:0 auto} }
 @media (max-width:720px){ .pv{grid-template-columns:minmax(0,1fr)} .toc{position:static;flex-direction:row;flex-wrap:wrap;gap:4px} .toc a{border:1px solid var(--line);background:var(--panel);padding:2px 9px;border-radius:999px} nav.top b{width:100%} }
 </style>
 
 </head>
 <body>
-<nav class="top"><div class="in"><b>憶尋</b><a href="#why">為什麼做</a><a href="#design">介面設計</a><a href="#test">使用者測試</a><a href="#progress">進度</a></div></nav>
+<nav class="top"><div class="in"><b>憶尋</b><a href="#join">參加測試</a><a href="#why">為什麼做</a><a href="#design">介面設計</a><a href="#test">使用者測試</a><a href="#progress">進度</a></div></nav>
 
 <div class="hero"><div class="in">
   <div class="eyebrow">對話機器人設計・期末專題</div>
@@ -135,6 +147,22 @@ footer .in{padding-block:20px 60px;color:var(--muted);font-size:13px}
   <p>憶尋是一個 LINE 機器人加上一個收藏地圖網頁。看到想留的貼文，分享給它，它幫你收好、寫重點、分類；之後可以在地圖上看自己存了什麼，或用一句話把它找回來。</p>
   <div class="q">研究問題：AI 拿不準的時候，該不該開口問？</div>
 </div></div>
+
+<section id="join"><div class="in">
+  <div class="join">
+    <div class="qr"><img src="about-img/qr.png" alt="憶尋 LINE 機器人的加好友 QR Code，ID 是 @417lilqt" width="592" height="592"></div>
+    <div>
+      <div class="who"><img src="about-img/avatar.webp" alt="憶尋的大頭貼：拿著瓜子和放大鏡的倉鼠"><h2>加好友，一起參加測試</h2></div>
+      <ol>
+        <li>用手機 LINE 掃這個 QR Code，或在 LINE 搜尋 ID <span class="id">@417lilqt</span>，加入好友。機器人會先跟你說這陣子它會怎麼幫你分類。</li>
+        <li>照平常的習慣，滑到想留的貼文（Threads、Instagram、YouTube、Dcard 都可以）就按「分享」→ 選 LINE → 選這個機器人。<b>一共 20 篇，不用一次存完</b>，這幾天慢慢存就好。</li>
+        <li>每存滿 10 篇，機器人會問兩個小問題（按 1 到 5 分），然後問你要不要換另一種整理方式。兩種都用過之後，花 3 到 5 分鐘看結果、回答三個問題，就完成了。</li>
+      </ol>
+      <a class="go" href="https://line.me/R/ti/p/%40417lilqt" target="_blank" rel="noopener">用手機看這頁？點這裡加好友</a>
+      <p class="small">你分享給機器人的連結、你的 LINE 顯示名稱和操作紀錄會存在研究者的試算表，只用在這門課的專題，報告裡不會出現你的名字。中途不想繼續，直接停下來就可以；想把資料刪掉，跟研究者說一聲。</p>
+    </div>
+  </div>
+</div></section>
 
 <section id="why"><div class="in">
   <h2><small>為什麼做</small>收藏從未停止，學習從未開始</h2>
