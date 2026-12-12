@@ -215,17 +215,22 @@
   .recap-note{display:flex;gap:6px;margin-top:8px}
   .recap-note input{flex:1;min-width:0;font:inherit;font-size:13px;padding:7px 10px;border:1px solid #C9C9C9;border-radius:8px;background:#fff}
   .recap-thanks{margin-top:6px}
-  .expbox{margin-top:12px;border:1px dashed #B9A7D9;background:#FAF8FF;border-radius:12px;padding:10px 12px;font-size:13px}
-  .expbox .bar{height:6px;border-radius:3px;background:#E6E0F3;margin-top:6px;overflow:hidden}
-  .expbox .bar b{display:block;height:100%;background:#6B4FA3}
+  .expbox{margin-top:12px;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13px}
+  .expbox .bar{height:6px;border-radius:3px;background:#DCE4EE;margin-top:6px;overflow:hidden}
+  .expbox .bar b{display:block;height:100%;background:var(--accent)}
+  .expbox.full{background:#FFF4E8;border-color:#F3D9BC}
+  .expbox.full .bar b{background:#B8651F}
   .expbox .muted{display:block;margin-top:4px}
+  .expbox + .expbox{margin-top:8px}
+  .row .q{font-size:12px;color:var(--accent);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .detail .said{font-size:14px;line-height:1.5;border-left:3px solid var(--accent);padding:6px 0 6px 12px;margin:10px 0 0}
+  .detail .said small{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
   .rows{display:flex;flex-direction:column;gap:8px}
   .row{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:var(--ink);width:100%}
   .row img,.row .ph{width:52px;height:52px;border-radius:8px;object-fit:cover;background:#EEE;flex:0 0 52px;display:flex;align-items:center;justify-content:center;color:#999;font-size:11px}
   .row .rt{min-width:0;flex:1 1 auto}
   .row .t{font-size:14px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
   .row .m{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .row .vtag{font-size:10px;font-weight:700;color:#6B4FA3;background:#ECE7F6;padding:1px 6px;border-radius:8px;flex:0 0 auto}
   .row .dot{width:8px;height:8px;border-radius:4px;background:var(--warm);flex:0 0 8px}
   .row .dot.seen{background:#D5D5D5}
   .row input[type=checkbox]{width:20px;height:20px;flex:0 0 20px;accent-color:var(--accent)}
@@ -240,7 +245,7 @@
   .bulk select,.bulk input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid #C9C9C9;border-radius:8px;min-width:0}
   .bulk input{flex:1 1 80px}
   .btn.danger{color:#B3261E;border-color:#E5B4B0}
-  .reviewbar{display:flex;justify-content:space-between;align-items:center;background:#FFF4E8;border:1px solid #F3D9BC;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px;font-weight:600}
+  /* 逐篇確認：一次只看一篇 */
   .rv{display:flex;flex-direction:column;gap:6px}
   .rv .row{cursor:default}
   .rv .rvb{display:flex;gap:6px;flex-wrap:wrap;padding:0 8px 8px;align-items:center}
@@ -290,7 +295,7 @@
   .ab{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
   .ab .box{background:var(--soft);border-radius:10px;padding:10px 12px}
   .ab .box b{display:block;font-size:13px;margin-bottom:4px}
-  .ab .box b.a{color:#2E5C8A}.ab .box b.b{color:#6B4FA3}
+  .ab .box b.cf{color:#2E5C8A}.ab .box b.cg{color:#B8651F}
   .ab .box span{display:block;font-size:12px;color:var(--muted);line-height:1.6}
   .ab .box span i{font-style:normal;color:var(--ink);font-weight:600}
   .ufilter{display:flex;gap:6px;margin:8px 0 4px;flex-wrap:wrap}
@@ -317,6 +322,17 @@
   .uc .ev div span:first-child{color:#AAA;white-space:nowrap}
   .uc .ev div span:nth-child(2){color:var(--ink);white-space:nowrap}
   .uc .ev div span:last-child{word-break:break-all}
+  .seg2{display:flex;border:1px solid #C9C9C9;border-radius:8px;overflow:hidden;flex:0 0 auto}
+  .seg2 button{font:inherit;font-size:13px;padding:6px 10px;border:0;background:#fff;color:var(--ink);cursor:pointer}
+  .seg2 button + button{border-left:1px solid #C9C9C9}
+  .seg2 button[aria-pressed="true"]{background:#1F3F60;color:#fff;font-weight:700}
+  .ab .box b small{font-weight:400;color:var(--muted)}
+  .uc .u3 > div{background:var(--soft);border-radius:8px;padding:6px 8px;line-height:1.6}
+  .uc .u3 > div b{color:var(--ink)}
+  .uc .u5{font-size:12px;color:var(--ink);margin-top:8px;line-height:1.6;border-top:1px dashed #E6E6E6;padding-top:6px}
+  .uc .u5 > div{margin-top:4px}
+  .uc .acts .ver{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+  @media (max-width:520px){.ab,.uc .u3{grid-template-columns:1fr}}
   .pwbox{margin-top:24px;text-align:center}
   .pwbox input{font:inherit;font-size:15px;padding:9px 12px;border:1px solid #C9C9C9;border-radius:10px;width:220px;max-width:100%}
   .pwbox .btn{margin-left:6px;padding:9px 14px;font-size:14px}
@@ -340,7 +356,8 @@
   <section class="page" id="page-today" hidden>
     <div class="hello"><div class="avatar" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 13c1 1.5 2.5 2 4 2s3-.5 4-2"/><circle cx="9" cy="10" r="1" fill="#fff"/><circle cx="15" cy="10" r="1" fill="#fff"/></svg></div><div class="bubble" id="todaySentence">…</div></div>
     <div class="today-acts" id="todayActs"></div>
-    <div class="expbox" id="expBox" hidden></div>
+    <div class="expbox" id="gateBox" hidden></div>
+    <div class="expbox" id="testBox" hidden></div>
     <section class="recap" id="recap">
       <div class="recap-h"><span>最近的你</span><span class="muted small" id="recapRange"></span></div>
       <p class="recap-t" id="recapText">整理中…</p>
@@ -384,7 +401,6 @@
 
   <!-- 清單 -->
   <section class="page" id="page-list" hidden>
-    <div class="reviewbar" id="reviewBar" hidden><span id="reviewText">逐篇確認</span><button type="button" class="btn" id="reviewEnd">結束</button></div>
     <div class="filters" id="listFilters"></div>
     <div class="listbar">
       <input id="listSearch" type="search" placeholder="搜標題、重點、標籤…" aria-label="搜尋清單">
@@ -426,20 +442,24 @@
         <button type="button" class="btn" id="admReload" aria-label="重新整理">↻</button>
       </div>
       <div class="card">
-        <h3>實驗設定 <span class="muted small">改了馬上生效，不用重新部署</span></h3>
-        <div class="srow"><div class="lbl">實驗模式<small>開啟後，新加好友的人自動進入實驗；舊的人要在下面手動「加入」</small></div><button type="button" class="sw" id="swMode" role="switch" aria-checked="false" data-k="EXP_MODE"></button></div>
-        <div class="srow"><div class="lbl">自動換模式<small>答完兩題直接換下一種、第二輪答完直接看結果（不問要不要）</small></div><button type="button" class="sw" id="swAuto" role="switch" aria-checked="false" data-k="EXP_AUTO"></button></div>
-        <div class="srow"><div class="lbl">每種模式幾篇<small>存到這個數就問兩題</small></div><input type="number" id="inN" min="1" max="100" data-k="EXP_N"></div>
-        <div class="srow"><div class="lbl">幾天沒動就提醒<small>最多提醒的次數在右邊第二格</small></div><input type="number" id="inDays" min="1" max="30" data-k="EXP_NUDGE_DAYS"><input type="number" id="inMax" min="0" max="10" data-k="EXP_NUDGE_MAX"></div>
-        <div class="srow"><div class="lbl">問的門檻（信心）<small>AI 自評信心低於這個數，B 版就會問；<span id="admThresh"></span>。問太少就調高（0.95），太多就調低</small></div><input type="number" id="inConf" min="0.5" max="1" step="0.05" data-k="CONFIDENCE_OK"></div>
+        <h3>門檻 <span class="muted small">改了馬上生效，不用重新部署</span></h3>
+        <div class="srow"><div class="lbl">沒看的滿幾篇<small>滿了之後，要再存就得先處理舊的</small></div><input type="number" id="inGateN" min="1" max="500" data-k="GATE_N"></div>
+        <div class="srow"><div class="lbl">一次要處理幾篇<small>從放最久的開始</small></div><input type="number" id="inBatch" min="1" max="10" data-k="GATE_BATCH"></div>
+        <div class="srow"><div class="lbl">沒在測試的人也有門檻<small>關著＝只有測試中、輪到「有門檻」的人會被擋。下面每個人也可以單獨開或關</small></div><button type="button" class="sw" id="swGate" role="switch" aria-checked="false" data-k="GATE_ON"></button></div>
       </div>
       <div class="card">
-        <h3>兩版合計 <span class="muted small">只算沒刪掉的收藏</span></h3>
+        <h3>測試</h3>
+        <div class="srow"><div class="lbl">測試開關<small>打開後，新加好友、或下次來互動的人都會自動加入、自動分組。建議先關著自己試，選好方式再打開</small></div><button type="button" class="sw" id="swTest" role="switch" aria-checked="false" data-k="TEST_MODE"></button></div>
+        <div class="srow"><div class="lbl">測試方式<small id="designHint"></small></div><div class="seg2" id="segDesign"><button type="button" data-v="both">兩種都用</button><button type="button" data-v="one">只用一種</button></div></div>
+        <div class="srow"><div class="lbl">每人總共存幾篇<small>「兩種都用」會在一半的時候自動換</small></div><input type="number" id="inTotal" min="2" max="100" data-k="TEST_TOTAL"></div>
+      </div>
+      <div class="card">
+        <h3>目前結果 <span class="muted small" id="admSum"></span></h3>
         <div class="ab" id="admTotals"></div>
       </div>
       <div class="card">
-        <h3>受試者 <span class="muted small" id="admCount"></span></h3>
-        <div class="ufilter" id="admFilter"><button type="button" class="chipbtn" data-f="all" aria-pressed="true">全部</button><button type="button" class="chipbtn" data-f="exp" aria-pressed="false">實驗中</button><button type="button" class="chipbtn" data-f="done" aria-pressed="false">完成</button><button type="button" class="chipbtn" data-f="none" aria-pressed="false">一般</button></div>
+        <h3>每個人 <span class="muted small" id="admCount"></span></h3>
+        <div class="ufilter" id="admFilter"><button type="button" class="chipbtn" data-f="all" aria-pressed="true">全部</button><button type="button" class="chipbtn" data-f="on" aria-pressed="false">測試中</button><button type="button" class="chipbtn" data-f="done" aria-pressed="false">做完了</button><button type="button" class="chipbtn" data-f="none" aria-pressed="false">沒加入</button></div>
         <div id="admUsers"></div>
       </div>
     </div>
@@ -459,9 +479,7 @@
   <div class="menu-box">
     <div class="menu-item" id="mDigest"><span>週報<br><span class="muted small">每週日 20:00 寄到 LINE</span></span><span class="ver"><button type="button" class="btn" id="digestOn">開啟</button><button type="button" class="btn" id="digestOff">關閉</button></span></div>
     <div class="menu-item"><span>匯出 CSV</span><button type="button" class="btn" id="exportBtn">下載</button></div>
-    <div class="menu-item" id="mReview" hidden><span>逐篇確認<br><span class="muted small">實驗用：受試者逐篇按同意／我會改</span></span><button type="button" class="btn" id="reviewBtn">開始</button></div>
-    <div class="menu-item" id="mVer" hidden>研究版本 <span class="ver"><button type="button" class="btn" data-v="A">A 版</button><button type="button" class="btn" data-v="B">B 版</button></span></div>
-    <div class="menu-item" id="mAdmin" hidden><span>管理<br><span class="muted small">實驗開關、受試者進度</span></span><button type="button" class="btn" id="adminBtn">打開</button></div>
+    <div class="menu-item" id="mAdmin" hidden><span>管理<br><span class="muted small">門檻設定、測試進度</span></span><button type="button" class="btn" id="adminBtn">打開</button></div>
     <div class="menu-item muted small" id="mAbout">憶尋 · 看見自己的收藏</div>
   </div>
 </div>
@@ -514,6 +532,15 @@ const logEvent = (event, detail) => { if (USER && USER.userId !== 'demo' && USER
 
 async function main() {
   const qs = new URLSearchParams(location.search);
+  // LINE 的 LIFF 轉址會先把參數包在 liff.state 裡；在電腦上還會多轉一圈登入，回來時參數就不見了。
+  // 所以：先把 liff.state 拆開；有帶「要去哪頁」就記在 sessionStorage，轉回來沒參數時拿出來用（5 分鐘內）。
+  const packed = qs.get('liff.state');
+  if (packed) new URLSearchParams(packed.replace(/^[^?]*\?/, '')).forEach((v, k) => { if (!qs.has(k)) qs.set(k, v); });
+  const KEEP = ['p', 'f'];
+  try {
+    if (KEEP.some(k => qs.get(k))) sessionStorage.setItem('yixun_intent', JSON.stringify({ t: Date.now(), q: Object.fromEntries(KEEP.filter(k => qs.get(k)).map(k => [k, qs.get(k)])) }));
+    else { const saved = JSON.parse(sessionStorage.getItem('yixun_intent') || 'null'); if (saved && Date.now() - saved.t < 5 * 60 * 1000) Object.entries(saved.q).forEach(([k, v]) => qs.set(k, v)); }
+  } catch (e) { /* 存不了就算了 */ }
   if (!CFG.API_URL && !qs.get('demo')) { $('#who').textContent = '還沒有 config.js'; setOpener('找不到設定：請在 GitHub 的 yixun 資料夾建一個 config.js（照程式包裡的 config.example.js），填 LIFF_ID 和 API_URL。'); }
   if (qs.get('userId')) USER = { userId: qs.get('userId'), displayName: '測試' };
   else if (qs.get('demo')) USER = { userId: 'demo', displayName: '示範' };
@@ -521,7 +548,7 @@ async function main() {
   else {
     try {
       await liff.init({ liffId: LIFF_ID });
-      if (!liff.isLoggedIn()) { liff.login(); return; }
+      if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
       USER = await liff.getProfile();
     } catch (e) { $('#who').textContent = 'LIFF 初始化失敗：' + e.message; return; }
   }
@@ -536,15 +563,15 @@ async function main() {
   showPage(PAGES.includes(want) ? want : 'today', true);
   if (qs.get('f') === 'pending') LIST.filter = 'pending';
   if (qs.get('f') === 'unread') LIST.filter = 'unread';
-  if (qs.get('review')) { REVIEW.on = true; REVIEW.onlyAmb = true; REVIEW.done = {}; logEvent('review_start', 'self'); }
   await load();
-  if (qs.get('review')) showPage('list', true);
+  try { sessionStorage.removeItem('yixun_intent'); } catch (e) {}   // 用過就清掉，之後重新整理不會又跳回來
 }
 
 // ====== 分頁 ======
 const PAGES = ['today', 'map', 'list', 'chat', 'admin'];   // admin 不在導覽列，從 ⋯ 進
-let ADMIN = false;   // ?userId= 模式＝研究者在看，多出 A／B 篩選
-let EXP = null;      // 實驗進度（後端回的；一般使用者是 null）
+let ADMIN = false;   // ?userId= 模式＝從管理頁點「看他的地圖」進來
+let GATE = { on: false, n: 0 };   // 門檻：有沒有開、沒看的滿幾篇（後端回的）
+let TEST = null;     // 測試進度 { n, total }（沒在測試是 null）
 let PAGE = 'today';
 function showPage(name, silent) {
   PAGE = name;
@@ -566,19 +593,9 @@ function initMenu(isTest) {
   $('#menuBg').addEventListener('click', () => { menu.hidden = true; });
   $('#digestOn').addEventListener('click', () => { menu.hidden = true; showPage('chat'); send('開啟週報'); });
   $('#digestOff').addEventListener('click', () => { menu.hidden = true; showPage('chat'); send('關閉週報'); });
-  if (isTest) {
-    $('#mVer').hidden = false;
-    $('#mReview').hidden = false;
-    $('#reviewBtn').addEventListener('click', () => { menu.hidden = true; REVIEW.on = true; REVIEW.onlyAmb = false; REVIEW.done = {}; LIST.filter = 'all'; LIST.desc = false; LIST.selecting = false; logEvent('review_start', ''); showPage('list'); });
-    api('action=version').then(d => { if (d.ok) setVer(d.version); }).catch(() => {});
-    document.querySelectorAll('#mVer .btn').forEach(x => x.addEventListener('click', async () => {
-      const d = await api('action=version&v=' + x.dataset.v); if (d.ok) { setVer(d.version); toast('切到 ' + d.version + ' 版'); }
-    }));
-  }
   $('#adminBtn').addEventListener('click', () => { menu.hidden = true; showPage('admin'); });
   api('action=ping').then(d => { if (d.version) $('#mAbout').textContent = '憶尋 ' + d.version + ' · 看見自己的收藏'; }).catch(() => {});
 }
-function setVer(v) { document.querySelectorAll('#mVer .btn').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === v))); }
 
 async function load() {
   if (USER.userId === 'demo') { applyData(demoData()); return; }
@@ -594,7 +611,8 @@ async function load() {
 
 function applyData(d) {
   ALL = d.items.map(it => ({ ...it, tags: it.tags || [], savedAt: new Date(it.savedAt), openedAt: it.openedAt ? new Date(it.openedAt) : null }));
-  EXP = d.exp || null;
+  GATE = d.gate || { on: false, n: 0 };
+  TEST = d.test || null;
   if (d.isAdmin) $('#mAdmin').hidden = false;   // 這個 LINE 帳號是 ADMIN_USER_ID
   if (d.bigCats) BIGS = d.bigCats;
   if (d.pendingCat) PENDING = d.pendingCat;
@@ -613,7 +631,7 @@ function render(opts) {
   const items = inRange();
   const unread = items.filter(it => !it.openedAt);
   $('#sTotal').textContent = items.length;
-  $('#sUnread').textContent = unread.length;
+  $('#sUnread').textContent = GATE.on && WEEK == null ? `${unread.length}／${GATE.n}` : unread.length;   // 有門檻時順便看得到離門檻多遠
   const pend = items.filter(isPending);
   $('#sPend').textContent = pend.length;
   $('#sPendBox').style.display = pend.length ? '' : 'none';
@@ -798,6 +816,7 @@ function openDetail(it) {
     ${it.image ? `<img class="hero" src="${esc(it.image)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
     <h3>${esc(it.title || '（沒有標題）')}</h3>
     ${it.summary ? `<div class="sum">${esc(it.summary)}</div>` : ''}
+    ${it.said ? `<div class="said"><small>你看完寫的</small>${esc(it.said)}</div>` : ''}
     <dl class="kv">
       <dt>主要分類</dt><dd>${esc(it.big)} › ${esc(it.small)}</dd>
       <dt>標籤</dt><dd>${it.tags.length ? `<div class="chips">${it.tags.map(t => `<button type="button" class="chip" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div>` : '—'}</dd>
@@ -911,8 +930,7 @@ const rowEl = (it, opts) => {
   const b = document.createElement(opts.check ? 'label' : 'button'); b.className = 'row'; if (!opts.check) b.type = 'button';
   b.innerHTML = (opts.check ? `<input type="checkbox" data-id="${esc(it.id)}" ${opts.checked ? 'checked' : ''}>` : '') +
     (it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;ph&quot;>${esc(it.platform)}</div>'">` : `<div class="ph">${esc(it.platform)}</div>`) +
-    `<div class="rt"><div class="t">${esc(it.title || '（沒有標題）')}</div><div class="m">${esc(it.big)} › ${esc(it.small)} · ${fmt(it.savedAt)}${it.tags.length ? ' · ' + it.tags.slice(0, 2).map(t => '#' + esc(t)).join(' ') : ''}</div></div>` +
-    (ADMIN && it.ver ? `<span class="vtag">${esc(it.ver)}</span>` : '') +
+    `<div class="rt"><div class="t">${esc(it.title || '（沒有標題）')}</div><div class="m">${esc(it.big)} › ${esc(it.small)} · ${fmt(it.savedAt)}${it.tags.length ? ' · ' + it.tags.slice(0, 2).map(t => '#' + esc(t)).join(' ') : ''}</div>${it.said ? `<div class="q">「${esc(it.said)}」</div>` : ''}</div>` +
     `<span class="dot ${it.openedAt ? 'seen' : ''}" title="${it.openedAt ? '看過' : '還沒看'}"></span>`;
   if (!opts.check) b.addEventListener('click', () => openDetail(it));
   return b;
@@ -961,13 +979,21 @@ function renderToday() {
   const week = ALL.filter(it => weekStart(it.savedAt) === now);
   const unread = ALL.filter(it => !it.openedAt).sort((a, b) => a.savedAt - b.savedAt);
   $('#todayStats').innerHTML = `<div class="stat"><b>${week.length}</b><span>這週存了</span></div><div class="stat"><b>${week.filter(it => it.openedAt).length}</b><span>這週看過</span></div><div class="stat ${pend.length ? 'warn' : ''}"><b>${pend.length}</b><span>待整理</span></div>`;
-  const eb = $('#expBox');
-  if (EXP && EXP.stage < 3) {
-    eb.hidden = false;
-    const n = Math.min(EXP.n, EXP.N);
-    eb.innerHTML = `<b>${EXP.stage === 1 ? '第一種模式' : '第二種模式'}：第 ${n}／${EXP.N} 篇</b><div class="bar"><b style="width:${Math.round(n / EXP.N * 100)}%"></b></div>` +
-      `<span class="muted">${n >= EXP.N ? (EXP.stage === 1 ? '滿 10 篇了，想換另一種模式就跟憶尋說「換模式」。' : '兩種都用過了，跟憶尋說「看結果」。') : '照平常存東西就好，滿 10 篇憶尋會跟你說。'}</span>`;
-  } else eb.hidden = true;
+  // 門檻：沒看的幾篇／滿幾篇
+  const gb = $('#gateBox');
+  if (GATE.on && GATE.n) {
+    const u = unread.length, full = u >= GATE.n;
+    gb.hidden = false; gb.classList.toggle('full', full);
+    gb.innerHTML = `<b>沒看的 ${u}／${GATE.n}</b><div class="bar"><b style="width:${Math.min(100, Math.round(u / GATE.n * 100))}%"></b></div>` +
+      `<span class="muted">${full ? '滿了。下次要存之前，憶尋會先請你處理放最久的幾篇（看一下、先留著、或不要了）。' : `再存 ${GATE.n - u} 篇沒看的就滿了。先看掉幾篇，就不會被擋。`}</span>`;
+  } else gb.hidden = true;
+  // 測試進度
+  const tb = $('#testBox');
+  if (TEST) {
+    tb.hidden = false;
+    tb.innerHTML = `<b>幫忙測試：第 ${TEST.n}／${TEST.total} 篇</b><div class="bar"><b style="width:${Math.round(TEST.n / TEST.total * 100)}%"></b></div>` +
+      `<span class="muted">${TEST.n >= TEST.total ? '存完了，回 LINE 回答幾個小問題就完成。' : '照平常存東西就好，存完憶尋會跟你說。'}</span>`;
+  } else tb.hidden = true;
   $('#unreadCount').textContent = unread.length ? `· ${unread.length} 筆，最早的在前面` : '';
   const ul = $('#todayUnread'); ul.innerHTML = '';
   if (!unread.length) ul.innerHTML = '<div class="empty" style="padding:16px">都看過了，很可以。</div>';
@@ -990,59 +1016,16 @@ function listItems() {
   let list = ALL.slice();
   if (LIST.filter === 'pending') list = list.filter(isPending);
   else if (LIST.filter === 'unread') list = list.filter(it => !it.openedAt);
-  else if (LIST.filter.indexOf('ver:') === 0) list = list.filter(it => it.ver === LIST.filter.slice(4));
   else if (LIST.filter !== 'all') list = list.filter(it => it.big === LIST.filter);
   if (LIST.q) { const q = LIST.q.toLowerCase(); list = list.filter(it => (it.title + ' ' + it.small + ' ' + (it.summary || '') + ' ' + it.tags.join(' ') + ' ' + (it.author || '')).toLowerCase().includes(q)); }
   list.sort((a, b) => LIST.desc ? b.savedAt - a.savedAt : a.savedAt - b.savedAt);
   return list;
 }
-const REVIEW = { on: false, onlyAmb: false, done: {} };   // done[id] = 'agree' | 'change'；onlyAmb = 只列 AI 當時不確定的
-$('#reviewEnd').addEventListener('click', () => { REVIEW.on = false; logEvent('review_end', Object.keys(REVIEW.done).length + '/' + ALL.length); renderList(); });
-function renderReview() {
-  $('#reviewBar').hidden = false;
-  $('#listFilters').innerHTML = ''; $('#bulk').hidden = true; $('.listbar').hidden = true;
-  let list = ALL.slice().sort((a, b) => a.savedAt - b.savedAt);
-  if (REVIEW.onlyAmb) { const amb = list.filter(it => it.aiGuess && it.aiGuess.amb); if (amb.length) list = amb; }
-  const n = Object.keys(REVIEW.done).length;
-  $('#reviewText').textContent = n >= list.length && list.length ? `都確認好了，回 LINE 按「確認好了」` : `逐篇確認 ${n}/${list.length}：AI 這樣分，你同意嗎？`;
-  const rows = $('#listRows'); rows.innerHTML = '';
-  list.forEach(it => {
-    const box = document.createElement('div'); box.className = 'rv' + (REVIEW.done[it.id] ? ' done' : '');
-    const r = rowEl(it); r.addEventListener('click', e => e.stopPropagation()); box.appendChild(r);
-    const bar = document.createElement('div'); bar.className = 'rvb';
-    const st = REVIEW.done[it.id];
-    bar.innerHTML = `<button type="button" class="btn ok" aria-pressed="${st === 'agree'}">同意</button><button type="button" class="btn chg" aria-pressed="${st === 'change'}">我會改</button><span class="muted small">${st === 'agree' ? '✓ 同意' : st === 'change' ? '✎ 已改' : ''}</span>`;
-    box.appendChild(bar);
-    bar.querySelector('.ok').addEventListener('click', async () => {
-      REVIEW.done[it.id] = 'agree';
-      if (USER.userId !== 'demo') api(`action=review&id=${it.id}&verdict=agree`).catch(() => {});
-      renderReview();
-    });
-    bar.querySelector('.chg').addEventListener('click', () => {
-      if (bar.querySelector('select')) return;
-      const f = document.createElement('div'); f.className = 'rvb'; f.style.padding = '0 8px 8px';
-      f.innerHTML = `<select>${BIGS.map(b => `<option ${b === it.big ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select><input list="smallList" placeholder="小區" value="${esc(it.small === '未分類' ? '' : it.small)}"><button type="button" class="btn pri">改成這樣</button>`;
-      bar.appendChild(f);
-      f.querySelector('.btn').addEventListener('click', async () => {
-        const big = f.querySelector('select').value, small = f.querySelector('input').value.trim();
-        if (!small) { toast('小區名稱不能空白'); return; }
-        it.big = big; it.small = small; it.status = 'ok'; REVIEW.done[it.id] = 'change';
-        if (USER.userId !== 'demo') api(`action=review&id=${it.id}&verdict=change&big=${encodeURIComponent(big)}&small=${encodeURIComponent(small)}`).catch(() => {});
-        renderReview();
-      });
-    });
-    rows.appendChild(box);
-  });
-  if (n && n === list.length) { toast('全部確認完了'); logEvent('review_done', String(n)); }
-}
 function renderList() {
-  if (REVIEW.on) { renderReview(); return; }
-  $('#reviewBar').hidden = true; $('.listbar').hidden = false;
   const f = $('#listFilters'); f.innerHTML = '';
   const pendN = ALL.filter(isPending).length, unreadN = ALL.filter(it => !it.openedAt).length;
   const opts = [['all', `全部 ${ALL.length}`], ['unread', `還沒看 ${unreadN}`]].concat(BIGS.map(b => [b, `${b} ${ALL.filter(it => it.big === b).length}`]));
   if (pendN) opts.push(['pending', `${PENDING} ${pendN}`]);
-  if (ADMIN) ['A', 'B'].forEach(v => { const n = ALL.filter(it => it.ver === v).length; if (n) opts.push(['ver:' + v, `${v} 版存的 ${n}`]); });
   opts.forEach(([k, label]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(LIST.filter === k)); b.addEventListener('click', () => { LIST.filter = k; logEvent('list_filter', k); renderList(); }); f.appendChild(b); });
   $('#sortBtn').textContent = LIST.desc ? '新 → 舊' : '舊 → 新';
   $('#selectBtn').textContent = LIST.selecting ? '取消' : '選取';
@@ -1130,7 +1113,6 @@ function chipRow(quick) {
         if (/liff\.line\.me|github\.io/.test(q.uri)) {   // 機器人給的站內連結：看是哪一頁、有沒有篩選
           const u = new URL(q.uri); const pg = u.searchParams.get('p') || 'map', f = u.searchParams.get('f');
           if (f === 'unread' || f === 'pending') LIST.filter = f;
-          if (u.searchParams.get('review')) { REVIEW.on = true; REVIEW.onlyAmb = true; REVIEW.done = {}; }
           POS = { level: 1 }; showPage(PAGES.includes(pg) ? pg : 'map');
         } else window.open(q.uri, '_blank');
         return;
@@ -1303,10 +1285,11 @@ function demoData() {
   items.push(mk('時事與社會', '教育趨勢', '108 課綱微調新聞', '教育部宣布的課綱微調重點', ['教育', '新聞', '課綱'], 6, true, 'Facebook'));
   items.push(mk('時事與社會', '科技動態', 'AI 法規草案', '立法院討論中的 AI 基本法重點', ['AI', '政策'], 9, false, 'Facebook'));
   items.push(mk('待整理', '未分類', 'Threads 的貼文', '看不出內容', [], 2, false, 'Threads'));
-  return { ok: true, bigCats: ['知識與學習', '生活與實用', '娛樂與文化', '時事與社會'], pendingCat: '待整理', items, sentence: '' };
+  const said = items.find(x => x.title === '把教室變成森林角落'); if (said) said.said = '先從一個角落開始，不用一次改整間教室';
+  return { ok: true, bigCats: ['知識與學習', '生活與實用', '娛樂與文化', '時事與社會'], pendingCat: '待整理', items, sentence: '', gate: { on: true, n: 20 }, test: null };
 }
 
-// ====== 管理者頁（研究者用）======
+// ====== 管理頁（自己用）======
 // 入口：⋯ 裡的「管理」（ADMIN_USER_ID 從 LINE 進來會看到）或網址加 ?admin=管理密碼（電腦用）
 // 所有動作都打 action=admin，後端用 ADMIN_KEY（沒設就用 DEPLOY_KEY）驗證；密碼記在這台瀏覽器
 const ADM = { key: '', data: null, filter: 'all', busy: false, ev: {} };
@@ -1328,81 +1311,90 @@ async function admLoad(q) {
 $('#admPwGo').addEventListener('click', () => { const v = $('#admPwIn').value.trim(); if (!v) return; ADM.key = v; try { localStorage.setItem('yixun_admin_key', v); } catch (e) {} $('#mAdmin').hidden = false; renderAdmin(); });
 $('#admPwIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#admPwGo').click(); });
 $('#admReload').addEventListener('click', () => admLoad());
-$('#admReport').addEventListener('click', async () => { if (!confirm('會在試算表裡重新產生「實驗結果」「訪談」分頁，繼續？')) return; try { await admApi('do=report'); toast('報表產好了，開試算表看'); } catch (e) { toast(e.message); } });
+$('#admReport').addEventListener('click', async () => { if (!confirm('會在試算表裡重新產生「測試報表」「測試回答」兩個分頁，繼續？')) return; try { await admApi('do=report'); toast('報表產好了，開試算表看'); } catch (e) { toast(e.message); } });
 document.querySelectorAll('#admFilter .chipbtn').forEach(b => b.addEventListener('click', () => { ADM.filter = b.dataset.f; document.querySelectorAll('#admFilter .chipbtn').forEach(x => x.setAttribute('aria-pressed', String(x === b))); admPaint(); }));
-// 設定：開關按了就存；數字改完離開欄位才存
+// 設定：開關、選項按了就存；數字改完離開欄位才存
 async function admSet(name, value) {
   try { const d = await admApi(`do=set&name=${name}&value=${encodeURIComponent(value)}`); ADM.data.settings = d.settings; admPaintSettings(); toast('已更新'); }
   catch (e) { toast(e.message); admPaintSettings(); }
 }
 document.querySelectorAll('.sw').forEach(sw => sw.addEventListener('click', () => { const on = sw.getAttribute('aria-checked') !== 'true'; sw.setAttribute('aria-checked', String(on)); admSet(sw.dataset.k, on ? 'on' : 'off'); }));
-document.querySelectorAll('.srow input[type=number]').forEach(inp => inp.addEventListener('change', () => { const v = Number(inp.value); if (!(v >= Number(inp.min))) { admPaintSettings(); return; } admSet(inp.dataset.k, v); }));
+document.querySelectorAll('.srow input[type=number]').forEach(inp => inp.addEventListener('change', () => { const v = Number(inp.value); if (!(v >= Number(inp.min) && v <= Number(inp.max))) { admPaintSettings(); return; } admSet(inp.dataset.k, v); }));
+document.querySelectorAll('#segDesign button').forEach(b => b.addEventListener('click', () => admSet('TEST_DESIGN', b.dataset.v)));
 function admPaintSettings() {
   const s = ADM.data.settings;
   $('#admVer').textContent = s.VERSION || '';
   $('#admSheet').href = s.sheetUrl || '#';
-  $('#swMode').setAttribute('aria-checked', String(!!s.EXP_MODE));
-  $('#swAuto').setAttribute('aria-checked', String(!!s.EXP_AUTO));
-  $('#inN').value = s.EXP_N; $('#inDays').value = s.EXP_NUDGE_DAYS; $('#inMax').value = s.EXP_NUDGE_MAX;
-  $('#inConf').value = s.CONFIDENCE_OK; $('#admThresh').textContent = s.ASK_ON_CROSS_BIG ? '候選跨大區時也會問' : '只看信心';
+  $('#swGate').setAttribute('aria-checked', String(!!s.GATE_ON));
+  $('#swTest').setAttribute('aria-checked', String(!!s.TEST_MODE));
+  $('#inGateN').value = s.GATE_N; $('#inBatch').value = s.GATE_BATCH; $('#inTotal').value = s.TEST_TOTAL;
+  document.querySelectorAll('#segDesign button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === s.TEST_DESIGN)));
+  const half = Math.ceil(s.TEST_TOTAL / 2);
+  $('#designHint').textContent = (s.TEST_DESIGN === 'one'
+    ? `一半的人一直沒門檻、一半的人一直有門檻，各存 ${s.TEST_TOTAL} 篇後問 4 題。`
+    : `一半的人先沒門檻、一半先有門檻，存到第 ${half} 篇互換，最後問比較喜歡哪一種。`) + '已經加入的人不會跟著變，要換請按他的「重新開始」。';
 }
-const admStage = u => {
-  if (!u.exp) return u.finalChoice ? { t: '做完了 · 最後選「' + u.finalChoice + '」', k: 'done' } : { t: '一般使用者', k: 'none' };
-  if (u.stage >= 3 || u.finalChoice) return { t: '做完了 · 最後選「' + (u.finalChoice || '？') + '」', k: 'done' };
-  const iv = { review: '看結果：逐篇確認中', summary: '看結果：看對照', q1: '訪談第 1 題', q2: '訪談第 2 題', q3: '訪談第 3 題', final: '等他做最後選擇' }[u.interviewState];
-  if (iv) return { t: iv, k: 'on' };
-  const sv = { like: '答第 1 題（像不像）', annoy: '答第 2 題（煩不煩）', offered: u.stage === 1 ? '問他要不要換模式' : '等他按「看結果」' }[u.surveyState];
-  if (sv) return { t: (u.stage === 1 ? '第一輪 ' : '第二輪 ') + u.version + ' · ' + sv, k: 'on' };
-  return { t: (u.stage === 1 ? '第一輪' : '第二輪') + '：' + u.version + ' 版用了 ' + u[u.version === 'A' ? 'A' : 'B'].n + ' 篇', k: 'on' };
-};
+const COND = { free: '沒門檻', gate: '有門檻' }, PICK = { gate: '有門檻', free: '沒門檻', any: '都可以' };
+const admKind = u => (u.test === 'Y' ? 'on' : u.test === 'done' ? 'done' : 'none');
 const ago = iso => { const t = iso ? new Date(iso).getTime() : 0; if (!t) return '還沒動過'; const d = Math.floor((Date.now() - t) / 864e5); return d === 0 ? '今天有動' : d + ' 天前'; };
 function admPaint() {
   const D = ADM.data; if (!D) return;
   admPaintSettings();
-  const N = D.settings.EXP_N;
-  const box = (v, o) => `<div class="box"><b class="${v.toLowerCase()}">${v} 版${v === 'A' ? '：自己決定' : '：不確定時問'}</b><span>存了 <i>${o.n}</i> 篇</span><span>問了 <i>${o.asked}</i> 次${o.n ? `（${Math.round(o.asked / o.n * 100)}%）` : ''} · 回答 <i>${o.answered}</i> · 推翻 <i>${o.overturned}</i></span><span>自己改分類 <i>${o.recat}</i> 次</span><span>逐篇確認：同意 <i>${o.agree}</i> · 要改 <i>${o.change}</i></span></div>`;
-  $('#admTotals').innerHTML = box('A', D.totals.A) + box('B', D.totals.B);
-  const users = D.users.filter(u => { const k = admStage(u).k; return ADM.filter === 'all' || k === (ADM.filter === 'exp' ? 'on' : ADM.filter === 'done' ? 'done' : 'none'); })
-    .sort((a, b) => (b.lastActive || '').localeCompare(a.lastActive || ''));
+  const T = D.totals;
+  const box = (c, o) => `<div class="box"><b class="${c === 'free' ? 'cf' : 'cg'}">${COND[c]}的時候 <small>${o.people} 人</small></b><span>存了 <i>${o.saved}</i> 篇</span><span>打開 <i>${o.opened}</i> 篇 · 清掉 <i>${o.dropped}</i> 篇</span>` +
+    (c === 'gate' ? `<span>被擋下來 <i>${o.blocked}</i> 次 · 先留著 <i>${o.snoozed}</i> 次</span><span>看完留下 <i>${o.kept}</i> 篇 · 寫了 <i>${o.said}</i> 句</span>` : '') + `</div>`;
+  $('#admTotals').innerHTML = box('free', T.free) + box('gate', T.gate);
+  const picked = T.picks.gate + T.picks.free + T.picks.any;
+  $('#admSum').textContent = `測試中 ${T.inTest} 人 · 做完 ${T.done} 人` + (picked ? ` · 選有門檻 ${T.picks.gate}、沒門檻 ${T.picks.free}、都可以 ${T.picks.any}` : '');
+  const users = D.users.filter(u => ADM.filter === 'all' || admKind(u) === ADM.filter).sort((a, b) => (b.lastActive || '').localeCompare(a.lastActive || ''));
   $('#admCount').textContent = `${users.length} 人${ADM.filter === 'all' ? '' : '（全部 ' + D.users.length + '）'}`;
   $('#admUsers').innerHTML = users.map(u => {
-    const st = admStage(u);
-    const pb = (v, o) => `<div><span>${v} 版 ${o.n}/${N}${o.like !== '' && o.like != null ? ` · 像 ${o.like} 煩 ${o.annoy}` : ''}</span><div class="pb ${v.toLowerCase()}"><b style="width:${Math.min(100, Math.round(o.n / N * 100))}%"></b></div></div>`;
-    const inExp = st.k === 'on';
+    const k = admKind(u), one = u.design === 'one';
+    const grp = u.group && k !== 'none' ? (one ? (u.group === 'B' ? '只用有門檻' : '只用沒門檻') : (u.group === 'B' ? '先有門檻' : '先沒門檻')) : '';
+    let line;
+    if (k === 'on') line = u.question ? `${u.total} 篇存完了，正在回答第 ${parseInt(u.question, 10)}／4 題` : `第 ${u.n}／${u.total} 篇 · 現在${COND[u.cond]}${u.inGate ? ' · 被擋下來，處理中' : ''}`;
+    else if (k === 'done') line = `做完了${u.pick ? ' · 選「' + PICK[u.pick] + '」' : ''} · 現在${COND[u.cond]}`;
+    else line = (u.test === 'out' ? '已退出測試' : '沒加入測試') + ` · 現在${COND[u.cond]}${u.gatePref ? '（單獨設定）' : '（照預設）'}`;
+    const seg = c => { const o = u.stats[c]; return `<div><b>${COND[c]}</b>　存 ${o.saved} · 打開 ${o.opened} · 清掉 ${o.dropped}${c === 'gate' ? `<br>被擋 ${o.blocked} 次 · 留下 ${o.kept} · 寫 ${o.said} 句 · 先留著 ${o.snoozed}` : ''}</div>`; };
+    const a = u.answers || {};
+    const ans = a.help || a.stress || a.why ? `<div class="u5"><b>他的回答</b>　有幫助 ${esc(a.help || '–')}／5 · 有壓力 ${esc(a.stress || '–')}／5${a.pick ? ' · 選「' + PICK[a.pick] + '」' : ''}${a.why ? `<div>為什麼：「${esc(a.why)}」</div>` : ''}</div>` : '';
+    const said = u.said && u.said.length ? `<div class="u5"><b>他看完寫的</b>${u.said.map(x => `<div>〈${esc(x.title)}〉${x.q ? `<span class="muted">題目：${esc(x.q)}</span>` : ''}<br>「${esc(x.text)}」</div>`).join('')}</div>` : '';
+    const prefBtn = (v, label) => `<button type="button" class="btn" data-a="gate" data-v="${v}" aria-pressed="${(u.gatePref || '') === v}">${label}</button>`;
     const acts = [
-      `<span class="ver"><button type="button" class="btn" data-a="version" data-v="A" aria-pressed="${u.version === 'A'}">A</button><button type="button" class="btn" data-a="version" data-v="B" aria-pressed="${u.version === 'B'}">B</button></span>`,
-      u.exp ? `<button type="button" class="btn" data-a="unenroll">退出實驗</button>` : `<button type="button" class="btn pri" data-a="enroll">加入實驗</button>`,
-      inExp && u.stage === 1 ? `<button type="button" class="btn" data-a="switch">強制換模式</button>` : '',
-      inExp && u.stage === 2 ? `<button type="button" class="btn" data-a="reveal">強制看結果</button>` : '',
-      inExp ? `<button type="button" class="btn" data-a="nudge">催一下</button>` : '',
+      k === 'on' ? `<button type="button" class="btn" data-a="regroup">換組</button><button type="button" class="btn" data-a="restart">重新開始</button><button type="button" class="btn" data-a="nudge">提醒</button><button type="button" class="btn" data-a="unenroll">退出測試</button>`
+        : `<button type="button" class="btn pri" data-a="${k === 'done' ? 'restart' : 'enroll'}">${k === 'done' ? '再做一次' : '加入測試'}</button><span class="ver">門檻 ${prefBtn('Y', '開')}${prefBtn('N', '關')}${prefBtn('', '照預設')}</span>`,
       `<a class="btn" href="?userId=${encodeURIComponent(u.userId)}#map" target="_blank" rel="noopener">看他的地圖</a>`,
       `<button type="button" class="btn" data-a="events">${ADM.ev[u.userId] ? '收起紀錄' : '最近紀錄'}</button>`,
       `<button type="button" class="btn danger" data-a="resetuser">清他的資料</button>`,
-    ].filter(Boolean).join('');
+    ].join('');
     const ev = ADM.ev[u.userId] ? `<div class="ev">${ADM.ev[u.userId].length ? ADM.ev[u.userId].map(e => `<div><span>${esc(e.t ? fmtFull(new Date(e.t)) : '')}</span><span>${esc(e.event)}</span><span>${esc(e.detail)}</span></div>`).join('') : '沒有紀錄'}</div>` : '';
+    const bar = k === 'on' && u.total ? `<div class="pb"><b style="width:${Math.min(100, Math.round(u.n / u.total * 100))}%"></b></div>` : '';
     return `<div class="uc" data-uid="${esc(u.userId)}">
-      <div class="u1"><b>${esc(u.name || '（沒名字）')}</b><span class="tag v">${esc(u.version || '?')}</span><span class="tag ${st.k}">${u.exp ? '實驗' : st.k === 'done' ? '完成' : '一般'}</span>${u.autoMode ? '<span class="tag">自動</span>' : ''}<span class="id">${esc(u.userId.slice(-6))}</span></div>
-      <div class="u2">${esc(st.t)}${u.firstVer ? `<span class="muted"> · 先 ${esc(u.firstVer)} 後 ${u.firstVer === 'A' ? 'B' : 'A'}</span>` : ''}</div>
-      <div class="u3">${pb('A', u.A)}${pb('B', u.B)}</div>
-      <div class="u4">${ago(u.lastActive)}${u.nudges ? ` · 提醒過 ${u.nudges} 次` : ''}${u.joined ? ` · ${fmt(new Date(u.joined))} 加入` : ''}</div>
+      <div class="u1"><b>${esc(u.name || '（沒名字）')}</b><span class="tag ${k}">${k === 'on' ? '測試中' : k === 'done' ? '做完了' : '沒加入'}</span>${grp ? `<span class="tag v">${grp}</span>` : ''}<span class="id">${esc(u.userId.slice(-6))}</span></div>
+      <div class="u2">${esc(line)}</div>${bar}
+      <div class="u3">${seg('free')}${seg('gate')}</div>
+      ${ans}${said}
+      <div class="u4">${ago(u.lastActive)} · 收藏 ${u.items} 篇，沒看的 ${u.unread} 篇${u.nudges ? ` · 提醒過 ${u.nudges} 次` : ''}${u.joined ? ` · ${fmt(new Date(u.joined))} 加入` : ''}</div>
       <div class="acts">${acts}</div>${ev}
     </div>`;
   }).join('') || '<p class="muted small">沒有符合的人</p>';
 }
 $('#admUsers').addEventListener('click', async e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
-  const uid = b.closest('.uc').dataset.uid, u = ADM.data.users.find(x => x.userId === uid), a = b.dataset.a, st = admStage(u);
+  const uid = b.closest('.uc').dataset.uid, u = ADM.data.users.find(x => x.userId === uid), a = b.dataset.a;
   if (a === 'events') { if (ADM.ev[uid]) { delete ADM.ev[uid]; admPaint(); return; } try { ADM.ev[uid] = (await admApi(`do=events&n=20&userId=${encodeURIComponent(uid)}`)).events; admPaint(); } catch (x) { toast(x.message); } return; }
+  const how = ADM.data.settings.TEST_DESIGN === 'one' ? '只用一種' : '兩種都用';
   const ask = {
-    version: st.k === 'on' ? `${u.name} 正在實驗中（${st.t}），手動切版本會打亂輪次統計。確定切到 ${b.dataset.v} 版？` : '',
-    enroll: `把 ${u.name} 加入實驗？會從現在的 ${u.version} 版開始算第一輪。`, unenroll: `讓 ${u.name} 退出實驗？進度會清掉（收藏不會）。`,
-    switch: `不等他答問卷，直接把 ${u.name} 換到另一種模式？`, reveal: `不等第二輪存滿，直接讓 ${u.name} 看結果？`,
-    nudge: `現在就推一則提醒給 ${u.name}？`, resetuser: `清掉 ${u.name} 的全部收藏與紀錄？這個不能復原！`,
+    enroll: `把 ${u.name} 加入測試？會照現在的方式（${how}）自動分組。他下次跟機器人互動時，會先看到說明。`,
+    restart: `讓 ${u.name} 從頭再做一次？會照現在的方式（${how}），進度從零開始。收藏不會動。`,
+    regroup: `把 ${u.name} 換到另一組？進度會從零開始。收藏不會動。`,
+    unenroll: `讓 ${u.name} 退出測試？收藏不會動，之後也不會再被自動加入。`,
+    nudge: `現在就傳一則提醒給 ${u.name}？`, resetuser: `清掉 ${u.name} 的全部收藏與紀錄？這個不能復原！`,
   }[a];
   if (ask && !confirm(ask)) return;
   if (a === 'resetuser' && !confirm('再確認一次：真的要清掉 ' + u.name + ' 的所有資料？')) return;
   b.disabled = true;
-  try { ADM.data = await admApi(`do=${a}&userId=${encodeURIComponent(uid)}${a === 'version' ? '&v=' + b.dataset.v : ''}`); admPaint(); toast('好了'); }
+  try { ADM.data = await admApi(`do=${a}&userId=${encodeURIComponent(uid)}${b.dataset.v != null ? '&v=' + encodeURIComponent(b.dataset.v) : ''}`); admPaint(); toast('好了'); }
   catch (x) { toast(x.message); b.disabled = false; }
 });
 
