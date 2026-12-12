@@ -442,16 +442,16 @@
         <button type="button" class="btn" id="admReload" aria-label="重新整理">↻</button>
       </div>
       <div class="card">
-        <h3>門檻 <span class="muted small">改了馬上生效，不用重新部署</span></h3>
-        <div class="srow"><div class="lbl">沒看的滿幾篇<small>滿了之後，要再存就得先處理舊的</small></div><input type="number" id="inGateN" min="1" max="500" data-k="GATE_N"></div>
-        <div class="srow"><div class="lbl">一次要處理幾篇<small>從放最久的開始</small></div><input type="number" id="inBatch" min="1" max="10" data-k="GATE_BATCH"></div>
-        <div class="srow"><div class="lbl">沒在測試的人也有門檻<small>關著＝只有測試中、輪到「有門檻」的人會被擋。下面每個人也可以單獨開或關</small></div><button type="button" class="sw" id="swGate" role="switch" aria-checked="false" data-k="GATE_ON"></button></div>
+        <h3>整理門檻 <span class="muted small">改了馬上生效，不用重新部署。測試期間請不要改</span></h3>
+        <div class="srow"><div class="lbl">還沒整理的滿幾篇<small>滿了之後，要再存新的，會先請他整理舊的</small></div><input type="number" id="inGateN" min="1" max="500" data-k="GATE_N"></div>
+        <div class="srow"><div class="lbl">一次要整理幾篇<small>從放最久的開始。看完留一句話、按留著、或刪掉才算</small></div><input type="number" id="inBatch" min="1" max="10" data-k="GATE_BATCH"></div>
+        <div class="srow"><div class="lbl">沒在測試的人預設用專注整理<small>關著＝預設自由收藏。做完測試的人照他自己選的；每個人也可以自己用「整理模式」換</small></div><button type="button" class="sw" id="swGate" role="switch" aria-checked="false" data-k="GATE_ON"></button></div>
       </div>
       <div class="card">
         <h3>測試</h3>
-        <div class="srow"><div class="lbl">測試開關<small>打開後，新加好友、或下次來互動的人都會自動加入、自動分組。建議先關著自己試，選好方式再打開</small></div><button type="button" class="sw" id="swTest" role="switch" aria-checked="false" data-k="TEST_MODE"></button></div>
+        <div class="srow"><div class="lbl">測試開關<small>打開後，新加好友、或下次來互動的人，機器人會先說明並問要不要參加，同意才開始、自動分組。建議先關著自己試</small></div><button type="button" class="sw" id="swTest" role="switch" aria-checked="false" data-k="TEST_MODE"></button></div>
         <div class="srow"><div class="lbl">測試方式<small id="designHint"></small></div><div class="seg2" id="segDesign"><button type="button" data-v="both">兩種都用</button><button type="button" data-v="one">只用一種</button></div></div>
-        <div class="srow"><div class="lbl">每人總共存幾篇<small>「兩種都用」會在一半的時候自動換</small></div><input type="number" id="inTotal" min="2" max="100" data-k="TEST_TOTAL"></div>
+        <div class="srow"><div class="lbl">每人總共存幾篇<small>「兩種都用」是前一半、後一半各一種</small></div><input type="number" id="inTotal" min="2" max="100" data-k="TEST_TOTAL"></div>
       </div>
       <div class="card">
         <h3>目前結果 <span class="muted small" id="admSum"></span></h3>
@@ -478,6 +478,7 @@
   <div class="menu-bg" id="menuBg"></div>
   <div class="menu-box">
     <div class="menu-item" id="mDigest"><span>週報<br><span class="muted small">每週日 20:00 寄到 LINE</span></span><span class="ver"><button type="button" class="btn" id="digestOn">開啟</button><button type="button" class="btn" id="digestOff">關閉</button></span></div>
+    <div class="menu-item"><span>收藏整理模式<br><span class="muted small" id="modeNow">自由收藏或專注整理</span></span><button type="button" class="btn" id="modeBtn">查看／切換</button></div>
     <div class="menu-item"><span>匯出 CSV</span><button type="button" class="btn" id="exportBtn">下載</button></div>
     <div class="menu-item" id="mAdmin" hidden><span>管理<br><span class="muted small">門檻設定、測試進度</span></span><button type="button" class="btn" id="adminBtn">打開</button></div>
     <div class="menu-item muted small" id="mAbout">憶尋 · 看見自己的收藏</div>
@@ -570,7 +571,7 @@ async function main() {
 // ====== 分頁 ======
 const PAGES = ['today', 'map', 'list', 'chat', 'admin'];   // admin 不在導覽列，從 ⋯ 進
 let ADMIN = false;   // ?userId= 模式＝從管理頁點「看他的地圖」進來
-let GATE = { on: false, n: 0 };   // 門檻：有沒有開、沒看的滿幾篇（後端回的）
+let GATE = { on: false, n: 0 };   // 整理門檻：有沒有開、滿幾篇、現在還沒整理幾篇（後端回的）
 let TEST = null;     // 測試進度 { n, total }（沒在測試是 null）
 let PAGE = 'today';
 function showPage(name, silent) {
@@ -593,6 +594,7 @@ function initMenu(isTest) {
   $('#menuBg').addEventListener('click', () => { menu.hidden = true; });
   $('#digestOn').addEventListener('click', () => { menu.hidden = true; showPage('chat'); send('開啟週報'); });
   $('#digestOff').addEventListener('click', () => { menu.hidden = true; showPage('chat'); send('關閉週報'); });
+  $('#modeBtn').addEventListener('click', () => { menu.hidden = true; showPage('chat'); send('整理模式'); });
   $('#adminBtn').addEventListener('click', () => { menu.hidden = true; showPage('admin'); });
   api('action=ping').then(d => { if (d.version) $('#mAbout').textContent = '憶尋 ' + d.version + ' · 看見自己的收藏'; }).catch(() => {});
 }
@@ -612,6 +614,7 @@ async function load() {
 function applyData(d) {
   ALL = d.items.map(it => ({ ...it, tags: it.tags || [], savedAt: new Date(it.savedAt), openedAt: it.openedAt ? new Date(it.openedAt) : null }));
   GATE = d.gate || { on: false, n: 0 };
+  $('#modeNow').textContent = '現在：' + (GATE.on ? '專注整理' : '自由收藏') + (GATE.locked ? '（測試期間由憶尋安排）' : '');
   TEST = d.test || null;
   if (d.isAdmin) $('#mAdmin').hidden = false;   // 這個 LINE 帳號是 ADMIN_USER_ID
   if (d.bigCats) BIGS = d.bigCats;
@@ -631,7 +634,7 @@ function render(opts) {
   const items = inRange();
   const unread = items.filter(it => !it.openedAt);
   $('#sTotal').textContent = items.length;
-  $('#sUnread').textContent = GATE.on && WEEK == null ? `${unread.length}／${GATE.n}` : unread.length;   // 有門檻時順便看得到離門檻多遠
+  $('#sUnread').textContent = unread.length;
   const pend = items.filter(isPending);
   $('#sPend').textContent = pend.length;
   $('#sPendBox').style.display = pend.length ? '' : 'none';
@@ -822,7 +825,7 @@ function openDetail(it) {
       <dt>標籤</dt><dd>${it.tags.length ? `<div class="chips">${it.tags.map(t => `<button type="button" class="chip" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div>` : '—'}</dd>
       ${it.note ? `<dt>你打的字</dt><dd>${esc(it.note)}</dd>` : ''}
       <dt>收藏時間</dt><dd>${fmtFull(it.savedAt)}</dd>
-      <dt>狀態</dt><dd>${it.openedAt ? '看過（' + fmt(it.openedAt) + '）' + (it.opens > 1 ? '，開過 ' + it.opens + ' 次' : '') : '還沒看'}</dd>
+      <dt>狀態</dt><dd>${it.openedAt ? '打開過（' + fmt(it.openedAt) + '）' + (it.opens > 1 ? '，開過 ' + it.opens + ' 次' : '') : '還沒打開'}${it.done ? ' · 整理好了' : ' · 還沒整理'}</dd>
       <dt>來源</dt><dd>${esc(it.platform)}${it.author ? ' · ' + esc(it.author) : ''}</dd>
     </dl>
     <div class="acts">
@@ -979,20 +982,20 @@ function renderToday() {
   const week = ALL.filter(it => weekStart(it.savedAt) === now);
   const unread = ALL.filter(it => !it.openedAt).sort((a, b) => a.savedAt - b.savedAt);
   $('#todayStats').innerHTML = `<div class="stat"><b>${week.length}</b><span>這週存了</span></div><div class="stat"><b>${week.filter(it => it.openedAt).length}</b><span>這週看過</span></div><div class="stat ${pend.length ? 'warn' : ''}"><b>${pend.length}</b><span>待整理</span></div>`;
-  // 門檻：沒看的幾篇／滿幾篇
+  // 整理門檻：還沒整理幾篇／滿幾篇（只有「專注整理」的人看得到）
   const gb = $('#gateBox');
   if (GATE.on && GATE.n) {
-    const u = unread.length, full = u >= GATE.n;
+    const u = GATE.count || 0, full = u >= GATE.n;
     gb.hidden = false; gb.classList.toggle('full', full);
-    gb.innerHTML = `<b>沒看的 ${u}／${GATE.n}</b><div class="bar"><b style="width:${Math.min(100, Math.round(u / GATE.n * 100))}%"></b></div>` +
-      `<span class="muted">${full ? '滿了。下次要存之前，憶尋會先請你處理放最久的幾篇（看一下、先留著、或不要了）。' : `再存 ${GATE.n - u} 篇沒看的就滿了。先看掉幾篇，就不會被擋。`}</span>`;
+    gb.innerHTML = `<b>還沒整理 ${u}／${GATE.n}</b><div class="bar"><b style="width:${Math.min(100, Math.round(u / GATE.n * 100))}%"></b></div>` +
+      `<span class="muted">${full ? `下次收藏前，憶尋會先請你整理 ${GATE.batch || 1} 篇舊的。想現在整理，跟憶尋說「整理」。` : `再存 ${GATE.n - u} 篇就會先請你整理舊的。想先整理，跟憶尋說「整理」。`}</span>`;
   } else gb.hidden = true;
   // 測試進度
   const tb = $('#testBox');
   if (TEST) {
     tb.hidden = false;
-    tb.innerHTML = `<b>幫忙測試：第 ${TEST.n}／${TEST.total} 篇</b><div class="bar"><b style="width:${Math.round(TEST.n / TEST.total * 100)}%"></b></div>` +
-      `<span class="muted">${TEST.n >= TEST.total ? '存完了，回 LINE 回答幾個小問題就完成。' : '照平常存東西就好，存完憶尋會跟你說。'}</span>`;
+    tb.innerHTML = `<b>幫忙測試：第 ${Math.min(TEST.n, TEST.total)}／${TEST.total} 篇</b><div class="bar"><b style="width:${Math.round(TEST.n / TEST.total * 100)}%"></b></div>` +
+      `<span class="muted">${TEST.n >= TEST.total ? '存完了，回 LINE 回答幾個小問題就完成 🐹' : '照平常存東西就好，存完憶尋會跟你說。'}</span>`;
   } else tb.hidden = true;
   $('#unreadCount').textContent = unread.length ? `· ${unread.length} 筆，最早的在前面` : '';
   const ul = $('#todayUnread'); ul.innerHTML = '';
@@ -1286,7 +1289,7 @@ function demoData() {
   items.push(mk('時事與社會', '科技動態', 'AI 法規草案', '立法院討論中的 AI 基本法重點', ['AI', '政策'], 9, false, 'Facebook'));
   items.push(mk('待整理', '未分類', 'Threads 的貼文', '看不出內容', [], 2, false, 'Threads'));
   const said = items.find(x => x.title === '把教室變成森林角落'); if (said) said.said = '先從一個角落開始，不用一次改整間教室';
-  return { ok: true, bigCats: ['知識與學習', '生活與實用', '娛樂與文化', '時事與社會'], pendingCat: '待整理', items, sentence: '', gate: { on: true, n: 20 }, test: null };
+  return { ok: true, bigCats: ['知識與學習', '生活與實用', '娛樂與文化', '時事與社會'], pendingCat: '待整理', items, sentence: '', gate: { on: true, n: 20, batch: 1, count: 14 }, test: null };
 }
 
 // ====== 管理頁（自己用）======
@@ -1331,38 +1334,41 @@ function admPaintSettings() {
   document.querySelectorAll('#segDesign button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === s.TEST_DESIGN)));
   const half = Math.ceil(s.TEST_TOTAL / 2);
   $('#designHint').textContent = (s.TEST_DESIGN === 'one'
-    ? `一半的人一直沒門檻、一半的人一直有門檻，各存 ${s.TEST_TOTAL} 篇後問 4 題。`
-    : `一半的人先沒門檻、一半先有門檻，存到第 ${half} 篇互換，最後問比較喜歡哪一種。`) + '已經加入的人不會跟著變，要換請按他的「重新開始」。';
+    ? `備用：一半的人一直自由收藏、一半一直專注整理，各存 ${s.TEST_TOTAL} 篇。`
+    : `一半的人先自由收藏、一半先專注整理，各存 ${half} 篇。每段存滿先問 4 題再換，最後問比較喜歡哪一種。`) + '已經加入的人不會跟著變，要換請按他的「重新開始」。';
 }
-const COND = { free: '沒門檻', gate: '有門檻' }, PICK = { gate: '有門檻', free: '沒門檻', any: '都可以' };
+const COND = { free: '自由收藏', gate: '專注整理' }, PREF = { free: '自由收藏', gate: '專注整理', both: '兩種都可以', unsure: '不確定', later: '還沒決定' };
 const admKind = u => (u.test === 'Y' ? 'on' : u.test === 'done' ? 'done' : 'none');
 const ago = iso => { const t = iso ? new Date(iso).getTime() : 0; if (!t) return '還沒動過'; const d = Math.floor((Date.now() - t) / 864e5); return d === 0 ? '今天有動' : d + ' 天前'; };
 function admPaint() {
   const D = ADM.data; if (!D) return;
   admPaintSettings();
   const T = D.totals;
-  const box = (c, o) => `<div class="box"><b class="${c === 'free' ? 'cf' : 'cg'}">${COND[c]}的時候 <small>${o.people} 人</small></b><span>存了 <i>${o.saved}</i> 篇</span><span>打開 <i>${o.opened}</i> 篇 · 清掉 <i>${o.dropped}</i> 篇</span>` +
-    (c === 'gate' ? `<span>被擋下來 <i>${o.blocked}</i> 次 · 先留著 <i>${o.snoozed}</i> 次</span><span>看完留下 <i>${o.kept}</i> 篇 · 寫了 <i>${o.said}</i> 句</span>` : '') + `</div>`;
+  const box = (c, o) => `<div class="box"><b class="${c === 'free' ? 'cf' : 'cg'}">${COND[c]}的時候 <small>${o.people} 人</small></b><span>存了 <i>${o.saved}</i> 篇 · 打開 <i>${o.opened}</i> 篇</span><span>留一句話／回答 <i>${o.reviewed}</i> · 按留著 <i>${o.retained}</i> · 刪掉 <i>${o.deleted}</i></span>` +
+    (c === 'gate' ? `<span>被擋下來 <i>${o.blocked}</i> 次 · 過關 <i>${o.cleared}</i> 次</span><span>換一篇 <i>${o.deferred}</i> 次 · 晚點再繼續 <i>${o.paused}</i> 次</span>` : '') + `</div>`;
   $('#admTotals').innerHTML = box('free', T.free) + box('gate', T.gate);
-  const picked = T.picks.gate + T.picks.free + T.picks.any;
-  $('#admSum').textContent = `測試中 ${T.inTest} 人 · 做完 ${T.done} 人` + (picked ? ` · 選有門檻 ${T.picks.gate}、沒門檻 ${T.picks.free}、都可以 ${T.picks.any}` : '');
+  const pf = T.prefs, pk = T.picks;
+  $('#admSum').textContent = `邀請中 ${T.asking} 人 · 測試中 ${T.inTest} 人 · 做完 ${T.done} 人` + (T.done ? ` · 比較喜歡：自由 ${pf.free}、專注 ${pf.gate}、都可以 ${pf.both}、不確定 ${pf.unsure} · 實際選：自由 ${pk.free}、專注 ${pk.gate}、還沒決定 ${pk.later}` : '');
   const users = D.users.filter(u => ADM.filter === 'all' || admKind(u) === ADM.filter).sort((a, b) => (b.lastActive || '').localeCompare(a.lastActive || ''));
   $('#admCount').textContent = `${users.length} 人${ADM.filter === 'all' ? '' : '（全部 ' + D.users.length + '）'}`;
   $('#admUsers').innerHTML = users.map(u => {
-    const k = admKind(u), one = u.design === 'one';
-    const grp = u.group && k !== 'none' ? (one ? (u.group === 'B' ? '只用有門檻' : '只用沒門檻') : (u.group === 'B' ? '先有門檻' : '先沒門檻')) : '';
+    const k = admKind(u), one = u.design === 'one', a = u.answers || {};
+    const grp = u.group && k !== 'none' ? (one ? (u.group === 'B' ? '只用專注整理' : '只用自由收藏') : (u.group === 'B' ? '先專注整理' : '先自由收藏')) : '';
+    const qName = { pre: '開始前的 3 題', p1: '第一段的 4 題', p2: '第二段的 4 題', fin: '最後 3 題', pick: '選之後用哪一種' }[String(u.question || '').split(':')[0]];
     let line;
-    if (k === 'on') line = u.question ? `${u.total} 篇存完了，正在回答第 ${parseInt(u.question, 10)}／4 題` : `第 ${u.n}／${u.total} 篇 · 現在${COND[u.cond]}${u.inGate ? ' · 被擋下來，處理中' : ''}`;
-    else if (k === 'done') line = `做完了${u.pick ? ' · 選「' + PICK[u.pick] + '」' : ''} · 現在${COND[u.cond]}`;
-    else line = (u.test === 'out' ? '已退出測試' : '沒加入測試') + ` · 現在${COND[u.cond]}${u.gatePref ? '（單獨設定）' : '（照預設）'}`;
-    const seg = c => { const o = u.stats[c]; return `<div><b>${COND[c]}</b>　存 ${o.saved} · 打開 ${o.opened} · 清掉 ${o.dropped}${c === 'gate' ? `<br>被擋 ${o.blocked} 次 · 留下 ${o.kept} · 寫 ${o.said} 句 · 先留著 ${o.snoozed}` : ''}</div>`; };
-    const a = u.answers || {};
-    const ans = a.help || a.stress || a.why ? `<div class="u5"><b>他的回答</b>　有幫助 ${esc(a.help || '–')}／5 · 有壓力 ${esc(a.stress || '–')}／5${a.pick ? ' · 選「' + PICK[a.pick] + '」' : ''}${a.why ? `<div>為什麼：「${esc(a.why)}」</div>` : ''}</div>` : '';
+    if (u.test === 'ask') line = '已邀請，等他回答要不要參加';
+    else if (k === 'on') line = (qName ? `正在回答${qName}` : `第 ${u.n}／${u.total} 篇`) + ` · 現在是${COND[u.cond]}` + (u.paused ? ` · 整理到一半先暫停（暫存 ${u.held} 篇）` : u.inGate ? ` · 被擋下來，整理中（暫存 ${u.held} 篇）` : '');
+    else if (k === 'done') line = `做完了${a['fin.pref'] ? ' · 比較喜歡「' + PREF[a['fin.pref']] + '」' : ''}${u.pick ? ' · 實際選「' + PREF[u.pick] + '」' : ''}`;
+    else line = (u.test === 'out' ? '不參加或已退出' : '沒加入測試') + ` · 現在是${COND[u.cond]}${u.gatePref ? '（自己選的）' : '（照預設）'}`;
+    const seg = c => { const o = u.stats[c]; return `<div><b>${COND[c]}</b>　存 ${o.saved} · 打開 ${o.opened} · 留話 ${o.reviewed} · 留著 ${o.retained} · 刪掉 ${o.deleted}${c === 'gate' ? `<br>被擋 ${o.blocked} · 過關 ${o.cleared} · 換一篇 ${o.deferred} · 暫停 ${o.paused}${k !== 'none' && !u.everBlocked ? ' · <span class="muted">還沒被擋過</span>' : ''}` : ''}</div>`; };
+    const sc = b => (a[b + '.review'] ? `<div>${b === 'p1' ? '第一段' : '第二段'}（${COND[a[b + '.mode']] || ''}）：幫助查看 ${esc(a[b + '.review'])} · 幫助整理 ${esc(a[b + '.clean'] || '–')} · 操作負擔 ${esc(a[b + '.burden'] || '–')} · 掌握節奏 ${esc(a[b + '.control'] || '–')}</div>` : '');
+    const ans = a['pre.freq'] || a['p1.review'] ? `<div class="u5"><b>問卷</b>${a['pre.prefer0'] ? `<div>開始前想用：${PREF[a['pre.prefer0']]}</div>` : ''}${sc('p1')}${sc('p2')}${a['fin.why'] ? `<div>為什麼：「${esc(a['fin.why'])}」</div>` : ''}${a['fin.improve'] ? `<div>希望：「${esc(a['fin.improve'])}」</div>` : ''}</div>` : '';
     const said = u.said && u.said.length ? `<div class="u5"><b>他看完寫的</b>${u.said.map(x => `<div>〈${esc(x.title)}〉${x.q ? `<span class="muted">題目：${esc(x.q)}</span>` : ''}<br>「${esc(x.text)}」</div>`).join('')}</div>` : '';
     const prefBtn = (v, label) => `<button type="button" class="btn" data-a="gate" data-v="${v}" aria-pressed="${(u.gatePref || '') === v}">${label}</button>`;
     const acts = [
       k === 'on' ? `<button type="button" class="btn" data-a="regroup">換組</button><button type="button" class="btn" data-a="restart">重新開始</button><button type="button" class="btn" data-a="nudge">提醒</button><button type="button" class="btn" data-a="unenroll">退出測試</button>`
-        : `<button type="button" class="btn pri" data-a="${k === 'done' ? 'restart' : 'enroll'}">${k === 'done' ? '再做一次' : '加入測試'}</button><span class="ver">門檻 ${prefBtn('Y', '開')}${prefBtn('N', '關')}${prefBtn('', '照預設')}</span>`,
+        : u.test === 'ask' ? `<button type="button" class="btn" data-a="unenroll">取消邀請</button>`
+        : `<button type="button" class="btn pri" data-a="enroll">${k === 'done' ? '再邀請一次' : '邀請加入測試'}</button><span class="ver">方式 ${prefBtn('N', '自由')}${prefBtn('Y', '專注')}${prefBtn('', '照預設')}</span>`,
       `<a class="btn" href="?userId=${encodeURIComponent(u.userId)}#map" target="_blank" rel="noopener">看他的地圖</a>`,
       `<button type="button" class="btn" data-a="events">${ADM.ev[u.userId] ? '收起紀錄' : '最近紀錄'}</button>`,
       `<button type="button" class="btn danger" data-a="resetuser">清他的資料</button>`,
@@ -1370,11 +1376,11 @@ function admPaint() {
     const ev = ADM.ev[u.userId] ? `<div class="ev">${ADM.ev[u.userId].length ? ADM.ev[u.userId].map(e => `<div><span>${esc(e.t ? fmtFull(new Date(e.t)) : '')}</span><span>${esc(e.event)}</span><span>${esc(e.detail)}</span></div>`).join('') : '沒有紀錄'}</div>` : '';
     const bar = k === 'on' && u.total ? `<div class="pb"><b style="width:${Math.min(100, Math.round(u.n / u.total * 100))}%"></b></div>` : '';
     return `<div class="uc" data-uid="${esc(u.userId)}">
-      <div class="u1"><b>${esc(u.name || '（沒名字）')}</b><span class="tag ${k}">${k === 'on' ? '測試中' : k === 'done' ? '做完了' : '沒加入'}</span>${grp ? `<span class="tag v">${grp}</span>` : ''}<span class="id">${esc(u.userId.slice(-6))}</span></div>
+      <div class="u1"><b>${esc(u.name || '（沒名字）')}</b><span class="tag ${k}">${u.test === 'ask' ? '邀請中' : k === 'on' ? '測試中' : k === 'done' ? '做完了' : '沒加入'}</span>${grp ? `<span class="tag v">${grp}</span>` : ''}<span class="id">${esc(u.code)} · ${esc(u.userId.slice(-6))}</span></div>
       <div class="u2">${esc(line)}</div>${bar}
       <div class="u3">${seg('free')}${seg('gate')}</div>
       ${ans}${said}
-      <div class="u4">${ago(u.lastActive)} · 收藏 ${u.items} 篇，沒看的 ${u.unread} 篇${u.nudges ? ` · 提醒過 ${u.nudges} 次` : ''}${u.joined ? ` · ${fmt(new Date(u.joined))} 加入` : ''}</div>
+      <div class="u4">${ago(u.lastActive)} · 收藏 ${u.items} 篇，還沒整理 ${u.unsorted} 篇${u.nudges ? ` · 提醒過 ${u.nudges} 次` : ''}${u.joined ? ` · ${fmt(new Date(u.joined))} 加入` : ''}</div>
       <div class="acts">${acts}</div>${ev}
     </div>`;
   }).join('') || '<p class="muted small">沒有符合的人</p>';
@@ -1385,16 +1391,19 @@ $('#admUsers').addEventListener('click', async e => {
   if (a === 'events') { if (ADM.ev[uid]) { delete ADM.ev[uid]; admPaint(); return; } try { ADM.ev[uid] = (await admApi(`do=events&n=20&userId=${encodeURIComponent(uid)}`)).events; admPaint(); } catch (x) { toast(x.message); } return; }
   const how = ADM.data.settings.TEST_DESIGN === 'one' ? '只用一種' : '兩種都用';
   const ask = {
-    enroll: `把 ${u.name} 加入測試？會照現在的方式（${how}）自動分組。他下次跟機器人互動時，會先看到說明。`,
+    enroll: `邀請 ${u.name} 加入測試？他下次跟機器人互動時，會先看到說明，同意之後才開始（方式：${how}）。`,
     restart: `讓 ${u.name} 從頭再做一次？會照現在的方式（${how}），進度從零開始。收藏不會動。`,
     regroup: `把 ${u.name} 換到另一組？進度會從零開始。收藏不會動。`,
-    unenroll: `讓 ${u.name} 退出測試？收藏不會動，之後也不會再被自動加入。`,
+    unenroll: `讓 ${u.name} 退出測試？收藏不會動，之後也不會再被自動邀請。`,
     nudge: `現在就傳一則提醒給 ${u.name}？`, resetuser: `清掉 ${u.name} 的全部收藏與紀錄？這個不能復原！`,
   }[a];
   if (ask && !confirm(ask)) return;
   if (a === 'resetuser' && !confirm('再確認一次：真的要清掉 ' + u.name + ' 的所有資料？')) return;
+  // 測試中的人被手動調整：請留一句原因，會跟他自己的操作分開記
+  let reason = '';
+  if (['regroup', 'restart', 'unenroll', 'gate'].indexOf(a) >= 0 && (u.test === 'Y' || u.test === 'done')) { reason = window.prompt('為什麼要調整？（會記錄下來，可以留空）') || ''; }
   b.disabled = true;
-  try { ADM.data = await admApi(`do=${a}&userId=${encodeURIComponent(uid)}${b.dataset.v != null ? '&v=' + encodeURIComponent(b.dataset.v) : ''}`); admPaint(); toast('好了'); }
+  try { ADM.data = await admApi(`do=${a}&userId=${encodeURIComponent(uid)}${b.dataset.v != null ? '&v=' + encodeURIComponent(b.dataset.v) : ''}${reason ? '&reason=' + encodeURIComponent(reason) : ''}`); admPaint(); toast('好了'); }
   catch (x) { toast(x.message); b.disabled = false; }
 });
 
