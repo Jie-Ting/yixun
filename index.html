@@ -28,6 +28,11 @@
 })();
 </script>   <!-- 你的 LIFF_ID 與 API_URL 放在 config.js，只要建一次；index.html 以後直接覆蓋 -->
 <style>
+/* 前測沒答完時的提醒（今天、地圖、清單先不顯示） */
+#preBox { margin-top: 16px; text-align: center; padding: 22px 16px; }
+#preBox p { margin: 0 0 14px; font-size: 15px; line-height: 1.7; }
+#preBox .btn { font-size: 14px; padding: 9px 20px; border-radius: 999px; }
+body.prelock #page-today, body.prelock #page-map, body.prelock #page-list { display: none !important; }
 /* 「開原文」中轉畫面 */
 #goBox { display: none; }
 html.go body > *:not(#goBox) { display: none !important; }
@@ -383,6 +388,7 @@ html.go-fail #goBox .goFail { display: block; }
 </header>
 
 <main class="wrap">
+  <div class="card" id="preBox" hidden><p id="preText">請先完成前測問卷，就可以開始使用憶尋囉！</p><button type="button" class="btn pri" id="preGo">開始回答</button></div>
   <!-- 今天 -->
   <section class="page" id="page-today" hidden>
     <div class="hello"><div class="avatar" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 13c1 1.5 2.5 2 4 2s3-.5 4-2"/><circle cx="9" cy="10" r="1" fill="#fff"/><circle cx="15" cy="10" r="1" fill="#fff"/></svg></div><div class="bubble" id="todaySentence">…</div></div>
@@ -605,10 +611,16 @@ const PAGES = ['today', 'map', 'list', 'chat', 'admin'];   // admin 不在導覽
 let ADMIN = false;   // ?userId= 模式＝從管理頁點「看他的地圖」進來
 let GATE = { on: false, n: 0 };   // 整理門檻：有沒有開、滿幾篇、現在還沒整理幾篇（後端回的）
 let TEST = null;     // 測試進度 { n, total }（沒在測試是 null）
+let PRELOCK = false; // 參加研究、但前測還沒答完：先不能用
+function paintPre() {
+  document.body.classList.toggle('prelock', PRELOCK);
+  $('#preBox').hidden = !(PRELOCK && ['today', 'map', 'list'].includes(PAGE));
+}
 let PAGE = 'today';
 function showPage(name, silent) {
   PAGE = name;
   PAGES.forEach(pg => { $('#page-' + pg).hidden = pg !== name; });
+  paintPre();
   document.querySelectorAll('.nav a').forEach(a => { if (a.dataset.page === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
   if (!silent) logEvent('page', name);
@@ -631,6 +643,7 @@ function initMenu(isTest) {
   api('action=ping').then(d => { if (d.version) $('#mAbout').textContent = '憶尋 ' + d.version + ' · 看見自己的收藏'; }).catch(() => {});
 }
 
+$('#preGo').addEventListener('click', () => { showPage('chat'); send('回答前測問卷'); });
 async function load() {
   if (USER.userId === 'demo') { applyData(demoData()); return; }
   if (USER.userId === 'admin') return;   // 管理者模式沒有自己的收藏
@@ -648,6 +661,8 @@ function applyData(d) {
   GATE = d.gate || { on: false, n: 0 };
   $('#modeNow').textContent = '現在：' + (GATE.on ? '專注整理' : '自由收藏') + (GATE.locked ? '（測試期間由憶尋安排）' : '');
   TEST = d.test || null;
+  PRELOCK = !!d.preLock; if (d.preMsg) $('#preText').textContent = d.preMsg;
+  paintPre();
   if (d.isAdmin) $('#mAdmin').hidden = false;   // 這個 LINE 帳號是 ADMIN_USER_ID
   if (d.bigCats) BIGS = d.bigCats;
   if (d.pendingCat) PENDING = d.pendingCat;
@@ -1179,7 +1194,7 @@ function cardEl(it, kind, source) {
       <button type="button" data-act="del">刪除</button>
     </div>`;
   el.querySelector('.ch').addEventListener('click', () => { if (local) openDetail(local); });
-  el.querySelector('[data-act=open]').addEventListener('click', () => { if (local && !local.openedAt) { local.openedAt = new Date(); render(); } api(`action=chat&data=${encodeURIComponent('open|' + it.id + '|' + (source || 'web'))}`).catch(() => {}); });
+  el.querySelector('[data-act=open]').addEventListener('click', () => { if (local && !local.openedAt) { local.openedAt = new Date(); render(); } if (USER.userId !== 'demo') api(`action=open&id=${encodeURIComponent(it.id)}&s=${encodeURIComponent(source || 'web')}`).catch(() => {}); });
   el.querySelector('[data-act=recat]').addEventListener('click', () => send('改分類', 'recat|' + it.id));
   el.querySelector('[data-act=del]').addEventListener('click', () => send('刪除', 'del|' + it.id));
   return el;
@@ -1379,7 +1394,7 @@ function admPaint() {
   admPaintSettings();
   const T = D.totals;
   const box = (c, o) => `<div class="box"><b class="${c === 'free' ? 'cf' : 'cg'}">${COND[c]}的時候 <small>${o.people} 人</small></b><span>存了 <i>${o.saved}</i> 篇 · 真的點開 <i>${o.opened}</i> 篇</span><span>留一句話／回答 <i>${o.reviewed}</i> · 按留著 <i>${o.retained}</i> · 刪掉 <i>${o.deleted}</i></span>` +
-    (c === 'gate' ? `<span>被擋下來 <i>${o.blocked}</i> 次 · 過關 <i>${o.cleared}</i> 次</span><span>換一篇 <i>${o.deferred}</i> 次 · 晚點再繼續 <i>${o.paused}</i> 次</span>` : '') + `</div>`;
+    (c === 'gate' ? `<span>門檻介入 <i>${o.asks}</i> 次 · 整理工作階段 <i>${o.blocked}</i> 次（完成 <i>${o.cleared}</i>）</span><span>換一篇 <i>${o.deferred}</i> 次 · 晚點再繼續 <i>${o.paused}</i> 次</span>` : '') + `</div>`;
   $('#admTotals').innerHTML = box('free', T.free) + box('gate', T.gate);
   const pf = T.prefs, pk = T.picks;
   const G = T.groups || { A: 0, B: 0 };
@@ -1389,13 +1404,13 @@ function admPaint() {
   $('#admUsers').innerHTML = users.map(u => {
     const k = admKind(u), one = u.design === 'one', a = u.answers || {};
     const grp = u.group && k !== 'none' ? (one ? (u.group === 'B' ? '只用專注整理' : '只用自由收藏') : (u.group === 'B' ? '先專注整理' : '先自由收藏')) : '';
-    const qName = { pre: '開始前的 3 題', p1: '第一段的 4 題', p2: '第二段的 4 題', fin: '最後 3 題', pick: '選之後用哪一種' }[String(u.question || '').split(':')[0]];
+    const qName = { pre: '前測的 3 題（答完才能開始用）', p1: '第一段的 4 題', p2: '第二段的 4 題', fin: '最後 3 題', pick: '選之後用哪一種' }[String(u.question || '').split(':')[0]];
     let line;
     if (u.test === 'ask') line = '已邀請，等他回答要不要參加';
     else if (k === 'on') line = (qName ? `正在回答${qName}` : `第 ${u.n}／${u.total} 篇`) + ` · 現在是${COND[u.cond]}` + (u.paused ? ` · 整理到一半先暫停（暫存 ${u.held} 篇）` : u.inGate ? ` · 被擋下來，整理中（暫存 ${u.held} 篇）` : '');
     else if (k === 'done') line = `做完了${a['fin.pref'] ? ' · 比較喜歡「' + PREF[a['fin.pref']] + '」' : ''}${u.pick ? ' · 實際選「' + PREF[u.pick] + '」' : ''}`;
     else line = (u.quit ? '中途退出（退出前的紀錄留著）' : u.test === 'out' ? '不參加' : '沒加入測試') + ` · 現在是${COND[u.cond]}${u.gatePref ? '（自己選的）' : '（照預設）'}`;
-    const seg = c => { const o = u.stats[c]; return `<div><b>${COND[c]}</b>　存 ${o.saved} · 要連結 ${o.asked} 次 · 真的點開 ${o.opened} 篇${o.crossOpened ? `（其中 ${o.crossOpened} 篇是別段存的）` : ''} · 留話 ${o.reviewed} · 留著 ${o.retained} · 刪掉 ${o.deleted}${o.undone ? ` · 復原 ${o.undone}` : ''}${c === 'gate' ? `<br>被擋 ${o.blocked} · 過關 ${o.cleared}${o.interrupted ? ` · 中斷 ${o.interrupted}` : ''} · 換一篇 ${o.deferred} · 暫停 ${o.paused}${(k !== 'none' || u.quit) && !u.everBlocked ? ' · <span class="muted">還沒被擋過</span>' : ''}` : ''}</div>`; };
+    const seg = c => { const o = u.stats[c]; return `<div><b>${COND[c]}</b>　存 ${o.saved} · 要連結 ${o.asked} 次 · 真的點開 ${o.opened} 篇${o.crossOpened ? `（其中 ${o.crossOpened} 篇是別段存的）` : ''} · 留話 ${o.reviewed} · 留著 ${o.retained} · 刪掉 ${o.deleted}${o.undone ? ` · 復原 ${o.undone}` : ''}${c === 'gate' ? `<br>門檻介入 ${o.asks} 次 · 整理工作階段 ${o.blocked} 次（完成 ${o.cleared}${o.interrupted ? `、中斷 ${o.interrupted}` : ''}） · 換一篇 ${o.deferred} · 暫停 ${o.paused}${(k !== 'none' || u.quit) && !u.everBlocked ? ' · <span class="muted">還沒被擋過</span>' : ''}` : ''}</div>`; };
     const hm = iso => (iso ? fmtFull(new Date(iso)).slice(5) : '');
     const phs = (u.phases || []).length ? `<div class="u5"><b>每一段的時間</b>${u.phases.map(p => `<div>第 ${p.no} 段（${COND[p.mode]}）：${hm(p.start)} 開始 · ${p.reached ? hm(p.end) + ' 存滿' : '還沒存滿'} · ${p.reached ? '用了' : u.quit ? '到退出時' : '到現在'} ${p.hours} 小時</div>`).join('')}${u.cross ? `<div>跨段收藏 ${u.cross} 篇（這一段存滿後、下一段開始前存的，不算篇數）</div>` : ''}</div>` : '';
     const sc = b => (a[b + '.review'] ? `<div>${b === 'p1' ? '第一段' : '第二段'}（${COND[a[b + '.mode']] || ''}）：幫助查看 ${esc(a[b + '.review'])} · 幫助整理 ${esc(a[b + '.clean'] || '–')} · 操作負擔 ${esc(a[b + '.burden'] || '–')} · 掌握節奏 ${esc(a[b + '.control'] || '–')}</div>` : '');
