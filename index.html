@@ -5,8 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>憶尋 收藏地圖</title>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-<script src="config.js"></script>   <!-- 你的 LIFF_ID 與 API_URL 放在 config.js，只要建一次；index.html 以後直接覆蓋 -->
+<script src="config.js"></script>
+<script>
+/* LINE 裡按「開原文」會先到這裡（網址帶 ?go=收藏編號）：跟後端說「他真的點開了」，再跳到原文。
+   後端 8 秒沒回應就用網址上帶的備用連結直接跳，不讓人卡住。 */
+(function () {
+  var q = new URLSearchParams(location.search), id = q.get('go');
+  if (!id) return;
+  window.YIXUN_GO = true;
+  document.documentElement.classList.add('go');
+  var cfg = window.YIXUN_CONFIG || {}, done = false;
+  var safe = function (u) { return /^https?:\/\//i.test(u || '') ? u : ''; };
+  var back = safe(q.get('u'));
+  var fail = function () { document.documentElement.classList.add('go-fail'); };
+  var jump = function (u) { if (u) location.replace(u); else fail(); };
+  var timer = setTimeout(function () { if (done) return; done = true; jump(back); }, 8000);
+  if (!cfg.API_URL) { done = true; clearTimeout(timer); jump(back); return; }
+  fetch(cfg.API_URL + '?action=go&id=' + encodeURIComponent(id) + '&s=' + encodeURIComponent(q.get('s') || 'line'))
+    .then(function (r) { return r.json(); })
+    .then(function (d) { if (done) return; done = true; clearTimeout(timer); if (d && d.ok) jump(safe(d.url)); else fail(); })
+    .catch(function () { if (done) return; done = true; clearTimeout(timer); jump(back); });
+})();
+</script>   <!-- 你的 LIFF_ID 與 API_URL 放在 config.js，只要建一次；index.html 以後直接覆蓋 -->
 <style>
+/* 「開原文」中轉畫面 */
+#goBox { display: none; }
+html.go body > *:not(#goBox) { display: none !important; }
+html.go #goBox { display: flex; min-height: 100vh; align-items: center; justify-content: center; flex-direction: column; gap: 14px; padding: 24px; text-align: center; font-size: 16px; }
+#goBox .goFail { display: none; }
+html.go-fail #goBox .goWait { display: none; }
+html.go-fail #goBox .goFail { display: block; }
+#goBox a { display: inline-block; margin-top: 12px; padding: 10px 18px; border-radius: 999px; background: #2E5C8A; color: #fff; text-decoration: none; }
+
   :root{
     --ink:#1E1E1E; --muted:#6B6B6B; --line:#E6E6E6; --bg:#FFFFFF; --soft:#F3F6FA; --accent:#2E5C8A;
     --grey:#E6E6E6; --warm:#B8651F;
@@ -341,6 +371,7 @@
 </style>
 </head>
 <body>
+<div id="goBox" role="status"><div class="goWait">正在打開原文…</div><div class="goFail">這個連結打不開了，可能是這篇已經刪掉。<br><a href="./">回到收藏地圖</a></div></div>
 <header class="appbar">
   <div class="appbar-in">
     <div class="brand"><b>憶尋</b><span id="who" class="sub">載入中…</span></div>
@@ -532,6 +563,7 @@ const api = (q) => fetch(`${API_URL}?${q}&userId=${encodeURIComponent(USER.userI
 const logEvent = (event, detail) => { if (USER && USER.userId !== 'demo' && USER.userId !== 'admin') api(`action=log&event=${event}&detail=${encodeURIComponent(detail || '')}`).catch(() => {}); };
 
 async function main() {
+  if (window.YIXUN_GO) return;                 // 這次只是「開原文」的中轉，不用載入整個地圖
   const qs = new URLSearchParams(location.search);
   // LINE 的 LIFF 轉址會先把參數包在 liff.state 裡；在電腦上還會多轉一圈登入，回來時參數就不見了。
   // 所以：先把 liff.state 拆開；有帶「要去哪頁」就記在 sessionStorage，轉回來沒參數時拿出來用（5 分鐘內）。
@@ -859,7 +891,8 @@ function closeSheet() { $('#sheet').classList.remove('open'); $('#sheet').setAtt
 $('#closeSheet').addEventListener('click', closeSheet);
 
 async function markOpened(it) {
-  if (!it.openedAt) { it.openedAt = new Date(); if (USER.userId !== 'demo') api(`action=open&id=${it.id}`).catch(() => {}); }
+  if (!it.openedAt) it.openedAt = new Date();
+  if (USER.userId !== 'demo') api(`action=open&id=${it.id}`).catch(() => {});
   it.opens = (it.opens || 0) + 1;
   render();
 }
@@ -1159,7 +1192,8 @@ function renderBotMessage(m) {
     m.items.forEach(it => box.appendChild(cardEl(it, 'list', m.source)));
     th.appendChild(box);
   }
-  else if (m.kind === 'link') { addBot(m.title); const a = document.createElement('div'); a.className = 'chips'; a.innerHTML = `<a class="chipbtn" href="${esc(m.url)}" target="_blank" rel="noopener">開原文</a>`; th.appendChild(a); }
+  else if (m.kind === 'link') { addBot(m.title); const a = document.createElement('div'); a.className = 'chips'; a.innerHTML = `<a class="chipbtn" href="${esc(m.url)}" target="_blank" rel="noopener">開原文</a>`; th.appendChild(a);
+    if (m.id) a.querySelector('a').addEventListener('click', () => { if (USER.userId !== 'demo') api(`action=open&id=${encodeURIComponent(m.id)}`).catch(() => {}); }); }
   else if (m.kind === 'map') { addBot('帶你去地圖。', [{ label: '打開地圖', uri: 'https://liff.line.me/' }]); }
   else addBot(m.text || '', null);
   if (m.quick && m.quick.length && m.kind !== 'map') th.appendChild(chipRow(m.quick));
@@ -1344,11 +1378,12 @@ function admPaint() {
   const D = ADM.data; if (!D) return;
   admPaintSettings();
   const T = D.totals;
-  const box = (c, o) => `<div class="box"><b class="${c === 'free' ? 'cf' : 'cg'}">${COND[c]}的時候 <small>${o.people} 人</small></b><span>存了 <i>${o.saved}</i> 篇 · 打開 <i>${o.opened}</i> 篇</span><span>留一句話／回答 <i>${o.reviewed}</i> · 按留著 <i>${o.retained}</i> · 刪掉 <i>${o.deleted}</i></span>` +
+  const box = (c, o) => `<div class="box"><b class="${c === 'free' ? 'cf' : 'cg'}">${COND[c]}的時候 <small>${o.people} 人</small></b><span>存了 <i>${o.saved}</i> 篇 · 真的點開 <i>${o.opened}</i> 篇</span><span>留一句話／回答 <i>${o.reviewed}</i> · 按留著 <i>${o.retained}</i> · 刪掉 <i>${o.deleted}</i></span>` +
     (c === 'gate' ? `<span>被擋下來 <i>${o.blocked}</i> 次 · 過關 <i>${o.cleared}</i> 次</span><span>換一篇 <i>${o.deferred}</i> 次 · 晚點再繼續 <i>${o.paused}</i> 次</span>` : '') + `</div>`;
   $('#admTotals').innerHTML = box('free', T.free) + box('gate', T.gate);
   const pf = T.prefs, pk = T.picks;
-  $('#admSum').textContent = `邀請中 ${T.asking} 人 · 測試中 ${T.inTest} 人 · 做完 ${T.done} 人` + (T.done ? ` · 比較喜歡：自由 ${pf.free}、專注 ${pf.gate}、都可以 ${pf.both}、不確定 ${pf.unsure} · 實際選：自由 ${pk.free}、專注 ${pk.gate}、還沒決定 ${pk.later}` : '');
+  const G = T.groups || { A: 0, B: 0 };
+  $('#admSum').textContent = `邀請中 ${T.asking} 人 · 測試中 ${T.inTest} 人 · 做完 ${T.done} 人${T.quit ? ' · 中途退出 ' + T.quit + ' 人' : ''} · 先自由收藏 ${G.A} 人／先專注整理 ${G.B} 人${T.noGate ? ' · 做完但沒被門檻擋過 ' + T.noGate + ' 人' : ''}` + (T.done ? ` · 比較喜歡：自由 ${pf.free}、專注 ${pf.gate}、都可以 ${pf.both}、不確定 ${pf.unsure} · 實際選：自由 ${pk.free}、專注 ${pk.gate}、還沒決定 ${pk.later}` : '');
   const users = D.users.filter(u => ADM.filter === 'all' || admKind(u) === ADM.filter).sort((a, b) => (b.lastActive || '').localeCompare(a.lastActive || ''));
   $('#admCount').textContent = `${users.length} 人${ADM.filter === 'all' ? '' : '（全部 ' + D.users.length + '）'}`;
   $('#admUsers').innerHTML = users.map(u => {
@@ -1359,8 +1394,10 @@ function admPaint() {
     if (u.test === 'ask') line = '已邀請，等他回答要不要參加';
     else if (k === 'on') line = (qName ? `正在回答${qName}` : `第 ${u.n}／${u.total} 篇`) + ` · 現在是${COND[u.cond]}` + (u.paused ? ` · 整理到一半先暫停（暫存 ${u.held} 篇）` : u.inGate ? ` · 被擋下來，整理中（暫存 ${u.held} 篇）` : '');
     else if (k === 'done') line = `做完了${a['fin.pref'] ? ' · 比較喜歡「' + PREF[a['fin.pref']] + '」' : ''}${u.pick ? ' · 實際選「' + PREF[u.pick] + '」' : ''}`;
-    else line = (u.test === 'out' ? '不參加或已退出' : '沒加入測試') + ` · 現在是${COND[u.cond]}${u.gatePref ? '（自己選的）' : '（照預設）'}`;
-    const seg = c => { const o = u.stats[c]; return `<div><b>${COND[c]}</b>　存 ${o.saved} · 打開 ${o.opened} · 留話 ${o.reviewed} · 留著 ${o.retained} · 刪掉 ${o.deleted}${c === 'gate' ? `<br>被擋 ${o.blocked} · 過關 ${o.cleared} · 換一篇 ${o.deferred} · 暫停 ${o.paused}${k !== 'none' && !u.everBlocked ? ' · <span class="muted">還沒被擋過</span>' : ''}` : ''}</div>`; };
+    else line = (u.quit ? '中途退出（退出前的紀錄留著）' : u.test === 'out' ? '不參加' : '沒加入測試') + ` · 現在是${COND[u.cond]}${u.gatePref ? '（自己選的）' : '（照預設）'}`;
+    const seg = c => { const o = u.stats[c]; return `<div><b>${COND[c]}</b>　存 ${o.saved} · 要連結 ${o.asked} 次 · 真的點開 ${o.opened} 篇${o.crossOpened ? `（其中 ${o.crossOpened} 篇是別段存的）` : ''} · 留話 ${o.reviewed} · 留著 ${o.retained} · 刪掉 ${o.deleted}${o.undone ? ` · 復原 ${o.undone}` : ''}${c === 'gate' ? `<br>被擋 ${o.blocked} · 過關 ${o.cleared}${o.interrupted ? ` · 中斷 ${o.interrupted}` : ''} · 換一篇 ${o.deferred} · 暫停 ${o.paused}${(k !== 'none' || u.quit) && !u.everBlocked ? ' · <span class="muted">還沒被擋過</span>' : ''}` : ''}</div>`; };
+    const hm = iso => (iso ? fmtFull(new Date(iso)).slice(5) : '');
+    const phs = (u.phases || []).length ? `<div class="u5"><b>每一段的時間</b>${u.phases.map(p => `<div>第 ${p.no} 段（${COND[p.mode]}）：${hm(p.start)} 開始 · ${p.reached ? hm(p.end) + ' 存滿' : '還沒存滿'} · ${p.reached ? '用了' : u.quit ? '到退出時' : '到現在'} ${p.hours} 小時</div>`).join('')}${u.cross ? `<div>跨段收藏 ${u.cross} 篇（這一段存滿後、下一段開始前存的，不算篇數）</div>` : ''}</div>` : '';
     const sc = b => (a[b + '.review'] ? `<div>${b === 'p1' ? '第一段' : '第二段'}（${COND[a[b + '.mode']] || ''}）：幫助查看 ${esc(a[b + '.review'])} · 幫助整理 ${esc(a[b + '.clean'] || '–')} · 操作負擔 ${esc(a[b + '.burden'] || '–')} · 掌握節奏 ${esc(a[b + '.control'] || '–')}</div>` : '');
     const ans = a['pre.freq'] || a['p1.review'] ? `<div class="u5"><b>問卷</b>${a['pre.prefer0'] ? `<div>開始前想用：${PREF[a['pre.prefer0']]}</div>` : ''}${sc('p1')}${sc('p2')}${a['fin.why'] ? `<div>為什麼：「${esc(a['fin.why'])}」</div>` : ''}${a['fin.improve'] ? `<div>希望：「${esc(a['fin.improve'])}」</div>` : ''}</div>` : '';
     const said = u.said && u.said.length ? `<div class="u5"><b>他看完寫的</b>${u.said.map(x => `<div>〈${esc(x.title)}〉${x.q ? `<span class="muted">題目：${esc(x.q)}</span>` : ''}<br>「${esc(x.text)}」</div>`).join('')}</div>` : '';
@@ -1376,10 +1413,10 @@ function admPaint() {
     const ev = ADM.ev[u.userId] ? `<div class="ev">${ADM.ev[u.userId].length ? ADM.ev[u.userId].map(e => `<div><span>${esc(e.t ? fmtFull(new Date(e.t)) : '')}</span><span>${esc(e.event)}</span><span>${esc(e.detail)}</span></div>`).join('') : '沒有紀錄'}</div>` : '';
     const bar = k === 'on' && u.total ? `<div class="pb"><b style="width:${Math.min(100, Math.round(u.n / u.total * 100))}%"></b></div>` : '';
     return `<div class="uc" data-uid="${esc(u.userId)}">
-      <div class="u1"><b>${esc(u.name || '（沒名字）')}</b><span class="tag ${k}">${u.test === 'ask' ? '邀請中' : k === 'on' ? '測試中' : k === 'done' ? '做完了' : '沒加入'}</span>${grp ? `<span class="tag v">${grp}</span>` : ''}<span class="id">${esc(u.code)} · ${esc(u.userId.slice(-6))}</span></div>
+      <div class="u1"><b>${esc(u.name || '（沒名字）')}</b><span class="tag ${k}">${u.test === 'ask' ? '邀請中' : k === 'on' ? '測試中' : k === 'done' ? '做完了' : u.quit ? '中途退出' : '沒加入'}</span>${grp ? `<span class="tag v">${grp}</span>` : ''}<span class="id">${esc(u.code)} · ${esc(u.userId.slice(-6))}</span></div>
       <div class="u2">${esc(line)}</div>${bar}
       <div class="u3">${seg('free')}${seg('gate')}</div>
-      ${ans}${said}
+      ${phs}${ans}${said}
       <div class="u4">${ago(u.lastActive)} · 收藏 ${u.items} 篇，還沒整理 ${u.unsorted} 篇${u.nudges ? ` · 提醒過 ${u.nudges} 次` : ''}${u.joined ? ` · ${fmt(new Date(u.joined))} 加入` : ''}</div>
       <div class="acts">${acts}</div>${ev}
     </div>`;
