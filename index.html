@@ -28,6 +28,14 @@
 })();
 </script>   <!-- 你的 LIFF_ID 與 API_URL 放在 config.js，只要建一次；index.html 以後直接覆蓋 -->
 <style>
+/* 收藏詳情裡「相關的收藏」 */
+.rel{margin-top:14px;padding-top:12px;border-top:1px solid #EEE}
+.rel>small{display:block;font-size:12px;color:var(--muted);letter-spacing:.06em;margin-bottom:6px}
+.rel .ri{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:8px 0;font:inherit;color:inherit;cursor:pointer;border-bottom:1px solid #F3F3F3}
+.rel .ri b{flex:1;min-width:0;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rel .ri span{flex:none;font-size:12px;color:var(--muted)}
+.rel .ri:focus-visible{outline:2px solid var(--accent,#2E5C8A);outline-offset:2px}
+.rel #relDigest{margin-top:10px}
 /* 前測沒答完時的提醒（今天、地圖、清單先不顯示） */
 #preBox { margin-top: 16px; text-align: center; padding: 22px 16px; }
 #preBox p { margin: 0 0 14px; font-size: 15px; line-height: 1.7; }
@@ -485,6 +493,12 @@ html.go-fail #goBox .goFail { display: block; }
         <div class="srow"><div class="lbl">沒在測試的人預設用專注整理<small>關著＝預設自由收藏。做完測試的人照他自己選的；每個人也可以自己用「整理模式」換</small></div><button type="button" class="sw" id="swGate" role="switch" aria-checked="false" data-k="GATE_ON"></button></div>
       </div>
       <div class="card">
+        <h3>收藏再利用 <span class="muted small">相關收藏、主題統整、行動計畫。測試中的人一律看不到，做完才會打開</span></h3>
+        <div class="srow"><div class="lbl">開放收藏再利用<small>開著：沒參加測試的、做完測試的、退出的人可以用。關掉：所有人都沒有</small></div><button type="button" class="sw" id="swReuse" role="switch" aria-checked="true" data-k="REUSE_ON"></button></div>
+        <div class="srow"><div class="lbl">主動提示相關收藏<small>存完時在卡片上寫「有幾篇相關的舊收藏」。建議全部人測完再開；就算開了，測試中的人也不會看到</small></div><button type="button" class="sw" id="swPush" role="switch" aria-checked="false" data-k="REUSE_PUSH"></button></div>
+        <div class="srow"><div class="lbl">網頁登入驗證<small id="loginHint">開著：網頁要通過 LINE 登入檢查，才拿得到自己的收藏，別人的拿不到。如果大家的地圖都打不開，先關掉</small></div><button type="button" class="sw" id="swLogin" role="switch" aria-checked="true" data-k="LOGIN_CHECK"></button></div>
+      </div>
+      <div class="card">
         <h3>測試</h3>
         <div class="srow"><div class="lbl">測試開關<small>打開後，新加好友、或下次來互動的人，機器人會先說明並問要不要參加，同意才開始、自動分組。建議先關著自己試</small></div><button type="button" class="sw" id="swTest" role="switch" aria-checked="false" data-k="TEST_MODE"></button></div>
         <div class="srow"><div class="lbl">測試方式<small id="designHint"></small></div><div class="seg2" id="segDesign"><button type="button" data-v="both">兩種都用</button><button type="button" data-v="one">只用一種</button></div></div>
@@ -565,7 +579,8 @@ const toast = (m, action) => {
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = d => `${d.getMonth() + 1}/${d.getDate()}`;
 const fmtFull = d => `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-const api = (q) => fetch(`${API_URL}?${q}&userId=${encodeURIComponent(USER.userId)}`).then(r => r.json());
+let SK = '';          // 登入驗證過後，後端發的這次用的鑰匙
+const api = (q) => fetch(`${API_URL}?${q}&userId=${encodeURIComponent(USER.userId)}${SK ? '&sk=' + encodeURIComponent(SK) : ''}${ADMIN && ADM.key ? '&key=' + encodeURIComponent(ADM.key) : ''}`).then(r => r.json());
 const logEvent = (event, detail) => { if (USER && USER.userId !== 'demo' && USER.userId !== 'admin') api(`action=log&event=${event}&detail=${encodeURIComponent(detail || '')}`).catch(() => {}); };
 
 async function main() {
@@ -590,6 +605,17 @@ async function main() {
       if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
       USER = await liff.getProfile();
     } catch (e) { $('#who').textContent = 'LIFF 初始化失敗：' + e.message; return; }
+    // 跟後端確認「我真的是這個人」：把 LINE 給的登入證明交給後端檢查，通過才拿得到自己的資料
+    try {
+      const tok = (liff.getIDToken && liff.getIDToken()) || '';
+      const lg = await fetch(`${API_URL}?action=login&idToken=${encodeURIComponent(tok)}`).then(r => r.json());
+      if (lg.ok && lg.sk) { SK = lg.sk; if (lg.userId) USER.userId = lg.userId; try { sessionStorage.removeItem('yixun_relogin'); } catch (e) {} }
+      else if (!lg.ok) {
+        let again = false; try { again = !sessionStorage.getItem('yixun_relogin'); if (again) sessionStorage.setItem('yixun_relogin', '1'); } catch (e) {}
+        if (again && !liff.isInClient()) { liff.logout(); liff.login({ redirectUri: location.href }); return; }   // 登入證明過期：重新登入一次
+        LOGIN_FAIL = '登入驗證沒過（' + (lg.error || '') + '）。請把這個頁面關掉，從 LINE 重新打開一次。';
+      }
+    } catch (e) { /* 後端連不上：下面拿資料時會顯示錯誤 */ }
   }
   $('#who').textContent = USER.displayName || '';
   ADMIN = !!qs.get('userId');
@@ -608,10 +634,18 @@ async function main() {
 
 // ====== 分頁 ======
 const PAGES = ['today', 'map', 'list', 'chat', 'admin'];   // admin 不在導覽列，從 ⋯ 進
+let LOGIN_FAIL = '';
+// 登入沒過：每一頁都看得到的提醒（不然只會看到空的地圖，不知道發生什麼事）
+function showLoginFail(msg) {
+  let el = document.getElementById('loginBox');
+  if (!el) { el = document.createElement('div'); el.id = 'loginBox'; el.setAttribute('role', 'alert'); el.style.cssText = 'position:fixed;left:16px;right:16px;top:64px;z-index:50;background:#FFF4E5;border:1px solid #E8C48A;color:#5A3B00;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.6;box-shadow:0 4px 16px rgba(0,0,0,.12)'; document.body.appendChild(el); }
+  el.textContent = msg;
+}
 let ADMIN = false;   // ?userId= 模式＝從管理頁點「看他的地圖」進來
 let GATE = { on: false, n: 0 };   // 整理門檻：有沒有開、滿幾篇、現在還沒整理幾篇（後端回的）
 let TEST = null;     // 測試進度 { n, total }（沒在測試是 null）
 let PRELOCK = false; // 參加研究、但前測還沒答完：先不能用
+let REUSE = false;   // 這個人能不能用「收藏再利用」（測試中的人不行）
 function paintPre() {
   document.body.classList.toggle('prelock', PRELOCK);
   $('#preBox').hidden = !(PRELOCK && ['today', 'map', 'list'].includes(PAGE));
@@ -649,6 +683,7 @@ async function load() {
   if (USER.userId === 'admin') return;   // 管理者模式沒有自己的收藏
   try {
     const d = await api('action=data');
+    if (!d.ok && d.login) { const m = LOGIN_FAIL || '登入驗證沒過。請把這個頁面關掉，從 LINE 重新打開一次。'; setOpener(m); showLoginFail(m); return; }
     if (!d.ok) throw new Error(d.error || '後端回傳錯誤');
     applyData(d);
   } catch (e) {
@@ -661,6 +696,7 @@ function applyData(d) {
   GATE = d.gate || { on: false, n: 0 };
   $('#modeNow').textContent = '現在：' + (GATE.on ? '專注整理' : '自由收藏') + (GATE.locked ? '（測試期間由憶尋安排）' : '');
   TEST = d.test || null;
+  REUSE = !!d.reuse;
   PRELOCK = !!d.preLock; if (d.preMsg) $('#preText').textContent = d.preMsg;
   paintPre();
   if (d.isAdmin) $('#mAdmin').hidden = false;   // 這個 LINE 帳號是 ADMIN_USER_ID
@@ -858,7 +894,9 @@ function renderL3(items, anim) {
 }
 
 // ====== Level 4：單篇詳情 ======
+let DETAIL_ID = '';   // 現在開著的是哪一篇
 function openDetail(it) {
+  DETAIL_ID = it.id;
   logEvent('level_detail', it.id);
   $('#sheetTitle').textContent = `${it.big} › ${it.small}`;
   const d = $('#detail');
@@ -885,7 +923,16 @@ function openDetail(it) {
       <input id="smallIn" list="smallList" value="${esc(it.small === '未分類' ? '' : it.small)}" placeholder="小區名稱" aria-label="小區名稱">
       <datalist id="smallList">${[...new Set(ALL.map(x => x.small))].filter(s => s && s !== '未分類').map(s => `<option value="${esc(s)}">`).join('')}</datalist>
       <button type="button" class="btn pri" id="saveBtn">存</button>
-    </div>`;
+    </div>
+    <div class="rel" id="relBox" hidden><small>相關的收藏</small><div id="relList"></div><button type="button" class="btn" id="relDigest">把這幾篇統整一下</button></div>`;
+  if (REUSE && USER.userId !== 'demo') api(`action=related&id=${encodeURIComponent(it.id)}`).then(r => {
+    if (DETAIL_ID !== it.id) return;                              // 回來時他已經切到別篇了：這份是舊的，丟掉
+    const box = d.querySelector('#relBox'); if (!box || !r || !r.items || !r.items.length) return;      // 沒有很相關的就不顯示，不硬湊
+    box.querySelector('#relList').innerHTML = r.items.map(x => `<button type="button" class="ri" data-id="${esc(x.id)}"><b>${esc(x.title || '（沒有標題）')}</b><span>${esc(x.small || '')}</span></button>`).join('');
+    box.hidden = false;
+    box.querySelectorAll('.ri').forEach(b => b.addEventListener('click', () => { api(`action=relclick&id=${encodeURIComponent(b.dataset.id)}&from=${encodeURIComponent(it.id)}`).catch(() => {}); const t = ALL.find(x => x.id === b.dataset.id); if (t) openDetail(t); }));
+    box.querySelector('#relDigest').addEventListener('click', () => { $('#closeSheet').click(); showPage('chat'); send('把這幾篇統整一下', 'ru|rel|' + it.id); });
+  }).catch(() => {});
   d.querySelector('#openOrig').addEventListener('click', () => markOpened(it));
   d.querySelector('#recatBtn').addEventListener('click', () => { const r = d.querySelector('#recatBox'); r.style.display = r.style.display === 'flex' ? 'none' : 'flex'; });
   d.querySelector('#saveBtn').addEventListener('click', () => recat(it, d.querySelector('#bigSel').value, d.querySelector('#smallIn').value.trim()));
@@ -1379,6 +1426,8 @@ function admPaintSettings() {
   $('#admSheet').href = s.sheetUrl || '#';
   $('#swGate').setAttribute('aria-checked', String(!!s.GATE_ON));
   $('#swTest').setAttribute('aria-checked', String(!!s.TEST_MODE));
+  $('#swReuse').setAttribute('aria-checked', String(s.REUSE_ON !== false)); $('#swPush').setAttribute('aria-checked', String(!!s.REUSE_PUSH));
+  $('#swLogin').setAttribute('aria-checked', String(s.LOGIN_CHECK !== false)); if (s.loginReady === false) $('#loginHint').textContent = '還沒生效：後端的指令碼屬性要有 LIFF_URL（https://liff.line.me/…）才會開始檢查';
   $('#inGateN').value = s.GATE_N; $('#inBatch').value = s.GATE_BATCH; $('#inTotal').value = s.TEST_TOTAL;
   document.querySelectorAll('#segDesign button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === s.TEST_DESIGN)));
   const half = Math.ceil(s.TEST_TOTAL / 2);
@@ -1412,6 +1461,8 @@ function admPaint() {
     else line = (u.quit ? '中途退出（退出前的紀錄留著）' : u.test === 'out' ? '不參加' : '沒加入測試') + ` · 現在是${COND[u.cond]}${u.gatePref ? '（自己選的）' : '（照預設）'}`;
     const seg = c => { const o = u.stats[c]; return `<div><b>${COND[c]}</b>　存 ${o.saved} · 要連結 ${o.asked} 次 · 真的點開 ${o.opened} 篇${o.crossOpened ? `（其中 ${o.crossOpened} 篇是別段存的）` : ''} · 留話 ${o.reviewed} · 留著 ${o.retained} · 刪掉 ${o.deleted}${o.undone ? ` · 復原 ${o.undone}` : ''}${c === 'gate' ? `<br>門檻介入 ${o.asks} 次 · 整理工作階段 ${o.blocked} 次（完成 ${o.cleared}${o.interrupted ? `、中斷 ${o.interrupted}` : ''}） · 換一篇 ${o.deferred} · 暫停 ${o.paused}${(k !== 'none' || u.quit) && !u.everBlocked ? ' · <span class="muted">還沒被擋過</span>' : ''}` : ''}</div>`; };
     const hm = iso => (iso ? fmtFull(new Date(iso)).slice(5) : '');
+    const R = u.reuse || {}, ruN = (R.shown || 0) + (R.clicks || 0) + (R.digests || 0) + (R.plans || 0);
+    const ru = ruN || (u.test === 'done') ? `<div class="u5"><b>收藏再利用</b><div>${u.reuseOn ? '已開放' : '還沒開放'}${u.reuseOk === 'N' ? '（他選擇不記錄）' : u.reuseOk === 'Y' ? '（同意記錄）' : ''} · 看到相關收藏 ${R.shown || 0} 次 · 點了 ${R.clicks || 0} 次 · 主題統整 ${R.digests || 0} 次 · 行動計畫 ${R.plans || 0} 次 · 總共引用 ${R.cited || 0} 篇</div></div>` : '';
     const phs = (u.phases || []).length ? `<div class="u5"><b>每一段的時間</b>${u.phases.map(p => `<div>第 ${p.no} 段（${COND[p.mode]}）：${hm(p.start)} 開始 · ${p.reached ? hm(p.end) + ' 存滿' : '還沒存滿'} · ${p.reached ? '用了' : u.quit ? '到退出時' : '到現在'} ${p.hours} 小時</div>`).join('')}${u.cross ? `<div>跨段收藏 ${u.cross} 篇（這一段存滿後、下一段開始前存的，不算篇數）</div>` : ''}</div>` : '';
     const sc = b => (a[b + '.review'] ? `<div>${b === 'p1' ? '第一段' : '第二段'}（${COND[a[b + '.mode']] || ''}）：幫助查看 ${esc(a[b + '.review'])} · 幫助整理 ${esc(a[b + '.clean'] || '–')} · 操作負擔 ${esc(a[b + '.burden'] || '–')} · 掌握節奏 ${esc(a[b + '.control'] || '–')}</div>` : '');
     const ans = a['pre.freq'] || a['p1.review'] ? `<div class="u5"><b>問卷</b>${a['pre.prefer0'] ? `<div>開始前想用：${PREF[a['pre.prefer0']]}</div>` : ''}${sc('p1')}${sc('p2')}${a['fin.why'] ? `<div>為什麼：「${esc(a['fin.why'])}」</div>` : ''}${a['fin.improve'] ? `<div>希望：「${esc(a['fin.improve'])}」</div>` : ''}</div>` : '';
@@ -1431,7 +1482,7 @@ function admPaint() {
       <div class="u1"><b>${esc(u.name || '（沒名字）')}</b><span class="tag ${k}">${u.test === 'ask' ? '邀請中' : k === 'on' ? '測試中' : k === 'done' ? '做完了' : u.quit ? '中途退出' : '沒加入'}</span>${grp ? `<span class="tag v">${grp}</span>` : ''}<span class="id">${esc(u.code)} · ${esc(u.userId.slice(-6))}</span></div>
       <div class="u2">${esc(line)}</div>${bar}
       <div class="u3">${seg('free')}${seg('gate')}</div>
-      ${phs}${ans}${said}
+      ${phs}${ru}${ans}${said}
       <div class="u4">${ago(u.lastActive)} · 收藏 ${u.items} 篇，還沒整理 ${u.unsorted} 篇${u.nudges ? ` · 提醒過 ${u.nudges} 次` : ''}${u.joined ? ` · ${fmt(new Date(u.joined))} 加入` : ''}</div>
       <div class="acts">${acts}</div>${ev}
     </div>`;
