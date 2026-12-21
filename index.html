@@ -442,17 +442,116 @@ html.go-fail #goBox .goFail { display: block; }
 #status9{color:#95432c}
 @media(max-width:450px){#home9 button,.v9 button{font-size:16px;padding:9px}.chest9{width:70px;height:70px}#adminS .recordsR{font-size:15px}}
 
+:root{--bg:#faf8f2;--ink:#493e32;--muted:#756a5b;--soft:#e9efe4;--accent:#36644e;--line:#e6dfd1;--warm:#a66232;--grey:#eee9de}
+body{font-size:17px;line-height:1.5}
+.appbar,.nav-bottom{background:#fffdf7f5;border-color:var(--line)}
+.appbar-in,.wrap{max-width:700px;padding-inline:16px}
+.appbar-in{padding-block:7px;gap:10px}
+.brand{align-items:center;gap:7px}.brand b{flex:none;font-size:24px}.brand .sub{font-size:15px}
+.hamUI,.avatar{display:block;width:46px;height:46px;flex:0 0 46px;background:transparent url(treasure.png) left top/200% 200% no-repeat;border-radius:0}
+.avatar svg{display:none}.avatar{width:42px;height:42px;flex-basis:42px}
+.more{width:40px;height:40px;border-radius:14px;background:#eee9de;color:var(--ink)}
+.nav a{font-size:17px}.nav-bottom a{font-size:15px;min-height:49px}.nav-bottom{padding-top:4px}
+button,a,summary{touch-action:manipulation}button:not(:disabled),summary{cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #b37330;outline-offset:2px}
+button:active:not(:disabled){filter:brightness(.95)}
+button:disabled:not(.crumbs button){cursor:default}
+#home9,.v9,.sheet,.card,.row,.thread{color:var(--ink)}
+#home9 .dayUI{font-size:16px;font-weight:600;color:var(--muted);margin:4px 0 0}
+#home9 h1{font-size:clamp(23px,5vw,28px);margin:0 0 10px}
+#home9 .hero9{color:#66462e;padding:17px 32% 17px 18px;border:0;background:linear-gradient(112deg,#ffefd3,#f9e7c4 68%,#fff3cc);border-radius:24px;isolation:isolate;margin:12px 0 18px}
+#home9 .hero9 h2{font-size:24px;margin:0}
+#home9 .hero9 p{font-size:17px;margin:2px 0 10px}
+#home9 .chest9{width:31%;height:auto;aspect-ratio:1;max-width:146px;top:50%;right:3%;transform:translateY(-50%) rotate(5deg);z-index:-1;filter:drop-shadow(0 8px 5px #a26c2a27)}
+#box9 .p9{background:#784c2c;border-radius:24px;padding:9px 18px;margin:0}
+#box9 .p9::after,#read9 .p9::after{content:"　›"}
+#home9 h2{margin:0;font-size:22px}
+#home9 #my9 button,#home9 #swapUI button{font-size:16px;margin:0;padding:7px 2px;background:none}
+#home9 #swapUI button::before{content:"↻  "}
+#home9 #mins9,.seg.tabs{background:#ede9dd;border-radius:16px;display:flex;padding:4px;gap:2px;margin:8px 0}
+#home9 #mins9 button,.seg.tabs button{padding:9px 1px;font-size:17px;line-height:1.5;flex:1;background:transparent;border-radius:13px;margin:0;color:#6d6353;font-weight:650;white-space:nowrap}
+#home9 #mins9 button:first-child{flex:1.2}
+#home9 #mins9 button[aria-pressed=true],.seg.tabs button[aria-pressed=true]{color:white;background:var(--accent);box-shadow:0 2px 5px #37594414}
+#home9 #read9{margin-top:10px;border-radius:21px;padding:15px;background:#fffefa;display:flow-root}
+#read9 h3{font-size:20px;line-height:1.45;margin:6px 0 12px}
+#read9 .sub9{font-size:15px;margin:3px 0;line-height:1.45}
+#read9 .keyUI,.v9 .body9{clear:both;background:#e8f0e3;border:0;padding:13px 15px;margin:14px 0 10px;color:#2d513e;border-radius:16px;line-height:1.6}
+#read9 .keyUI b{display:block;font-size:17px;margin-bottom:4px}
+#read9 button:not(.p9){border:1px solid #ceddcd;background:#fffefa;border-radius:24px;margin:4px 6px 2px 0;font-size:16px}
+#read9 .p9,.v9 .p9{background:var(--accent);width:100%;margin:5px 0;padding:11px;border-radius:15px;font-size:18px}
+#shortcutUI button{background:var(--accent);color:white;border:0;padding:9px 13px;border-radius:14px;font:inherit;font-weight:600;font-size:16px;white-space:nowrap}
+#shortcutUI:empty{display:none}
+.hello{align-items:flex-start}.bubble{font-size:17px;line-height:1.65;background:#eef1e6}
+.row,.card,.sheet,.timeline,.search input,.v9{background:#fffefa}
+.row{border-radius:16px;padding:11px;gap:12px}
+.row img,.row .ph{width:60px;height:60px;flex-basis:60px;border-radius:12px}
+.row .t,.card .t{font-size:17px;line-height:1.45}
+.row .m,.row .q,.card .m,.legend,.sub,.muted.small{font-size:15px}
+.card .s,.btn,.chipbtn,.search input,.sheet header h2,.detail .kv,.detail .sum,.srow .lbl,.chip,.pill,.seg button{font-size:16px}
+.sheet{border-radius:24px 24px 0 0}.detail h3{font-size:21px}.detail .sum{line-height:1.65;background:#e8f0e3}
+.search button,.btn.pri{background:var(--accent)}.btn,.chipbtn{border-color:var(--line)}
+.v9{border:1px solid var(--line);border-radius:23px;padding:18px;max-height:87dvh;max-width:min(94vw,535px)}
+.v9 h2{display:flex;align-items:center;gap:6px;min-width:0;font-size:22px}
+.v9 h2:before{content:"";width:39px;height:39px;flex:none;background:url(treasure.png) left top/200% 200%}
+.v9 .row9{align-items:flex-start}.v9 #close9{flex:none;padding:7px 12px;background:#f3efe4;border-radius:50%}
+.v9 summary,.v9 #sel9{color:#346248}.v9 #sel9{font-size:16px;padding:10px 12px;background:#f0f4ea;border-radius:14px}
+.v9 #gs9 button{text-align:left;border:1px solid #e7dfcf;background:#fffdf8;padding:14px}
+.v9 #status9:empty{margin:0}
+.v9 .options9 label{padding:6px;border-bottom:1px solid var(--line)}
+#page-map .stats{justify-content:space-around;gap:4px;margin:10px 0}
+#page-map .stat{display:flex;align-items:center;justify-content:center;gap:6px;background:none;padding:0}
+.stat b{font-size:25px;color:#325a46;line-height:1.3}.stat span{font-size:16px}
+#timeline{border-radius:18px;margin:12px 0;padding:9px 14px;background:#fffdf8}
+.tl-head{font-size:16px}.tl-bars b{background:#b6d0bb}.tl-bars button.cur b{background:var(--accent)}.tl-bars button.sel b{background:#b76c36}.tl-bars button .n,.tl-months span{font-size:13px}
+.crumbs button{font-size:16px}.crumbs button:disabled{font-size:20px}
+#mapbox:not(.wall){height:var(--mapH,clamp(480px,62dvh,670px));border-radius:0;margin-inline:-4px;width:calc(100% + 8px)}
+.cell{border-radius:19px;gap:7px;padding:12px}
+.cell .nm{font-size:19px;line-height:1.35}
+.cell .unit,.cell .pill{font-size:15px;opacity:1}
+.cell .pill.warm{background:transparent;color:var(--dark);padding:0}
+.cell .mosaic{grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:5px;border-radius:10px}
+.cell .mosaic img,.cell .mosaic i,.cell.allunread .mosaic img,.cell.allunread .mosaic i,.cell .mosaic .unread{filter:none;opacity:1;min-height:0;min-width:0;border-radius:8px}
+.cell .mosaic i{font-size:15px;background:#ffffff7a}
+.cell .bar{height:5px}.cell .big{font-size:26px}.cell .ft{flex-wrap:wrap;gap:4px}
+.cell.tiny .nm{font-size:16px}.cell.tiny .big{font-size:20px}
+#page-chat{height:calc(100dvh - 148px - env(safe-area-inset-bottom))}
+@media(min-width:720px){#page-chat{height:calc(100dvh - 100px)}.nav-top a{padding-inline:10px}}
+@media(max-width:520px){.wrap,.appbar-in{padding-inline:11px}.brand{gap:5px}.brand .sub{display:none}.cell{padding:10px;gap:5px}.cell .nm{font-size:18px}.cell .pill,.cell .unit{font-size:14px}.cell .big{font-size:24px}#read9 button:not(.p9){padding:8px 12px}.appbar-in{gap:7px}.stat span{font-size:15px}}
+@media(max-width:370px){#home9 #mins9 button{font-size:15px}.cell{padding:7px}.cell .nm{font-size:16px}.stat span{font-size:14px}#page-map .stat{flex-direction:column;gap:0}.cell .ft{gap:2px}.cell .unit,.cell .pill{font-size:13px}.cell .big{font-size:21px}.v9{padding:13px}}
+@media(prefers-reduced-motion:no-preference){.hamUI:hover,.v9[open] h2:before,.msg.typing .avatar{animation:helloUI .5s ease}.msg.typing .avatar{animation-iteration-count:infinite}@keyframes helloUI{40%{transform:translateY(-4px) rotate(-9deg)}75%{transform:rotate(6deg)}}.cell:hover{box-shadow:inset 0 0 0 2px var(--accent)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.cell .mosaic{-webkit-mask-image:none;mask-image:none}
+.cell .mosaic img.unread,.cell .mosaic i.unread{opacity:1;filter:none}
+.cell .mosaic img.unread{border:1px solid #ffffff77}
+.filters button,.listbar input{font-size:16px;min-height:41px}
+.filters button[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
+#mapbox:not(.wall){height:var(--mapH,clamp(395px,100dvh - 414px,660px))}
+#page-map .tabs{margin:0 0 8px}
+#page-map .stats{margin:6px 0}
+#timeline{margin:8px 0;padding:7px 13px}
+.tl-scroll{margin-top:0}
+.tl-bars{height:44px}.tl-months{margin-top:1px}
+.crumbs{margin-top:4px}
+#mapbox{margin-top:2px}
+#home9 .hero9 p{font-size:16px}
+#home9 #read9 h3{overflow-wrap:anywhere}
+#home9 button[aria-busy=true],.v9 button[aria-busy=true]{opacity:.7;cursor:wait}
+#home9 .p9[aria-busy=true]::after{content:" …"}
+@media(min-width:720px){#mapbox:not(.wall){height:var(--mapH,clamp(465px,100dvh - 365px,690px))}}
+@media(max-width:365px){.cell .ft{flex-wrap:nowrap;white-space:nowrap;gap:2px}.cell .unit,.cell .pill{font-size:13px}.cell .nm{font-size:16px}}
+@media(max-width:520px){.nav-bottom a{padding-inline:8px}}
+
 </style>
 </head>
 <body>
 <div id="goBox" role="status"><div class="goWait">正在打開原文…</div><div class="goFail">這個連結打不開了，可能是這篇已經刪掉。<br><a href="./">回到收藏地圖</a></div></div>
 <header class="appbar">
   <div class="appbar-in">
-    <div class="brand"><b>憶尋</b><span id="who" class="sub">載入中…</span></div>
+    <div class="brand"><span class="hamUI" aria-hidden="true"></span><b>憶尋</b><span id="who" class="sub">載入中…</span></div>
     <nav class="nav nav-top" aria-label="主選單">
       <a href="#today" data-page="today">今天</a><a href="#map" data-page="map">地圖</a><a href="#list" data-page="list">清單</a><a href="#chat" data-page="chat">對話</a>
     </nav>
-    <button type="button" class="more" id="moreBtn" aria-label="更多">⋯</button>
+    <div id="shortcutUI"></div><button type="button" class="more" id="moreBtn" aria-label="更多">⋯</button>
   </div>
 </header>
 
@@ -612,10 +711,10 @@ const API_URL = CFG.API_URL || '請填你的 Apps Script 網址';
 
 // 每個大區：強調色、深字色、淺底色
 const THEME = {
-  '知識與學習': { accent: '#2E5C8A', dark: '#1F3F60', tint: '#E3ECF6' },
-  '生活與實用': { accent: '#2F7A5B', dark: '#1E5440', tint: '#E2F1E8' },
-  '娛樂與文化': { accent: '#D07A2B', dark: '#7A4210', tint: '#FBEBDB' },
-  '時事與社會': { accent: '#6B4FA3', dark: '#45306E', tint: '#ECE7F6' },
+  '知識與學習': { accent: '#38634D', dark: '#25533E', tint: '#DCEAD9' },
+  '生活與實用': { accent: '#946138', dark: '#77471F', tint: '#FAE5C7' },
+  '娛樂與文化': { accent: '#AE6055', dark: '#803F3C', tint: '#F7DEDA' },
+  '時事與社會': { accent: '#49778A', dark: '#2C546A', tint: '#DAE8EF' },
 };
 const themeOf = b => THEME[b] || { accent: '#777', dark: '#444', tint: '#F0F0F0' };
 const applyTheme = (el, b) => { const t = themeOf(b); el.style.setProperty('--accent', t.accent); el.style.setProperty('--dark', t.dark); el.style.setProperty('--tint', t.tint); };
@@ -783,6 +882,9 @@ function render(opts) {
   $('#sPend').textContent = pend.length;
   $('#sPendBox').style.display = pend.length ? '' : 'none';
   setOpener(sentence(ALL));
+  const shortcut=$('#shortcutUI');
+  shortcut.replaceChildren();
+  if((SK||NOLOGIN)&&!PRELOCK&&!TEST&&PAGE!=='admin')btn9(shortcut,'我的收穫',()=>gains9());
   if (PAGE === 'admin') { renderAdmin(); return; }
   if (PAGE === 'today') { renderToday(); return; }
   if (PAGE === 'list') { renderList(); return; }
@@ -860,6 +962,7 @@ function renderL1(items, anim) {
   const map = $('#mapbox'); map.className = ''; map.innerHTML = '';
   if (!items.length) { map.innerHTML = `<div class="empty">${rangeLabel()}還沒有收藏。<br>在 LINE 分享連結給憶尋，格子就會長出來。</div>`; return; }
   const pend = items.filter(isPending);
+  map.style.removeProperty('--mapH');
   const W = map.clientWidth, H = map.clientHeight, GAP = 10, PH = pend.length ? 44 : 0;
   const bigs = BIGS.map(b => { const list = items.filter(it => it.big === b).sort((a, c) => c.savedAt - a.savedAt); return { name: b, list, n: list.length, read: list.filter(it => it.openedAt).length }; }).filter(b => b.n > 0);
   const weights = bigs.map(b => Math.pow(b.n, 0.6));
@@ -873,7 +976,8 @@ function renderL1(items, anim) {
     applyTheme(cell, b.name);
     Object.assign(cell.style, { left: (q.x + GAP / 2) + 'px', top: (q.y + GAP / 2) + 'px', width: Math.max(w, 8) + 'px', height: Math.max(h, 8) + 'px' });
     const unread = b.n - b.read;
-    const cols = Math.max(1, Math.floor((w - 24 + 4) / 42)), rows = Math.max(0, Math.floor((h - 24 - 26 - 40) / 42));
+    const cols=Math.min(5,Math.max(1,Math.round((w-22)/78))),rows=h<125?0:Math.min(4,Math.max(1,Math.round((h-99)/78)));
+    cell.style.setProperty('--cols',cols);
     cell.innerHTML =
       `<div class="hd"><span class="nm">${esc(b.name)}</span></div>` +
       (tiny || rows < 1 ? '' : mosaicHTML(b.list, cols * rows)) +
@@ -903,6 +1007,7 @@ function renderL2(items, anim) {
   const bySmall = {};
   list.forEach(it => { (bySmall[it.small] = bySmall[it.small] || []).push(it); });
   const kids = Object.keys(bySmall).map(sName => ({ name: sName, items: bySmall[sName].sort((a, c) => c.savedAt - a.savedAt), n: bySmall[sName].length, read: bySmall[sName].filter(it => it.openedAt).length })).sort((a, b) => b.n - a.n);
+  map.style.setProperty('--mapH','max(clamp(480px,62dvh,670px),'+(Math.ceil(kids.length/Math.max(2,Math.floor(map.clientWidth/155)))*152)+'px)');
   const W = map.clientWidth, H = map.clientHeight, GAP = 10;
   const weights = kids.map(k => Math.pow(k.n, 0.85));
   const wsum = weights.reduce((a, b) => a + b, 0);
@@ -914,7 +1019,8 @@ function renderL2(items, anim) {
     cell.className = 'cell' + (tiny ? ' tiny' : '') + (k.read === 0 ? ' allunread' : '') + (anim ? ' fadein' : '');
     applyTheme(cell, POS.big);
     Object.assign(cell.style, { left: (q.x + GAP / 2) + 'px', top: (q.y + GAP / 2) + 'px', width: Math.max(w, 8) + 'px', height: Math.max(h, 8) + 'px' });
-    const cols = Math.max(1, Math.floor((w - 24 + 4) / 42)), rows = Math.max(0, Math.floor((h - 24 - 26 - 40) / 42));
+    const cols=Math.min(5,Math.max(1,Math.round((w-22)/78))),rows=h<125?0:Math.min(4,Math.max(1,Math.round((h-99)/78)));
+    cell.style.setProperty('--cols',cols);
     cell.innerHTML = (w < 44 || h < 30) ? '' :
       `<div class="hd"><span class="nm">${esc(k.name)}</span></div>` +
       (tiny || rows < 1 ? '' : mosaicHTML(k.items, cols * rows)) +
@@ -1226,7 +1332,7 @@ $('#bulkDel').addEventListener('click', async () => {
 // ====== 那一句話（跟 LINE 端同一套規則） ======
 function sentence(items) {
   const label = rangeLabel();
-  if (!items.length) return `${label}還沒有收藏。看到好東西，在 LINE 分享給我試試。`;
+  if (!items.length) return `${label}還沒有收藏。嗨，我是憶尋！有喜歡的貼文，從 LINE 分享給我，我來收好！`;
   const byBig = {};
   items.forEach(it => { byBig[it.big] = (byBig[it.big] || 0) + 1; });
   const top = Object.keys(byBig).sort((a, b) => byBig[b] - byBig[a])[0];
@@ -1246,6 +1352,7 @@ const scrollThread = () => { const th = $('#thread'); th.scrollTop = th.scrollHe
 
 // 開場那一句（跟 LINE 的「嗨」同一套規則），資料變了就更新
 function setOpener(t) {
+  if(ALL.length)t='嗨！我是憶尋，最愛翻翻小倉庫找寶貝！\n'+t;
   if (!openerEl) {
     openerEl = addBot(t, [{ label: '統計', data: 'cmd|stats' }, { label: '沒看的', data: 'cmd|unread' }, { label: '抽一張', data: 'cmd|random' }, { label: '說明', data: 'cmd|help' }]);
   } else openerEl.querySelector('.bubble').innerHTML = linkify(t);
@@ -1331,7 +1438,7 @@ async function send(shown, data) {
   addMe(shown);
   if (USER.userId === 'demo') { addBot('示範模式沒有接機器人。用 LINE 打開地圖，或在網址加 ?userId= 進來試。'); return; }
   busy = true; $('#askBtn').disabled = true;
-  const typing = document.createElement('div'); typing.className = 'msg typing'; typing.innerHTML = AVATAR + '<div class="bubble">…</div>'; $('#thread').appendChild(typing); scrollThread();
+  const typing = document.createElement('div'); typing.className = 'msg typing'; typing.innerHTML = AVATAR + '<div class="bubble">讓我翻翻小倉庫…</div>'; $('#thread').appendChild(typing); scrollThread();
   try {
     const d = await api(data ? `action=chat&data=${encodeURIComponent(data)}` : `action=chat&text=${encodeURIComponent(textIn)}`);
     typing.remove();
@@ -1391,7 +1498,7 @@ function renderTimeline() {
     requestAnimationFrame(() => { const sc = $('#tlScroll'); sc.scrollLeft = sc.scrollWidth; });   // 最新的在右邊，捲到最右
   }
   const items = inRange();
-  $('#tlLabel').textContent = WEEK == null ? `到目前為止 · ${ALL.length} 筆` : `${rangeLabel()}（${fmt(new Date(WEEK))}–${fmt(new Date(WEEK + 6 * 86400000))}）· ${items.length} 筆`;
+  $('#tlLabel').textContent = WEEK == null ? `每週收藏 · 點選看當週` : `${rangeLabel()}（${fmt(new Date(WEEK))}–${fmt(new Date(WEEK + 6 * 86400000))}）· ${items.length} 筆`;
   $('#tlReset').hidden = WEEK == null;
 }
 $('#tlReset').addEventListener('click', () => { WEEK = null; render({ anim: 'fade' }); });
@@ -1590,32 +1697,33 @@ function btn9(el,label,fn,pri=false){
  b.onclick=async()=>{
   if(b.disabled)return;b.disabled=true;
   const status=dlg9.open?$('#status9'):null;
-  if(status)status.textContent='處理中…';
+  if(status)status.textContent='我在整理囉，稍等一下…';b.setAttribute('aria-busy','true');
   try{await fn();if(status)status.textContent=''}catch(e){if(status&&status.isConnected)status.textContent=e.message;else toast(e.message)}
-  finally{b.disabled=false}
+  finally{b.disabled=false;b.removeAttribute('aria-busy')}
  };el.append(b);return b
 }
 let home9data=null,index9=0;
 function home9(){
  const h=$('#home9');if(!(SK||NOLOGIN)||PRELOCK||TEST){h.innerHTML='';return}
- h.innerHTML='<div class="hero9"><div class="row9"><h2>智慧寶藏盒</h2><span class="chest9"></span></div><div id="box9"></div></div><div class="row9"><h2>現在有空</h2><div id="my9"></div></div><div id="mins9"></div><div id="read9"></div>';
- btn9($('#my9'),'我的收穫 ›',()=>gains9());
+ const nowUI=new Date();
+ h.innerHTML='<div class="dayUI">'+fmt(nowUI)+'　星期'+'日一二三四五六'[nowUI.getDay()]+'</div><h1>今天，想看點什麼？</h1><div class="hero9"><div class="row9"><h2>智慧寶藏盒</h2><span class="chest9"></span></div><p>我翻翻小倉庫，你來挑寶貝！</p><div id="box9"></div></div><div class="row9"><h2>現在有空</h2><div id="swapUI"></div></div><div id="mins9"></div><div id="read9"></div>';
+ 
  const box=$('#box9')
  btn9(box,'打開寶藏盒',async()=>box9(await call9('home')),true);
  const pool=ALL.slice().sort((a,b)=>Number(!!a.openedAt)-Number(!!b.openedAt)||a.savedAt-b.savedAt);
  const read=$('#read9');
  function pick(m){
-  read.innerHTML='';
-  if(!pool.length){read.textContent='先分享一篇貼文或影片給憶尋。';return}
+  read.innerHTML='';$('#swapUI').replaceChildren();
+  if(!pool.length){read.textContent='我的小倉庫還空著呢！從 LINE 分享一篇貼文或影片給我吧。';return}
   const short=pool.filter(t=>m===1?!!t.summary&&t.summary.length<=180:m===5?pool.some(b=>b!==t&&b.small===t.small):m===15?/youtube/i.test(t.platform):true);
   const list=short.length?short:pool,t=list[index9%list.length];
-  read.innerHTML='<p class="sub9">'+esc(t.platform)+' · '+esc(t.small)+' · '+fmt(t.savedAt)+' 收藏</p><h3>'+esc(t.title)+'</h3><p>'+esc(t.summary||'還沒有摘要，可查看原文。')+'</p>';
+  read.innerHTML='<p class="sub9">'+esc(t.platform)+' · '+esc(t.small)+' · '+fmt(t.savedAt)+' 收藏</p><h3>'+esc(t.title)+'</h3><p class="keyUI"><b>帶走一個重點</b>'+esc(t.summary||'還沒有摘要，可查看原文。')+'</p>';
   const pair=m===5?list.find(b=>b!==t&&b.small===t.small):null;
   if(t.image&&/^https?:\/\//i.test(t.image)){const img=document.createElement('img');img.src=t.image;img.alt='';img.referrerPolicy='no-referrer';img.style.cssText='float:right;width:74px;height:74px;object-fit:cover;margin-left:10px;border-radius:12px';img.onerror=()=>img.remove();read.prepend(img)}
   if(m){const hint=document.createElement('p');hint.className='sub9';hint.textContent=m===1?'快速讀一個重點':m===5?(pair?'一起統整 · '+pair.title:'用五分鐘寫下一個想法'):'跟著三步驟練習';read.append(hint)}
   btn9(read,'幫我應用',()=>apply9(pair?[t,pair]:[t]),true);
   btn9(read,'記下想法',()=>edit9({title:t.title.slice(0,140),body:'',kind:'想法',ids:[t.id]}));
-  btn9(read,'查看收藏',()=>openDetail(t));btn9(read,'換一篇',()=>{index9++;pick(m)});
+  btn9(read,'查看收藏',()=>openDetail(t));btn9($('#swapUI'),'換一篇',()=>{index9++;pick(m)});
   if(m===15)btn9(read,'帶我一步步做',()=>guide9([t]));
   $('#mins9').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',[0,1,5,15][i]===m))
  }
@@ -1626,12 +1734,12 @@ const count9=k=>call9('count',{k}).catch(()=>{});
 // 寶藏盒的內容：三份寶藏、換一批、提醒開關
 function box9(data){
  home9data=data;
- panel9('智慧寶藏盒','<p>從你存下的內容，帶走一個重點。</p>');
+ panel9('智慧寶藏盒','<p>我把收藏翻了一遍，挑一份來瞧瞧吧！</p>');
  const root=$('#inner9');
  if(!data.boxes.length)root.append('先到 LINE 分享一篇收藏。');
  data.boxes.forEach(([name,ids])=>{
   const list=ids.map(id=>ALL.find(t=>t.id===id)).filter(Boolean);
-  if(list.length)btn9(root,name+' · '+list.map(x=>x.small).join(' × '),()=>review9(list,name),true)
+  if(list.length)btn9(root,name+' · '+[...new Set(list.map(x=>x.small))].join(' × ')+(list.length>1?'（'+list.length+' 篇）':''),()=>review9(list,name),true)
  });
  if(data.boxes.length)btn9(root,'換一批',async()=>box9({...data,...await call9('shift')}));
  btn9(root,data.sub?'停止 LINE 提醒':data.inStudy?'恢復 LINE 提醒':'開啟每週 LINE 提醒',async()=>{await call9('subscribe',{value:!data.sub});dlg9.close();toast('提醒設定已更新')})
