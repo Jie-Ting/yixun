@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>憶尋 收藏地圖</title>
+<title>憶尋 · V9</title>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script src="config.js"></script>
 <script>
@@ -381,6 +381,67 @@ html.go-fail #goBox .goFail { display: block; }
   .pwbox .btn{margin-left:6px;padding:9px 14px;font-size:14px}
   .pwbox p{color:var(--muted);font-size:13px}
   @media (prefers-reduced-motion:reduce){.zoomer,.fadein,.sheet,.cell{transition:none;animation:none}}
+#adminS .wrapS.rp{width:min(1080px,100% - 32px)}
+#adminS .headS button{margin-left:auto}
+#adminS .rp h1{margin:0}
+.rp .rnav,.rp .legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rp .rnav{margin:14px 0}
+#adminS .rp button{font-size:17px}
+#adminS .rp button[aria-pressed=true]{background:#32634c;color:white}
+#adminS .rp .legend{justify-content:flex-start;gap:7px}
+#adminS .rp .headlineR{padding:20px 24px;background:#e6efdf;border:1px solid #cddfc7;border-radius:20px;color:#264d39}
+.rp .headlineR b{font-size:24px}
+.rp .pairR{display:grid;grid-template-columns:1.12fr 1fr;gap:16px;margin:16px 0}
+#adminS .rp section{margin:0;min-width:0}
+.rp .legend{font-size:16px;margin:12px 0}
+.rp .legend i{height:13px;width:13px;border-radius:4px}
+.rp .barsR{display:flex;border-radius:9px;overflow:hidden;background:#f2f2ee;min-height:30px;margin:6px 0 16px}
+.rp .barsR b{text-align:center;line-height:32px;color:white;font-size:17px}
+.rp .barsR b.neutral{color:#474735}
+.rp .up{background:#347259}.rp .neutral{background:#e3dfd0}.rp .down{background:#ac5036}
+.rp .eventR{display:flex;align-items:center;gap:10px;margin:16px 0;font-size:17px}
+.rp .eventR span{width:5em}
+.rp .eventR strong{min-width:3em;text-align:right}
+.rp .eventR div{height:22px;background:#f1f0e9;border-radius:6px;flex:1;overflow:hidden}
+.rp .eventR i{display:block;background:#52778a;height:100%;border-radius:6px}
+.rp .recordsR{display:grid;grid-template-columns:90px 1.1fr 1.1fr 1fr;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #eee9dd;font-size:17px;text-align:center}
+.rp .recordsR .deltaR{font-weight:bold;padding:5px;border-radius:7px}
+.rp .deltaR.pos{background:#e5f2e6;color:#28583b}
+.rp .deltaR.neg{background:#ffede3;color:#973f27}
+.rp .recordsR small{display:none}
+.rp .noteR{font-size:16px;color:#62594c}
+.rp .rnav button:last-child{margin-left:auto}
+@media(max-width:820px){.rp .pairR{grid-template-columns:1fr}#adminS .rp .headlineR{padding:15px}.rp .headlineR b{font-size:21px}}
+@media(max-width:600px){#adminS .rp button{padding:9px 10px;font-size:16px}.rp .recordsR{grid-template-columns:1fr 1fr 1fr;gap:4px;font-size:16px}.rp .recordsR .useR{grid-column:1/-1;color:#486375}.rp .recordsR small{display:inline}.rp .labelsR .useR{display:none}.rp .rnav button:last-child{margin-left:0}.rp .rnav{gap:5px}.rp .recordsR:first-child{font-size:15px}.rp .recordsR .deltaR{padding:4px 0}#adminS .rp .headS{gap:5px;font-size:16px}}
+#home9,.v9,#adminS,#config9{font-size:18px;line-height:1.65;color:#343e32;overflow-wrap:anywhere}
+.v9{width:min(94vw,580px);max-height:88dvh;border:0;padding:20px;border-radius:22px;background:#fffdf6;margin:auto}
+.v9::backdrop{background:#17251d77}
+.row9{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#home9 h2,.v9 h2,#adminS h2{font-size:22px;line-height:1.4;margin:10px 0}
+#home9 button,.v9 button,#adminS button,#config9 button,#openR9{border:none;border-radius:13px;padding:10px 13px;font:inherit;font-size:17px;font-weight:600;color:#355f47;background:#e6eee3;margin:4px 4px 4px 0;cursor:pointer;overflow-wrap:anywhere}
+.v9 button:disabled,#home9 button:disabled{opacity:.55}
+#home9 .p9,.v9 .p9,#home9 button[aria-pressed=true],.v9 button[aria-pressed=true],#openR9{color:white;background:#346448}
+#home9 .hero9,#read9,#config9,#adminS section,.body9{padding:18px;border-radius:20px;background:white;border:1px solid #e6dfd1;margin:14px 0}
+#home9 .hero9{background:linear-gradient(135deg,#fff4dd,#fde5ae);position:relative}
+.chest9{position:absolute;right:12px;top:14px;width:88px;height:88px;background:url(treasure.png) left bottom/200% 200%}
+#read9 p,#read9 h3{margin:6px 0}
+#home9 .sub9,.v9 .sub9{font-size:16px;color:#76684e}
+.v9 label,.v9 input:not([type=checkbox]),.v9 textarea,.v9 select,#gs9 button{display:block;width:100%;margin:8px 0;font:inherit}
+.v9 input:not([type=checkbox]),.v9 textarea,.v9 select{padding:10px;border-radius:10px;border:1px solid #bab9a6;background:white}
+.v9 input[type=checkbox],#study9{width:21px;height:21px;accent-color:#356047}
+.options9{max-height:34dvh;overflow:auto}
+.body9{white-space:pre-wrap;background:#edf4e9}
+#adminS .between,#adminS .headS{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#adminS .wrapS.rp{width:100%}
+#adminS small{font-size:16px}
+#adminS .rp .pairR{grid-template-columns:1fr}
+#adminS .rp .recordsR{grid-template-columns:1fr 1fr 1fr}
+#adminS .rp .recordsR .useR{grid-column:1/-1}
+#adminS .rp .recordsR small{display:inline}
+#adminS .rp .labelsR .useR{display:none}
+#status9{color:#95432c}
+@media(max-width:450px){#home9 button,.v9 button{font-size:16px;padding:9px}.chest9{width:70px;height:70px}#adminS .recordsR{font-size:15px}}
+
 </style>
 </head>
 <body>
@@ -398,7 +459,7 @@ html.go-fail #goBox .goFail { display: block; }
 <main class="wrap">
   <div class="card" id="preBox" hidden><p id="preText">請先完成前測問卷，就可以開始使用憶尋囉！</p><button type="button" class="btn pri" id="preGo">開始回答</button></div>
   <!-- 今天 -->
-  <section class="page" id="page-today" hidden>
+  <section class="page" id="page-today" hidden><div id="home9"></div>
     <div class="hello"><div class="avatar" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 13c1 1.5 2.5 2 4 2s3-.5 4-2"/><circle cx="9" cy="10" r="1" fill="#fff"/><circle cx="15" cy="10" r="1" fill="#fff"/></svg></div><div class="bubble" id="todaySentence">…</div></div>
     <div class="today-acts" id="todayActs"></div>
     <div class="expbox" id="gateBox" hidden></div>
@@ -479,7 +540,7 @@ html.go-fail #goBox .goFail { display: block; }
       <p>管理者頁面，請輸入管理密碼（指令碼屬性 ADMIN_KEY）</p>
       <input type="password" id="admPwIn" placeholder="管理密碼" autocomplete="off"><button type="button" class="btn pri" id="admPwGo">進入</button>
     </div>
-    <div id="admBody" hidden>
+    <div id="admBody" hidden><p id="loginWarn" hidden style="color:#c0392b;font-weight:700;border:2px solid #c0392b;border-radius:12px;padding:10px 14px">⚠ 網頁登入檢查關閉中：知道帳號代碼的人看得到別人的收藏和收穫。問題排除後請開回來。</p><button id="openR9">研究設定與圖表 ↻</button><div id="config9"></div><div id="adminS"></div>
       <div class="adm-head">
         <h2>管理</h2><span class="muted small" id="admVer"></span><span class="sp"></span>
         <a class="btn" id="admSheet" href="#" target="_blank" rel="noopener">開試算表</a>
@@ -493,14 +554,12 @@ html.go-fail #goBox .goFail { display: block; }
         <div class="srow"><div class="lbl">沒在測試的人預設用專注整理<small>關著＝預設自由收藏。做完測試的人照他自己選的；每個人也可以自己用「整理模式」換</small></div><button type="button" class="sw" id="swGate" role="switch" aria-checked="false" data-k="GATE_ON"></button></div>
       </div>
       <div class="card">
-        <h3>收藏再利用 <span class="muted small">相關收藏、主題統整、行動計畫。測試中的人一律看不到，做完才會打開</span></h3>
-        <div class="srow"><div class="lbl">開放收藏再利用<small>開著：沒參加測試的、做完測試的、退出的人可以用。關掉：所有人都沒有</small></div><button type="button" class="sw" id="swReuse" role="switch" aria-checked="true" data-k="REUSE_ON"></button></div>
-        <div class="srow"><div class="lbl">主動提示相關收藏<small>存完時在卡片上寫「有幾篇相關的舊收藏」。建議全部人測完再開；就算開了，測試中的人也不會看到</small></div><button type="button" class="sw" id="swPush" role="switch" aria-checked="false" data-k="REUSE_PUSH"></button></div>
-        <div class="srow"><div class="lbl">網頁登入驗證<small id="loginHint">開著：網頁要通過 LINE 登入檢查，才拿得到自己的收藏，別人的拿不到。如果大家的地圖都打不開，先關掉</small></div><button type="button" class="sw" id="swLogin" role="switch" aria-checked="true" data-k="LOGIN_CHECK"></button></div>
+        <h3>網頁登入 <span class="muted small">平常請開著，出問題時可以先關掉救急</span></h3>
+        <div class="srow"><div class="lbl">網頁登入驗證<small id="loginHint">開著：網頁要通過 LINE 登入檢查，才拿得到自己的收藏和收穫。如果大家的地圖都打不開，先關掉救急，查好再開回來</small></div><button type="button" class="sw" id="swLogin" role="switch" aria-checked="true" data-k="LOGIN_CHECK"></button></div>
       </div>
       <div class="card">
         <h3>測試</h3>
-        <div class="srow"><div class="lbl">測試開關<small>打開後，新加好友、或下次來互動的人，機器人會先說明並問要不要參加，同意才開始、自動分組。建議先關著自己試</small></div><button type="button" class="sw" id="swTest" role="switch" aria-checked="false" data-k="TEST_MODE"></button></div>
+        <div class="srow"><div class="lbl">舊版分組測試（與 V9 互斥）<small>打開後，新加好友、或下次來互動的人，機器人會先說明並問要不要參加，同意才開始、自動分組。建議先關著自己試</small></div><button type="button" class="sw" id="swTest" role="switch" aria-checked="false" data-k="TEST_MODE"></button></div>
         <div class="srow"><div class="lbl">測試方式<small id="designHint"></small></div><div class="seg2" id="segDesign"><button type="button" data-v="both">兩種都用</button><button type="button" data-v="one">只用一種</button></div></div>
         <div class="srow"><div class="lbl">每人總共存幾篇<small>「兩種都用」是前一半、後一半各一種</small></div><input type="number" id="inTotal" min="2" max="100" data-k="TEST_TOTAL"></div>
       </div>
@@ -562,7 +621,7 @@ const themeOf = b => THEME[b] || { accent: '#777', dark: '#444', tint: '#F0F0F0'
 const applyTheme = (el, b) => { const t = themeOf(b); el.style.setProperty('--accent', t.accent); el.style.setProperty('--dark', t.dark); el.style.setProperty('--tint', t.tint); };
 // 縮圖馬賽克（沒圖的用淡色小磚，寫標題前兩個字）
 const mosaicHTML = (list, max) => `<div class="mosaic">` + list.slice(0, max).map(it => it.image
-  ? `<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" class="${it.openedAt ? '' : 'unread'}" onerror="this.outerHTML='<i class=&quot;${it.openedAt ? '' : 'unread'}&quot;>${esc((it.title || '').slice(0, 2))}</i>'">`
+  ? `<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" class="${it.openedAt ? '' : 'unread'}" onerror="this.remove()">`
   : `<i class="${it.openedAt ? '' : 'unread'}">${esc((it.title || '').slice(0, 2))}</i>`).join('') + `</div>`;
 const barHTML = (read, n) => `<div class="bar" aria-hidden="true"><b style="width:${n ? Math.round(read / n * 100) : 0}%"></b></div>`;
 let ALL = [], BIGS = Object.keys(THEME), PENDING = '待整理', WEEK = null /* 選到的那週（週一 0 點的時間戳）；null = 全部 */, USER = null, TAB = 'map';
@@ -580,7 +639,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const fmt = d => `${d.getMonth() + 1}/${d.getDate()}`;
 const fmtFull = d => `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 let SK = '';          // 登入驗證過後，後端發的這次用的鑰匙
-const api = (q) => fetch(`${API_URL}?${q}&userId=${encodeURIComponent(USER.userId)}${SK ? '&sk=' + encodeURIComponent(SK) : ''}${ADMIN && ADM.key ? '&key=' + encodeURIComponent(ADM.key) : ''}`).then(r => r.json());
+const api = q=>post9({action:'legacy',params:{...Object.fromEntries(new URLSearchParams(q)),userId:USER.userId,sk:SK,key:ADMIN?ADM.key:''}});
 const logEvent = (event, detail) => { if (USER && USER.userId !== 'demo' && USER.userId !== 'admin') api(`action=log&event=${event}&detail=${encodeURIComponent(detail || '')}`).catch(() => {}); };
 
 async function main() {
@@ -590,7 +649,7 @@ async function main() {
   // 所以：先把 liff.state 拆開；有帶「要去哪頁」就記在 sessionStorage，轉回來沒參數時拿出來用（5 分鐘內）。
   const packed = qs.get('liff.state');
   if (packed) new URLSearchParams(packed.replace(/^[^?]*\?/, '')).forEach((v, k) => { if (!qs.has(k)) qs.set(k, v); });
-  const KEEP = ['p', 'f'];
+  const KEEP = ['p','f','gain'];
   try {
     if (KEEP.some(k => qs.get(k))) sessionStorage.setItem('yixun_intent', JSON.stringify({ t: Date.now(), q: Object.fromEntries(KEEP.filter(k => qs.get(k)).map(k => [k, qs.get(k)])) }));
     else { const saved = JSON.parse(sessionStorage.getItem('yixun_intent') || 'null'); if (saved && Date.now() - saved.t < 5 * 60 * 1000) Object.entries(saved.q).forEach(([k, v]) => qs.set(k, v)); }
@@ -608,7 +667,8 @@ async function main() {
     // 跟後端確認「我真的是這個人」：把 LINE 給的登入證明交給後端檢查，通過才拿得到自己的資料
     try {
       const tok = (liff.getIDToken && liff.getIDToken()) || '';
-      const lg = await fetch(`${API_URL}?action=login&idToken=${encodeURIComponent(tok)}`).then(r => r.json());
+      const lg=await post9({action:'legacy',params:{action:'login',idToken:tok}});
+      if (lg.ok && lg.off) NOLOGIN = true;                 // 後端說登入檢查關著：先照舊用帳號代碼
       if (lg.ok && lg.sk) { SK = lg.sk; if (lg.userId) USER.userId = lg.userId; try { sessionStorage.removeItem('yixun_relogin'); } catch (e) {} }
       else if (!lg.ok) {
         let again = false; try { again = !sessionStorage.getItem('yixun_relogin'); if (again) sessionStorage.setItem('yixun_relogin', '1'); } catch (e) {}
@@ -620,8 +680,7 @@ async function main() {
   $('#who').textContent = USER.displayName || '';
   ADMIN = !!qs.get('userId');
   initMenu(ADMIN);
-  if (qs.get('admin')) { ADM.key = qs.get('admin'); try { localStorage.setItem('yixun_admin_key', ADM.key); } catch (e) {} $('#mAdmin').hidden = false; }
-  else { try { ADM.key = localStorage.getItem('yixun_admin_key') || ''; } catch (e) {} }
+  if(qs.get('admin'))$('#mAdmin').hidden=false;
   if (ADM.key) $('#mAdmin').hidden = false;
   // 進來要落在哪頁：LINE 按鈕帶 ?p=map → 地圖；自己開網址 → 今天
   const want = qs.get('admin') ? 'admin' : (qs.get('p') || (location.hash || '').slice(1) || ((window.liff && liff.isInClient && liff.isInClient()) ? 'map' : 'today'));
@@ -629,12 +688,14 @@ async function main() {
   if (qs.get('f') === 'pending') LIST.filter = 'pending';
   if (qs.get('f') === 'unread') LIST.filter = 'unread';
   await load();
+  if(SK&&qs.get('gain'))try{await gains9(qs.get('gain'))}catch(e){toast(e.message)}
   try { sessionStorage.removeItem('yixun_intent'); } catch (e) {}   // 用過就清掉，之後重新整理不會又跳回來
 }
 
 // ====== 分頁 ======
 const PAGES = ['today', 'map', 'list', 'chat', 'admin'];   // admin 不在導覽列，從 ⋯ 進
 let LOGIN_FAIL = '';
+let NOLOGIN = false;   // 登入檢查關著（管理頁關掉救急時）
 // 登入沒過：每一頁都看得到的提醒（不然只會看到空的地圖，不知道發生什麼事）
 function showLoginFail(msg) {
   let el = document.getElementById('loginBox');
@@ -933,6 +994,7 @@ function openDetail(it) {
     box.querySelectorAll('.ri').forEach(b => b.addEventListener('click', () => { api(`action=relclick&id=${encodeURIComponent(b.dataset.id)}&from=${encodeURIComponent(it.id)}`).catch(() => {}); const t = ALL.find(x => x.id === b.dataset.id); if (t) openDetail(t); }));
     box.querySelector('#relDigest').addEventListener('click', () => { $('#closeSheet').click(); showPage('chat'); send('把這幾篇統整一下', 'ru|rel|' + it.id); });
   }).catch(() => {});
+  if(SK&&!TEST){const b=btn9(d.querySelector('.acts'),'幫我應用',()=>{closeSheet();apply9([it])});b.className='btn pri'}
   d.querySelector('#openOrig').addEventListener('click', () => markOpened(it));
   d.querySelector('#recatBtn').addEventListener('click', () => { const r = d.querySelector('#recatBox'); r.style.display = r.style.display === 'flex' ? 'none' : 'flex'; });
   d.querySelector('#saveBtn').addEventListener('click', () => recat(it, d.querySelector('#bigSel').value, d.querySelector('#smallIn').value.trim()));
@@ -1065,6 +1127,7 @@ $('#recapNoteSend').addEventListener('click', async () => {
 $('#recapAgain').addEventListener('click', () => { logEvent('recap_again', ''); loadRecap(true); });
 
 function renderToday() {
+  home9();
   $('#todaySentence').textContent = sentence(ALL);
   loadRecap(false);
   const acts = $('#todayActs'); acts.innerHTML = '';
@@ -1389,10 +1452,10 @@ function demoData() {
 }
 
 // ====== 管理頁（自己用）======
-// 入口：⋯ 裡的「管理」（ADMIN_USER_ID 從 LINE 進來會看到）或網址加 ?admin=管理密碼（電腦用）
-// 所有動作都打 action=admin，後端用 ADMIN_KEY（沒設就用 DEPLOY_KEY）驗證；密碼記在這台瀏覽器
+// 入口：⋯ 裡的「管理」（ADMIN_USER_ID 從 LINE 進來會看到）或網址加 ?admin=1（電腦用）
+// 所有動作都打 action=admin，後端用 ADMIN_KEY（沒設就用 DEPLOY_KEY）驗證；密碼只在目前頁面使用
 const ADM = { key: '', data: null, filter: 'all', busy: false, ev: {} };
-const admApi = q => fetch(`${API_URL}?action=admin&key=${encodeURIComponent(ADM.key)}&${q}`).then(r => r.json()).then(d => { if (!d.ok) throw new Error(d.error || '後端錯誤'); return d; });
+const admApi=q=>post9({action:'legacy',params:{...Object.fromEntries(new URLSearchParams(q)),action:'admin',key:ADM.key}}).then(d=>{if(!d.ok)throw Error(d.error||'後端錯誤');return d});
 function renderAdmin() {
   const hasKey = !!ADM.key;
   $('#admPw').hidden = hasKey; $('#admBody').hidden = !hasKey;
@@ -1400,14 +1463,14 @@ function renderAdmin() {
 }
 async function admLoad(q) {
   ADM.busy = true;
-  try { ADM.data = await admApi(q || 'do=list'); admPaint(); }
+  try { ADM.data = await admApi(q || 'do=list'); admPaint();report9().catch(e=>toast(e.message)); }
   catch (e) {
     toast(e.message);
     if (/密碼/.test(e.message)) { ADM.key = ''; ADM.data = null; try { localStorage.removeItem('yixun_admin_key'); } catch (x) {} renderAdmin(); }
   }
   ADM.busy = false;
 }
-$('#admPwGo').addEventListener('click', () => { const v = $('#admPwIn').value.trim(); if (!v) return; ADM.key = v; try { localStorage.setItem('yixun_admin_key', v); } catch (e) {} $('#mAdmin').hidden = false; renderAdmin(); });
+$('#admPwGo').addEventListener('click', () => { const v = $('#admPwIn').value.trim(); if (!v) return; ADM.key = v; $('#admPwIn').value=''; $('#mAdmin').hidden = false; renderAdmin(); });
 $('#admPwIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#admPwGo').click(); });
 $('#admReload').addEventListener('click', () => admLoad());
 $('#admReport').addEventListener('click', async () => { if (!confirm('會在試算表裡重新產生「測試報表」「測試回答」兩個分頁，繼續？')) return; try { await admApi('do=report'); toast('報表產好了，開試算表看'); } catch (e) { toast(e.message); } });
@@ -1426,8 +1489,8 @@ function admPaintSettings() {
   $('#admSheet').href = s.sheetUrl || '#';
   $('#swGate').setAttribute('aria-checked', String(!!s.GATE_ON));
   $('#swTest').setAttribute('aria-checked', String(!!s.TEST_MODE));
-  $('#swReuse').setAttribute('aria-checked', String(s.REUSE_ON !== false)); $('#swPush').setAttribute('aria-checked', String(!!s.REUSE_PUSH));
   $('#swLogin').setAttribute('aria-checked', String(s.LOGIN_CHECK !== false)); if (s.loginReady === false) $('#loginHint').textContent = '還沒生效：後端的指令碼屬性要有 LIFF_URL（https://liff.line.me/…）才會開始檢查';
+  $('#loginWarn').hidden = s.LOGIN_CHECK !== false && s.loginReady !== false;
   $('#inGateN').value = s.GATE_N; $('#inBatch').value = s.GATE_BATCH; $('#inTotal').value = s.TEST_TOTAL;
   document.querySelectorAll('#segDesign button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === s.TEST_DESIGN)));
   const half = Math.ceil(s.TEST_TOTAL / 2);
@@ -1461,8 +1524,7 @@ function admPaint() {
     else line = (u.quit ? '中途退出（退出前的紀錄留著）' : u.test === 'out' ? '不參加' : '沒加入測試') + ` · 現在是${COND[u.cond]}${u.gatePref ? '（自己選的）' : '（照預設）'}`;
     const seg = c => { const o = u.stats[c]; return `<div><b>${COND[c]}</b>　存 ${o.saved} · 要連結 ${o.asked} 次 · 真的點開 ${o.opened} 篇${o.crossOpened ? `（其中 ${o.crossOpened} 篇是別段存的）` : ''} · 留話 ${o.reviewed} · 留著 ${o.retained} · 刪掉 ${o.deleted}${o.undone ? ` · 復原 ${o.undone}` : ''}${c === 'gate' ? `<br>門檻介入 ${o.asks} 次 · 整理工作階段 ${o.blocked} 次（完成 ${o.cleared}${o.interrupted ? `、中斷 ${o.interrupted}` : ''}） · 換一篇 ${o.deferred} · 暫停 ${o.paused}${(k !== 'none' || u.quit) && !u.everBlocked ? ' · <span class="muted">還沒被擋過</span>' : ''}` : ''}</div>`; };
     const hm = iso => (iso ? fmtFull(new Date(iso)).slice(5) : '');
-    const R = u.reuse || {}, ruN = (R.shown || 0) + (R.clicks || 0) + (R.digests || 0) + (R.plans || 0);
-    const ru = ruN || (u.test === 'done') ? `<div class="u5"><b>收藏再利用</b><div>${u.reuseOn ? '已開放' : '還沒開放'}${u.reuseOk === 'N' ? '（他選擇不記錄）' : u.reuseOk === 'Y' ? '（同意記錄）' : ''} · 看到相關收藏 ${R.shown || 0} 次 · 點了 ${R.clicks || 0} 次 · 主題統整 ${R.digests || 0} 次 · 行動計畫 ${R.plans || 0} 次 · 總共引用 ${R.cited || 0} 篇</div></div>` : '';
+    const ru = '';     // v9.0.1：舊的「收藏再利用」次數拿掉了，新的次數在「研究設定與圖表」
     const phs = (u.phases || []).length ? `<div class="u5"><b>每一段的時間</b>${u.phases.map(p => `<div>第 ${p.no} 段（${COND[p.mode]}）：${hm(p.start)} 開始 · ${p.reached ? hm(p.end) + ' 存滿' : '還沒存滿'} · ${p.reached ? '用了' : u.quit ? '到退出時' : '到現在'} ${p.hours} 小時</div>`).join('')}${u.cross ? `<div>跨段收藏 ${u.cross} 篇（這一段存滿後、下一段開始前存的，不算篇數）</div>` : ''}</div>` : '';
     const sc = b => (a[b + '.review'] ? `<div>${b === 'p1' ? '第一段' : '第二段'}（${COND[a[b + '.mode']] || ''}）：幫助查看 ${esc(a[b + '.review'])} · 幫助整理 ${esc(a[b + '.clean'] || '–')} · 操作負擔 ${esc(a[b + '.burden'] || '–')} · 掌握節奏 ${esc(a[b + '.control'] || '–')}</div>` : '');
     const ans = a['pre.freq'] || a['p1.review'] ? `<div class="u5"><b>問卷</b>${a['pre.prefer0'] ? `<div>開始前想用：${PREF[a['pre.prefer0']]}</div>` : ''}${sc('p1')}${sc('p2')}${a['fin.why'] ? `<div>為什麼：「${esc(a['fin.why'])}」</div>` : ''}${a['fin.improve'] ? `<div>希望：「${esc(a['fin.improve'])}」</div>` : ''}</div>` : '';
@@ -1510,6 +1572,202 @@ $('#admUsers').addEventListener('click', async e => {
   catch (x) { toast(x.message); b.disabled = false; }
 });
 
+
+function post9(p){
+ return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({...p,v9:true})}).then(r=>r.json())
+}
+async function call9(op,args={}){
+ const d=await post9({op,userId:USER.userId,sk:SK,...args});
+ if(!d.ok)throw Error(d.error||'操作未完成');return d
+}
+const dlg9=document.createElement('dialog');dlg9.className='v9';document.body.append(dlg9);
+function panel9(title,body){
+ dlg9.innerHTML='<div class="row9"><h2>'+esc(title)+'</h2><button aria-label="關閉" id="close9">✕</button></div><div id="inner9">'+body+'</div><p role="status" id="status9"></p>';
+ if(!dlg9.open)dlg9.showModal();$('#close9').onclick=()=>dlg9.close();dlg9.scrollTop=0
+}
+function btn9(el,label,fn,pri=false){
+ const b=document.createElement('button');b.textContent=label;b.type='button';if(pri)b.className='p9';
+ b.onclick=async()=>{
+  if(b.disabled)return;b.disabled=true;
+  const status=dlg9.open?$('#status9'):null;
+  if(status)status.textContent='處理中…';
+  try{await fn();if(status)status.textContent=''}catch(e){if(status&&status.isConnected)status.textContent=e.message;else toast(e.message)}
+  finally{b.disabled=false}
+ };el.append(b);return b
+}
+let home9data=null,index9=0;
+function home9(){
+ const h=$('#home9');if(!(SK||NOLOGIN)||PRELOCK||TEST){h.innerHTML='';return}
+ h.innerHTML='<div class="hero9"><div class="row9"><h2>智慧寶藏盒</h2><span class="chest9"></span></div><div id="box9"></div></div><div class="row9"><h2>現在有空</h2><div id="my9"></div></div><div id="mins9"></div><div id="read9"></div>';
+ btn9($('#my9'),'我的收穫 ›',()=>gains9());
+ const box=$('#box9')
+ btn9(box,'打開寶藏盒',async()=>box9(await call9('home')),true);
+ const pool=ALL.slice().sort((a,b)=>Number(!!a.openedAt)-Number(!!b.openedAt)||a.savedAt-b.savedAt);
+ const read=$('#read9');
+ function pick(m){
+  read.innerHTML='';
+  if(!pool.length){read.textContent='先分享一篇貼文或影片給憶尋。';return}
+  const short=pool.filter(t=>m===1?!!t.summary&&t.summary.length<=180:m===5?pool.some(b=>b!==t&&b.small===t.small):m===15?/youtube/i.test(t.platform):true);
+  const list=short.length?short:pool,t=list[index9%list.length];
+  read.innerHTML='<p class="sub9">'+esc(t.platform)+' · '+esc(t.small)+' · '+fmt(t.savedAt)+' 收藏</p><h3>'+esc(t.title)+'</h3><p>'+esc(t.summary||'還沒有摘要，可查看原文。')+'</p>';
+  const pair=m===5?list.find(b=>b!==t&&b.small===t.small):null;
+  if(t.image&&/^https?:\/\//i.test(t.image)){const img=document.createElement('img');img.src=t.image;img.alt='';img.referrerPolicy='no-referrer';img.style.cssText='float:right;width:74px;height:74px;object-fit:cover;margin-left:10px;border-radius:12px';img.onerror=()=>img.remove();read.prepend(img)}
+  if(m){const hint=document.createElement('p');hint.className='sub9';hint.textContent=m===1?'快速讀一個重點':m===5?(pair?'一起統整 · '+pair.title:'用五分鐘寫下一個想法'):'跟著三步驟練習';read.append(hint)}
+  btn9(read,'幫我應用',()=>apply9(pair?[t,pair]:[t]),true);
+  btn9(read,'記下想法',()=>edit9({title:t.title.slice(0,140),body:'',kind:'想法',ids:[t.id]}));
+  btn9(read,'查看收藏',()=>openDetail(t));btn9(read,'換一篇',()=>{index9++;pick(m)});
+  if(m===15)btn9(read,'帶我一步步做',()=>guide9([t]));
+  $('#mins9').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',[0,1,5,15][i]===m))
+ }
+ ;[0,1,5,15].forEach(m=>btn9($('#mins9'),m?m+' 分鐘':'為你推薦',()=>{index9=0;pick(m)}));pick(0)
+}
+// 記一次網頁上的操作（read 回顧／apply 幫我應用／view 看收穫）。記不到也不影響使用
+const count9=k=>call9('count',{k}).catch(()=>{});
+// 寶藏盒的內容：三份寶藏、換一批、提醒開關
+function box9(data){
+ home9data=data;
+ panel9('智慧寶藏盒','<p>從你存下的內容，帶走一個重點。</p>');
+ const root=$('#inner9');
+ if(!data.boxes.length)root.append('先到 LINE 分享一篇收藏。');
+ data.boxes.forEach(([name,ids])=>{
+  const list=ids.map(id=>ALL.find(t=>t.id===id)).filter(Boolean);
+  if(list.length)btn9(root,name+' · '+list.map(x=>x.small).join(' × '),()=>review9(list,name),true)
+ });
+ if(data.boxes.length)btn9(root,'換一批',async()=>box9({...data,...await call9('shift')}));
+ btn9(root,data.sub?'停止 LINE 提醒':data.inStudy?'恢復 LINE 提醒':'開啟每週 LINE 提醒',async()=>{await call9('subscribe',{value:!data.sub});dlg9.close();toast('提醒設定已更新')})
+}
+function review9(list,name){
+ count9('read');
+ panel9(name,list.map(t=>'<h3>'+esc(t.title)+'</h3><p>'+esc(t.summary||'尚無摘要')+'</p>').join(''));
+ btn9($('#inner9'),'幫我應用',()=>apply9(list),true);
+ for(const t of list)btn9($('#inner9'),'查看 '+t.title,()=>{dlg9.close();openDetail(t)})
+}
+function apply9(list,goal='',kind='主題統整'){
+ count9('apply');
+ const options=[...new Set([...list,...ALL.filter(t=>t.small===list[0].small),...ALL.slice().reverse()])];
+ panel9('幫我應用','<details><summary id="sources9"></summary><div class="options9">'+options.map((t,i)=>'<label><input type="checkbox" value="'+i+'" '+(list.includes(t)?'checked':'')+'> '+esc(t.title)+'</label>').join('')+'</div></details><p id="sel9"></p><select id="type9" aria-label="成果類型"><option>主題統整</option><option>比較表</option><option>行動計畫</option></select><label>你的需求（選填）<input id="goal9" maxlength="500" placeholder="例如，整理成讀書會的提綱"></label><p class="sub9">產生草稿會將勾選的標題、摘要與需求交給 Gemini。請自行核對內容。</p>');
+ $('#goal9').value=goal;$('#type9').value=kind;
+ const selected=()=>Array.from(dlg9.querySelectorAll('input:checked'),b=>options[+b.value]);
+ function update(){const a=selected();$('#sources9').textContent='調整來源 · 已選 '+a.length+' / 5';$('#sel9').textContent=a.map(t=>t.title).join('、')}
+ $('.options9').onchange=e=>{if(selected().length>5)e.target.checked=false;update()};update();
+ function check(){const a=selected();if(!a.length)throw Error('請選擇來源');return a}
+ btn9($('#inner9'),'產生草稿',async()=>{
+  const a=check(),goal=$('#goal9').value,kind=$('#type9').value,el=$('#inner9');
+  const r=await call9('draft',{ids:a.map(t=>t.id),goal,kind});
+  if(dlg9.open&&el.isConnected)edit9(r.draft,()=>apply9(a,goal,kind))
+ },true);
+ btn9($('#inner9'),'帶我一步步做',()=>guide9(check(),0,[$('#goal9').value]))
+}
+function guide9(list,k=0,answers=[]){
+ const q=['想解決什麼問題？','你會先做哪一步？','試過後有什麼發現？'],t=list[k%list.length];
+ panel9('一起實作 · '+(k+1)+' / 3','<p>'+esc(t.summary||t.title)+'</p><label>'+q[k]+'<textarea rows="5" maxlength="1200"></textarea></label>');
+ const f=dlg9.querySelector('textarea');f.value=answers[k]||'';
+ btn9($('#inner9'),k===2?'整理成筆記':'下一步',()=>{
+  if(!f.value.trim())throw Error('請先寫下一句話');answers[k]=f.value.trim();
+  if(k<2)return guide9(list,k+1,answers);
+  edit9({title:answers[0].slice(0,60)+' · 實作',kind:'實作',body:q.map((x,i)=>x+'\n'+answers[i]).join('\n\n'),ids:list.map(t=>t.id)},()=>guide9(list,k,answers))
+ },true);
+ btn9($('#inner9'),'上一步',()=>{answers[k]=f.value;k?guide9(list,k-1,answers):apply9(list,answers[0])})
+}
+function edit9(g,back){
+ panel9('編輯'+g.kind,'<label>標題<input id="title9" maxlength="160"></label><label>內容<textarea rows="10" id="body9" maxlength="8000"></textarea></label>'+(g.note?'<p class="sub9" style="white-space:pre-wrap">'+esc(g.note)+'</p>':''));
+ $('#title9').value=g.title;$('#body9').value=g.body;
+ btn9($('#inner9'),'儲存到我的收穫',async()=>{
+  const d=await call9('save',{item:{...g,title:$('#title9').value,body:$('#body9').value}});
+  view9(d.item)
+ },true);
+ if(back)btn9($('#inner9'),'上一步',back)
+}
+async function gains9(visit=''){
+ const d=await call9('gains',{fromLine:visit});count9('view');
+ panel9('我的收穫','<div id="kind9"></div><div id="gs9"></div>');
+ function draw(k){
+  const el=$('#gs9');el.innerHTML='';
+  for(const g of d.gains.filter(g=>k==='全部'||(k==='成果'?!['實作','想法'].includes(g.kind):g.kind===k))){
+   btn9(el,fmt(new Date(g.time))+' · '+g.kind+'｜'+g.title+' ›',()=>view9(g))
+  }
+  if(!el.children.length)el.textContent='還沒有紀錄，可以從「幫我應用」開始。';
+  $('#kind9').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===k))
+ }
+ for(const k of ['全部','成果','實作','想法'])btn9($('#kind9'),k,()=>draw(k));draw('全部')
+}
+function view9(g){
+ panel9(g.title,'<div class="body9">'+esc(g.body)+'</div><div id="tools9"></div>'+(g.checked?'<p class="sub9">'+(g.cited&&g.cited.length?'AI 實際引用：'+esc(g.sources.filter(x=>g.cited.includes(x.id)).map(x=>x.title).join('、')):'這份草稿沒辦法確認每一點出自哪一篇，請當草稿看。')+'</p>':'')+'<h3>你選的收藏</h3>');
+ const el=$('#tools9'),content=g.title+'\n\n'+g.body+'\n\n'+g.sources.map(s=>s.title).join('\n');
+ btn9(el,'編輯',()=>edit9(g,()=>view9(g)));btn9(el,'複製',async()=>{await navigator.clipboard.writeText(content);toast('已複製')});
+ btn9(el,'下載',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));a.download='憶尋收穫.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)});
+ g.sources.forEach(s=>btn9($('#inner9'),s.title,()=>{const t=ALL.find(x=>x.id===s.id);if(!t)throw Error('收藏已移除');dlg9.close();openDetail(t)}));
+ btn9($('#inner9'),'全部收穫',()=>gains9(),true);
+ btn9($('#inner9'),'刪除成果',async()=>{if(confirm('確定刪除這份成果？')){await call9('delete',{item:{key:g.key}});await gains9()}})
+}
+// ===== 管理頁：研究設定與圖表（v9.0.1：只顯示試算表裡的真資料，沒有模擬資料）=====
+const Q9=['過去 7 天，我有幾天主動回看收藏的內容？','過去 7 天，我有幾天能用自己的話說出收藏的重點？','過去 7 天，我有幾天把收藏的內容用在學習或生活中？','憶尋的寶藏盒通知讓我覺得被打擾。'];
+const S9=[['0 天','1 天','2～3 天','4～5 天','6～7 天'],['非常不同意','不同意','普通','同意','非常同意','未收到通知']],sc9=k=>S9[k===3?1:0];
+const PH9={pre:'前測中',w1:'第一段體驗中',mid:'等第一週問卷',w2:'第二段體驗中',post:'等後測',done:'已完成'};
+const EV9=['read','apply','save'],EVN9=['回顧收藏','幫我應用','儲存成果'];
+// change＝要改的設定，例如 {enabled:true} 或 {cross:true}；不帶就只是重新讀資料
+async function report9(change){
+ const d=await call9('report',{key:ADM.key,...(change||{})});
+ const cfg=$('#config9'),P=d.people,ids=Object.keys(P);
+ cfg.innerHTML=(d.loginOn?'':'<p style="color:#c0392b;font-weight:700">⚠ 網頁登入檢查關閉中：知道帳號代碼的人看得到別人的收藏和收穫。問題排除後，請到下面「網頁登入」開回來。</p>')
+  +'<label><input type="checkbox" id="study9" '+(d.enabled?'checked':'')+'> 啟用 LINE 前後測</label><p>同學可在 LINE 輸入「參與研究」。關閉會停止邀請與研究計次，已開始的期限不暫停。</p>'
+  +'<label><input type="checkbox" id="cross9" '+(d.cross?'checked':'')+(d.locked?' disabled':'')+'> 兩週對調比較（14 天）</label><p>關著：7 天，參加的人都會收到 3 次寶藏提醒，前後各問一次。打開：自動分兩組，一組第一週有提醒、另一組第二週有提醒，第 1、7、14 天各問一次。'+(d.locked?'<b>已經有人開始，這個設定鎖住了。</b>':'')+'</p>';
+ const flip=(sel,key)=>{$(sel).onchange=async e=>{const c=e.target;c.disabled=true;try{await report9({[key]:c.checked})}catch(err){c.checked=!c.checked;c.disabled=false;toast(err.message)}}};
+ flip('#study9','enabled');if(!d.locked)flip('#cross9','cross');
+ const box=document.createElement('details'),sum=document.createElement('summary');
+ sum.textContent='研究進度 · '+ids.length+' 人同意，'+ids.filter(id=>P[id].pre).length+' 人完成前測，'+ids.filter(id=>P[id].post).length+' 人全部完成';
+ box.append(sum);cfg.append(box);
+ for(const id of ids){const x=P[id],p=document.createElement('p');p.textContent=id+'　'+(x.design==='cross'?x.arm+' 組（第'+(x.arm==='A'?'一':'二')+'週有提醒）　':'')+PH9[x.phase]+'　已提醒 '+x.rem.join('＋')+' 次'+(x.stop?'（他按了停止）':'');box.append(p)}
+ draw9(d)
+}
+function draw9(d){
+ const P=d.people,ids=Object.keys(P),cross=ids.length?P[ids[0]].design==='cross':d.cross;
+ // 兩週對調：把每個人的兩份問卷換成「有提醒那週」「沒提醒那週」
+ const view=id=>{const x=P[id];if(!cross)return {id,a:x.pre,b:x.post,note:x.postOpen,annoy:x.post,use:[x.events,x.wev],x};
+  const A=x.arm==='A';return {id,a:A?x.post:x.mid,b:A?x.mid:x.post,pre:x.pre,note:A?x.midOpen:x.postOpen,noteOff:A?x.postOpen:x.midOpen,annoy:A?x.mid:x.post,use:A?[x.events,x.wev]:[x.events2,x.wev2],useOff:A?[x.events2,x.wev2]:[x.events,x.wev],x}};
+ const people=ids.filter(id=>P[id].pre&&P[id].post&&(!cross||P[id].mid)).map(view),n=people.length;
+ const topics=['主動回顧','理解重點','實際應用'],labels=['增加','不變','減少'],colors=['up','neutral','down'];
+ const from=cross?'沒提醒那週':'前測',to=cross?'有提醒那週':'後測';
+ let html='<div class="wrapS rp"><div class="headS"><i class="ham"></i>憶尋　/　研究管理</div><div class="between"><h1>收藏回顧研究</h1><small>'+(cross?'兩週對調':'7 天前後測')+'　·　'+n+' 人完成</small></div><div class="rnav"><button id="exportR">匯出 CSV ↓</button></div>';
+ if(!n)html+='<section><h2>還沒有人完成問卷</h2><p>這裡只顯示試算表裡的真資料。有人用同一個帳號答完'+(cross?'三':'兩')+'次問卷後，就會出現圖表。目前進度請看上面的「研究進度」。</p></section>';
+ else{
+  const counts=topics.map((s,j)=>[1,0,-1].map(v=>people.filter(p=>Math.sign(p.b[j]-p.a[j])===v).length));
+  const sumEv=(pick,i)=>EV9.map(k=>people.reduce((t,p)=>t+((pick(p)[i]||{})[k]||0),0));
+  const bars=nums=>'<div class="barsR" role="img" aria-label="'+nums.map((v,i)=>labels[i]+v+' 人').join('，')+'">'+nums.map((v,i)=>v?'<b class="'+colors[i]+'" style="width:'+v/n*100+'%" title="'+labels[i]+v+' 人">'+v+'</b>':'').join('')+'</div>';
+  const bar=(name,v,max,color,unit)=>'<div class="eventR"><span>'+name+'</span><div><i style="width:'+100*v/Math.max(1,max)+'%;background:'+color+'"></i></div><strong>'+v+unit+'</strong></div>';
+  const useBlock=(title,pick)=>{const line=sumEv(pick,0),web=sumEv(pick,1),max=Math.max(1,...line,...web);return '<h3>'+title+'</h3>'+EVN9.map((s,i)=>bar(s+'（LINE）',line[i],max,'#52778a',' 次')+bar(s+'（網頁）',web[i],max,'#8aa7b5',' 次')).join('')};
+  const freq=sc9(3).map((s,i)=>people.filter(p=>p.annoy[3]===i).length);
+  html+='<div class="headlineR"><b>'+n+' 人中，'+counts[0][0]+' 人'+(cross?'在有提醒那週更常回顧':'更常回顧')+'，'+counts[2][0]+' 人更常應用收藏</b><br>研究資料 · 只算問卷都答完的人。比的是自己填的天數區間（'+from+' → '+to+'）。</div>';
+  html+='<div class="pairR"><section><h2>'+from+' → '+to+' · 人數</h2><div class="legend">'+labels.map((s,i)=>'<i class="'+colors[i]+'"></i>'+s).join('　')+'</div>'+topics.map((s,i)=>'<div class="between"><b>'+s+'</b><small>'+counts[i][0]+' 人增加</small></div>'+bars(counts[i])).join('')+'<small>區間相同算不變。</small></section>';
+  html+='<section><h2>使用行為 · 總次數</h2><small>同一人可以重複操作。LINE 和網頁分開算</small>'+useBlock(cross?'有提醒那週':'這 7 天',p=>p.use)+(cross?useBlock('沒提醒那週',p=>p.useOff):'')+'</section></div>';
+  html+='<section><div class="between"><h2>逐人比較</h2><small>'+from+' → '+to+'</small></div><div class="rnav" id="pickR"></div><p id="questionR"></p><div class="recordsR labelsR"><b>代號</b><b>回答變化</b><b>頻率</b><b class="useR">回顧 / 應用 / 儲存（LINE＋網頁）</b></div><div id="dataR"></div></section>';
+  html+='<div class="pairR"><section><h2>通知讓我覺得被打擾</h2><small>'+(cross?'有提醒那週的問卷':'後測')+' · '+(freq[3]+freq[4])+' 人同意或非常同意</small>'+sc9(3).map((s,i)=>bar(s,freq[i],n,i===5?'#bebdb2':['#39745e','#63937a','#b6ab8e','#cc875b','#a6573c'][i],' 人')).join('')+'</section>';
+  html+='<section><h2>這週用上收藏的例子</h2><small>開放題，原文照列</small>'+people.map(p=>'<p><b>'+esc(p.id)+'</b>　'+esc(p.note||'（沒有）')+(cross?'<br><small>沒提醒那週：'+esc(p.noteOff||'（沒有）')+'</small>':'')+'</p>').join('')+'</section></div>';
+  html+='<section><h2>怎麼解讀這些數字？</h2><p>問卷問的是過去 7 天有幾天做過這件事；一天回顧三次，問卷只算一天，操作紀錄會記三次。</p><p>「幫我應用」記的是打開功能的次數，有沒有真的用上，請搭配「實際應用」和開放題一起看。</p><p class="noteR">'+(cross?'兩週對調可以比較有提醒和沒提醒，但人數少、每週只有 7 天，結果只能當初步觀察。':'沒有對照組，這些差異只能描述參與者的變化，不能說是憶尋造成的。')+'</p></section>';
+ }
+ $('#adminS').innerHTML=html+'</div>';
+ $('#exportR').onclick=()=>csv9(d,cross);
+ if(!n)return;
+ const rows=j=>{
+  $('#questionR').textContent=Q9[j];
+  $('#pickR').querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',k===j));
+  $('#dataR').innerHTML=people.map(p=>{const diff=p.b[j]-p.a[j],u=EV9.map(k=>((p.use[0]||{})[k]||0)+((p.use[1]||{})[k]||0));
+   return '<div class="recordsR"><b>'+esc(p.id)+'</b><span>'+sc9(j)[p.a[j]]+' → '+sc9(j)[p.b[j]]+'</span><span class="deltaR '+(diff>0?'pos':diff<0?'neg':'')+'">'+(diff>0?'↑ 增加':diff<0?'↓ 減少':'不變')+'</span><span class="useR">'+u.join(' / ')+'</span></div>'}).join('')
+ };
+ topics.forEach((s,i)=>btn9($('#pickR'),s,()=>rows(i)));rows(0)
+}
+// 匯出：一個人一列，三份問卷、兩段的次數、開放題都在
+function csv9(d,cross){
+ const P=d.people,q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',ans=(a,n)=>Array.from({length:n},(_,k)=>a?sc9(k)[a[k]]:'');
+ const ev=(x,keys)=>[x.events,x.wev,x.events2,x.wev2].flatMap(o=>keys.map(k=>(o||{})[k]||0));
+ const head=['代號','做法','組別','狀態','前測時間UTC','第一週問卷時間UTC','後測時間UTC','前測回顧','前測理解','前測應用','第一週回顧','第一週理解','第一週應用','第一週打擾','第一週例子','後測回顧','後測理解','後測應用','後測打擾','後測例子','各段提醒次數','停止提醒',
+  ...['第一段LINE','第一段網頁','第二段LINE','第二段網頁'].flatMap(s=>['回顧','應用','儲存','看收穫'].map(k=>s+k))];
+ const rows=[head].concat(Object.keys(P).map(id=>{const x=P[id];return [id,x.design==='cross'?'兩週對調':'7天前後測',x.arm,PH9[x.phase],x.preTime,x.midTime,x.postTime,...ans(x.pre,3),...ans(x.mid,4),x.midOpen,...ans(x.post,4),x.postOpen,x.rem.join('+'),x.stop?'是':'',
+  ...[x.events,x.wev,x.events2,x.wev2].flatMap((o,i)=>['read','apply','save',i%2?'view':'web'].map(k=>(o||{})[k]||0))]}));
+ const a=document.createElement('a');a.download='憶尋_研究資料.csv';a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+
+$('#openR9').onclick=()=>report9().catch(e=>toast(e.message));
 main();
 </script>
 </body>
