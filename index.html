@@ -1716,9 +1716,9 @@ const S9=[['0 天','1 天','2 天','3 天'],['非常不同意','不同意','普�
 const PH9={pre:'前測中',w1:'第一段',gap:'等第一段問卷',w2:'第二段',post:'等後測',done:'已完成'};
 // 時間軸上的代碼換成白話
 const TL9={'q:pre':'答完前測','q:mid':'答完第一段問卷','q:post':'答完後測','rem':'收到寶藏提醒','inv:mid':'收到第一段問卷的邀請','inv:post':'收到後測的邀請','stop':'按了停止提醒','resume':'恢復提醒',
- 'l:rbox':'從提醒點進寶藏盒','l:box':'自己打開寶藏盒','l:read':'回顧一份寶藏','l:apply':'打開幫我應用','l:save':'存了一份收穫','l:web':'從 LINE 連去看收穫',
+ 'l:rbox':'從提醒點進寶藏盒','l:box':'自己打開寶藏盒','l:read':'回顧一份寶藏','l:apply':'打開幫我應用','l:save':'存了一份收穫','l:drop':'刪掉一篇收藏','w:drop':'在網頁對話刪掉一篇收藏','l:web':'從 LINE 連去看收穫',
  'w:box':'在網頁打開寶藏盒','w:read':'在網頁回顧一份寶藏','w:apply':'在網頁打開幫我應用','w:save':'在網頁存了一份收穫','w:view':'在網頁看我的收穫'};
-const KEYS9=[['rbox','從提醒進來'],['box','自己打開'],['read','回顧'],['apply','應用'],['save','儲存']];
+const KEYS9=[['rbox','從提醒進來'],['box','自己打開'],['read','回顧'],['apply','應用'],['save','儲存'],['drop','刪除收藏']];
 let NAMES9=false,OPEN9='';
 const time9=t=>{if(!t)return '—';const d=new Date(t),p=n=>String(n).padStart(2,'0');return (d.getMonth()+1)+'/'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes())};
 const ago9=(t,now)=>{if(!t)return '還沒有';const m=Math.floor((now-t)/60000);return m<60?m+' 分鐘前':m<1440?Math.floor(m/60)+' 小時前':Math.floor(m/1440)+' 天前'};
@@ -1748,8 +1748,8 @@ function days9(p,len){
  return segs.map(sg=>'<span class="a9seg" title="第 '+sg+' 段'+(p.design==='cross'?(p.arm===(sg===1?'A':'B')?'（有提醒）':'（沒提醒）'):'')+'">'+Array.from({length:len},(_,i)=>{
   const k=sg+'-'+i,x=p.dl[k]||{},cur=p.day?p.day.split('-').map(Number):null;
   const reached=p.phase==='post'||p.phase==='done'||(p.phase==='gap'&&sg===1)||(cur&&(cur[0]>sg||(cur[0]===sg&&cur[1]>=i)));
-  const cls=!reached?'wait':x.rbox?'rem':(x.box||x.read||x.apply||x.save||x.view)?'self':'none';
-  const tip='第 '+(i+1)+' 天：'+(!reached?'還沒到':[x.rem?'有送提醒':'沒送提醒',x.rbox?'從提醒點進來 '+x.rbox+' 次':'',x.box?'自己打開 '+x.box+' 次':'',x.read?'回顧 '+x.read+' 次':'',x.apply?'應用 '+x.apply+' 次':'',x.save?'儲存 '+x.save+' 次':''].filter(Boolean).join('、'));
+  const cls=!reached?'wait':x.rbox?'rem':(x.box||x.read||x.apply||x.save||x.view||x.drop)?'self':'none';
+  const tip='第 '+(i+1)+' 天：'+(!reached?'還沒到':[x.rem?'有送提醒':'沒送提醒',x.rbox?'從提醒點進來 '+x.rbox+' 次':'',x.box?'自己打開 '+x.box+' 次':'',x.read?'回顧 '+x.read+' 次':'',x.apply?'應用 '+x.apply+' 次':'',x.save?'儲存 '+x.save+' 次':'',x.drop?'刪除 '+x.drop+' 篇':''].filter(Boolean).join('、'));
   return '<i class="a9d '+cls+'" title="'+tip+'">'+(x.rem?'🔔':(i+1))+'</i>'}).join('')+'</span>').join('')
 }
 function draw9(d){
@@ -1813,7 +1813,7 @@ function draw9(d){
 // 匯出：一個人一列。問卷、兩段的次數、每天狀況、開放題都在
 function csv9(d){
  const P=d.people,len=d.len||3,q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',ans=(a,n)=>Array.from({length:n},(_,k)=>a?sc9(k)[a[k]]:'');
- const segN=['第一段LINE','第一段網頁','第二段LINE','第二段網頁'],evK=['rbox','box','read','apply','save'],evN=['從提醒進來','自己打開','回顧','應用','儲存'];
+ const segN=['第一段LINE','第一段網頁','第二段LINE','第二段網頁'],evK=['rbox','box','read','apply','save','drop'],evN=['從提醒進來','自己打開','回顧','應用','儲存','刪除收藏'];
  const dayK=[1,2].flatMap(sg=>Array.from({length:len},(_,i)=>sg+'-'+i));
  const head=['代號','做法','組別','狀態','收藏篇數','開始時間','第二段開始時間','前測時間UTC','第一段問卷時間UTC','後測時間UTC','前測回顧','前測理解','前測應用','第一段回顧','第一段理解','第一段應用','第一段打擾','第一段例子','後測回顧','後測理解','後測應用','後測打擾','後測例子','第一段提醒次數','第二段提醒次數','停止提醒',
   ...segN.flatMap(s=>evN.concat(['看收穫']).map(k=>s+k)),...dayK.flatMap(k=>{const [sg,i]=k.split('-');return ['有提醒','從提醒進來','自己打開','回顧'].map(x=>'第'+sg+'段第'+(+i+1)+'天'+x)})];
