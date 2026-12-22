@@ -370,6 +370,29 @@ html.go-fail #goBox .goFail { display: block; }
   .pwbox .btn{margin-left:6px;padding:9px 14px;font-size:14px}
   .pwbox p{color:var(--muted);font-size:13px}
   @media (prefers-reduced-motion:reduce){.zoomer,.fadein,.sheet,.cell{transition:none;animation:none}}
+/* ===== 管理頁：研究（v9.0.3）===== */
+.a9{display:flex;flex-direction:column;gap:14px;margin:10px 0 18px}
+#config9:empty,#openR9{display:none}
+@media(min-width:900px){.a9{width:min(1080px,100vw - 48px);position:relative;left:50%;transform:translateX(-50%)}}
+.a9top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.a9top h2{margin:0;font-size:21px}.a9top small,.a9card h3 small{font-weight:400;color:var(--muted);font-size:14px}
+.a9 button{font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;border-radius:16px;padding:6px 12px;cursor:pointer}
+.a9nums{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.a9nums div{background:var(--soft);border-radius:14px;padding:10px 12px}.a9nums b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.a9nums span{font-size:13px;color:var(--muted)}
+.a9card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}.a9card h3{margin:0 0 8px;font-size:17px}.a9card h4{margin:10px 0 6px;font-size:15px}.a9card summary{font-weight:700;cursor:pointer}
+.a9al{margin:6px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.a9al .a9go{font-weight:700;border-color:#cc875b;color:#8a4b22}
+.a9legend{font-size:13px;color:var(--muted);margin-bottom:8px;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.a9row{display:grid;grid-template-columns:1.3fr 1.5fr 1.6fr .7fr 1.2fr 1fr;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 6px}
+.a9head{font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);padding-top:0}
+.a9 button.a9p{border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:15px}.a9 button.a9p:hover,.a9 button.a9p[aria-expanded="true"]{background:var(--soft)}
+.a9p small{color:var(--muted);font-size:12px}.a9due{color:#a6573c;font-size:13px}
+.a9seg{display:inline-flex;gap:3px;margin-right:8px}.a9d{display:inline-flex;width:24px;height:24px;border-radius:7px;align-items:center;justify-content:center;font-style:normal;font-size:12px;border:1px solid var(--line);background:#fff;color:var(--muted)}
+.a9d.rem{background:#39745e;border-color:#39745e;color:#fff}.a9d.self{background:#52778a;border-color:#52778a;color:#fff}.a9d.wait{background:#eceae2;border-style:dashed;color:#b5b2a6}
+.a9detail{display:grid;grid-template-columns:1fr 1.4fr;gap:18px;padding:6px 10px 16px;border-bottom:1px solid var(--line);background:#fcfbf6}.a9detail p{margin:4px 0;font-size:14px;line-height:1.6}
+.a9tl{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto;font-size:14px}.a9tl li{padding:4px 0;border-bottom:1px dashed var(--line)}.a9tl time{display:inline-block;min-width:92px;color:var(--muted);font-variant-numeric:tabular-nums}
+.a9t{border-collapse:collapse;font-size:13px;width:100%}.a9t th,.a9t td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:right}.a9t td:first-child,.a9t th:first-child{text-align:left}
+.a9two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:6px}
+.a9bar{display:grid;grid-template-columns:150px 1fr 56px;gap:8px;align-items:center;font-size:14px;margin:5px 0}.a9bar div{background:#f1efe8;border-radius:6px;height:12px;overflow:hidden}.a9bar i{display:block;height:100%}.a9bar b{text-align:right;font-variant-numeric:tabular-nums}
+.a9chg{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;margin:6px 0;font-size:14px}.a9stack{display:flex;height:22px;border-radius:6px;overflow:hidden}.a9stack i{font-style:normal;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}.a9stack .up{background:#39745e}.a9stack .same{background:#b6ab8e}.a9stack .down{background:#a6573c}
+@media(max-width:760px){.a9nums{grid-template-columns:repeat(3,1fr)}.a9row{grid-template-columns:1fr 1fr}.a9head{display:none}.a9detail,.a9two{grid-template-columns:1fr}.a9bar{grid-template-columns:110px 1fr 48px}}
 #adminS .wrapS.rp{width:min(1080px,100% - 32px)}
 #adminS .headS button{margin-left:auto}
 #adminS .rp h1{margin:0}
@@ -625,7 +648,7 @@ button:disabled:not(.crumbs button){cursor:default}
       <p>管理者頁面，請輸入管理密碼（指令碼屬性 ADMIN_KEY）</p>
       <input type="password" id="admPwIn" placeholder="管理密碼" autocomplete="off"><button type="button" class="btn pri" id="admPwGo">進入</button>
     </div>
-    <div id="admBody" hidden><p id="loginWarn" hidden style="color:#c0392b;font-weight:700;border:2px solid #c0392b;border-radius:12px;padding:10px 14px">⚠ 網頁登入檢查關閉中：知道帳號代碼的人看得到別人的收藏和收穫。問題排除後請開回來。</p><button id="openR9">研究設定與圖表 ↻</button><div id="config9"></div><div id="adminS"></div>
+    <div id="admBody" hidden><p id="loginWarn" hidden style="color:#c0392b;font-weight:700;border:2px solid #c0392b;border-radius:12px;padding:10px 14px">⚠ 網頁登入檢查關閉中：知道帳號代碼的人看得到別人的收藏和收穫。問題排除後請開回來。</p><button id="openR9">重新讀取研究資料 ↻</button><div id="config9"></div><div id="adminS"></div>
       <div class="adm-head">
         <h2>管理</h2><span class="muted small" id="admVer"></span><span class="sp"></span>
         <a class="btn" id="admSheet" href="#" target="_blank" rel="noopener">開試算表</a>
@@ -1586,7 +1609,7 @@ function home9(){
  h.innerHTML='<div class="dayUI">'+fmt(nowUI)+'　星期'+'日一二三四五六'[nowUI.getDay()]+'</div><h1>今天，想看點什麼？</h1><div class="hero9"><div class="row9"><h2>智慧寶藏盒</h2><span class="chest9"></span></div><p>我翻翻小倉庫，你來挑寶貝！</p><div id="box9"></div></div><div class="row9"><h2>現在有空</h2><div id="swapUI"></div></div><div id="mins9"></div><div id="read9"></div>';
  
  const box=$('#box9')
- btn9(box,'打開寶藏盒',async()=>box9(await call9('home')),true);
+ btn9(box,'打開寶藏盒',async()=>{count9('box');box9(await call9('home'))},true);
  const pool=ALL.slice().sort((a,b)=>Number(!!a.openedAt)-Number(!!b.openedAt)||a.savedAt-b.savedAt);
  const read=$('#read9');
  function pick(m){
@@ -1685,70 +1708,117 @@ function view9(g){
  btn9($('#inner9'),'全部收穫',()=>gains9(),true);
  btn9($('#inner9'),'刪除成果',async()=>{if(confirm('確定刪除這份成果？')){await call9('delete',{item:{key:g.key}});await gains9()}})
 }
-// ===== 管理頁：研究設定與圖表（v9.0.2：只顯示試算表裡的真資料，沒有模擬資料）=====
-const Q9=['過去 7 天，我有幾天主動回看收藏的內容？','過去 7 天，我有幾天能用自己的話說出收藏的重點？','過去 7 天，我有幾天把收藏的內容用在學習或生活中？','憶尋的寶藏盒通知讓我覺得被打擾。'];
-const S9=[['0 天','1 天','2～3 天','4～5 天','6～7 天'],['非常不同意','不同意','普通','同意','非常同意','未收到通知']],sc9=k=>S9[k===3?1:0];
-const PH9={pre:'前測中',w1:'第一段體驗中',mid:'等第一週問卷',w2:'第二段體驗中',post:'等後測',done:'已完成'};
-const EV9=['read','apply','save'],EVN9=['回顧收藏','幫我應用','儲存成果'];
-// change＝要改的設定，例如 {enabled:true} 或 {cross:true}；不帶就只是重新讀資料
+// ===== 管理頁：研究（v9.0.3 重新設計）=====
+// 由上到下：1 一眼看進度 → 2 需要注意的人 → 3 每個人一列 → 4 點開看這個人 → 圖表 → 設定
+// 只顯示試算表裡的真資料。平常只有代號，按「顯示暱稱」才會出現名字
+const Q9=['主動回顧','理解重點','實際應用','通知打擾'];
+const S9=[['0 天','1 天','2 天','3 天'],['非常不同意','不同意','普通','同意','非常同意','未收到通知']],sc9=k=>S9[k===3?1:0];
+const PH9={pre:'前測中',w1:'第一段',gap:'等第一段問卷',w2:'第二段',post:'等後測',done:'已完成'};
+// 時間軸上的代碼換成白話
+const TL9={'q:pre':'答完前測','q:mid':'答完第一段問卷','q:post':'答完後測','rem':'收到寶藏提醒','inv:mid':'收到第一段問卷的邀請','inv:post':'收到後測的邀請','stop':'按了停止提醒','resume':'恢復提醒',
+ 'l:rbox':'從提醒點進寶藏盒','l:box':'自己打開寶藏盒','l:read':'回顧一份寶藏','l:apply':'打開幫我應用','l:save':'存了一份收穫','l:web':'從 LINE 連去看收穫',
+ 'w:box':'在網頁打開寶藏盒','w:read':'在網頁回顧一份寶藏','w:apply':'在網頁打開幫我應用','w:save':'在網頁存了一份收穫','w:view':'在網頁看我的收穫'};
+const KEYS9=[['rbox','從提醒進來'],['box','自己打開'],['read','回顧'],['apply','應用'],['save','儲存']];
+let NAMES9=false,OPEN9='';
+const time9=t=>{if(!t)return '—';const d=new Date(t),p=n=>String(n).padStart(2,'0');return (d.getMonth()+1)+'/'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes())};
+const ago9=(t,now)=>{if(!t)return '還沒有';const m=Math.floor((now-t)/60000);return m<60?m+' 分鐘前':m<1440?Math.floor(m/60)+' 小時前':Math.floor(m/1440)+' 天前'};
+const sum9=(p,k)=>[p.events,p.wev,p.events2,p.wev2].reduce((t,o)=>t+((o||{})[k]||0),0);
+// change＝要改的設定，例如 {enabled:true}、{cross:true}；不帶就只是重新讀資料
 async function report9(change){
- const d=await call9('report',{key:ADM.key,...(change||{})});
- const cfg=$('#config9'),P=d.people,ids=Object.keys(P);
- cfg.innerHTML=(d.loginOn?'':'<p style="color:#c0392b;font-weight:700">⚠ 網頁登入檢查關閉中：知道帳號代碼的人看得到別人的收藏和收穫。問題排除後，請到下面「網頁登入」開回來。</p>')
-  +'<label><input type="checkbox" id="study9" '+(d.enabled?'checked':'')+'> 啟用 LINE 前後測</label><p>同學可在 LINE 輸入「參與研究」。關閉會停止邀請與研究計次，已開始的期限不暫停。</p>'
-  +'<label><input type="checkbox" id="cross9" '+(d.cross?'checked':'')+(d.locked?' disabled':'')+'> 兩週對調比較（14 天）</label><p>關著：7 天，有可回顧內容時最多發送 3 次寶藏提醒，前後各問一次。打開：自動分兩組，一組第一週有提醒、另一組第二週有提醒，前測後每滿 7 天開放一次問卷。'+(d.locked?'<b>已經有人開始，這個設定鎖住了。</b>':'')+'</p>';
- const flip=(sel,key)=>{$(sel).onchange=async e=>{const c=e.target;c.disabled=true;try{await report9({[key]:c.checked})}catch(err){c.checked=!c.checked;c.disabled=false;toast(err.message)}}};
- flip('#study9','enabled');if(!d.locked)flip('#cross9','cross');
- const box=document.createElement('details'),sum=document.createElement('summary');
- sum.textContent='研究進度 · '+ids.length+' 人同意，'+ids.filter(id=>P[id].pre).length+' 人完成前測，'+ids.filter(id=>P[id].post).length+' 人全部完成';
- box.append(sum);cfg.append(box);
- for(const id of ids){const x=P[id],p=document.createElement('p');p.textContent=id+'　'+(x.design==='cross'?x.arm+' 組（第'+(x.arm==='A'?'一':'二')+'週有提醒）　':'')+PH9[x.phase]+'　已提醒 '+x.rem.join('＋')+' 次'+(x.stop?'（他按了停止）':'');box.append(p)}
- draw9(d)
+ const d=await call9('report',{key:ADM.key,names:NAMES9,...(change||{})});
+ $('#config9').innerHTML='';draw9(d)
+}
+// 哪些人需要注意（回傳 [代號, 原因]）
+function alerts9(d){
+ const out=[],DAY=86400000;
+ for(const [id,p] of Object.entries(d.people)){
+  const cross=p.design==='cross',fin=cross?p.end2:p.end,rem=p.rem[0]+p.rem[1],add=t=>out.push([id,t]);
+  if(p.phase==='pre')add('同意了，但前測還沒答完');
+  if(['w1','w2','post'].includes(p.phase)&&!p.items)add('還沒存任何收藏');
+  if(rem>=2&&!sum9(p,'rbox')&&!sum9(p,'box'))add('提醒了 '+rem+' 次，都沒打開寶藏盒');
+  if(p.due==='mid'&&d.now-p.end>DAY)add('第一段問卷過了一天還沒答（他的第二段還沒開始）');
+  if(p.due==='post'&&d.now-fin>DAY)add('後測過了一天還沒答');
+  if(p.stop)add('按了停止提醒');
+ }
+ return out
+}
+// 一個人的每天狀況：每一段 3 格。灰＝還沒到；白＝沒動；綠＝從提醒點進來；藍＝自己打開或回顧；小鈴鐺＝那天有送提醒
+function days9(p,len){
+ const segs=p.design==='cross'?[1,2]:[1];
+ return segs.map(sg=>'<span class="a9seg" title="第 '+sg+' 段'+(p.design==='cross'?(p.arm===(sg===1?'A':'B')?'（有提醒）':'（沒提醒）'):'')+'">'+Array.from({length:len},(_,i)=>{
+  const k=sg+'-'+i,x=p.dl[k]||{},cur=p.day?p.day.split('-').map(Number):null;
+  const reached=p.phase==='post'||p.phase==='done'||(p.phase==='gap'&&sg===1)||(cur&&(cur[0]>sg||(cur[0]===sg&&cur[1]>=i)));
+  const cls=!reached?'wait':x.rbox?'rem':(x.box||x.read||x.apply||x.save||x.view)?'self':'none';
+  const tip='第 '+(i+1)+' 天：'+(!reached?'還沒到':[x.rem?'有送提醒':'沒送提醒',x.rbox?'從提醒點進來 '+x.rbox+' 次':'',x.box?'自己打開 '+x.box+' 次':'',x.read?'回顧 '+x.read+' 次':'',x.apply?'應用 '+x.apply+' 次':'',x.save?'儲存 '+x.save+' 次':''].filter(Boolean).join('、'));
+  return '<i class="a9d '+cls+'" title="'+tip+'">'+(x.rem?'🔔':(i+1))+'</i>'}).join('')+'</span>').join('')
 }
 function draw9(d){
- const P=d.people,ids=Object.keys(P),cross=ids.length?P[ids[0]].design==='cross':d.cross;
- // 兩週對調：把每個人的兩份問卷換成「有提醒那週」「沒提醒那週」
- const view=id=>{const x=P[id];if(!cross)return {id,a:x.pre,b:x.post,note:x.postOpen,annoy:x.post,use:[x.events,x.wev],x};
-  const A=x.arm==='A';return {id,a:A?x.post:x.mid,b:A?x.mid:x.post,pre:x.pre,note:A?x.midOpen:x.postOpen,noteOff:A?x.postOpen:x.midOpen,annoy:A?x.mid:x.post,use:A?[x.events,x.wev]:[x.events2,x.wev2],useOff:A?[x.events2,x.wev2]:[x.events,x.wev],x}};
- const people=ids.filter(id=>P[id].pre&&P[id].post&&(!cross||P[id].mid)).map(view),n=people.length;
- const topics=['主動回顧','理解重點','實際應用'],labels=['增加','不變','減少'],colors=['up','neutral','down'];
- const from=cross?'沒提醒那週':'前測',to=cross?'有提醒那週':'後測';
- let html='<div class="wrapS rp"><div class="headS"><i class="ham"></i>憶尋　/　研究管理</div><div class="between"><h1>收藏回顧研究</h1><small>'+(cross?'兩週對調':'7 天前後測')+'　·　'+n+' 人完成</small></div><div class="rnav"><button id="exportR">匯出 CSV ↓</button></div>';
- if(!n)html+='<section><h2>還沒有人完成問卷</h2><p>這裡只顯示試算表裡的真資料。有人用同一個帳號答完'+(cross?'三':'兩')+'次問卷後，就會出現圖表。目前進度請看上面的「研究進度」。</p></section>';
- else{
-  const counts=topics.map((s,j)=>[1,0,-1].map(v=>people.filter(p=>Math.sign(p.b[j]-p.a[j])===v).length));
-  const sumEv=(pick,i)=>EV9.map(k=>people.reduce((t,p)=>t+((pick(p)[i]||{})[k]||0),0));
-  const bars=nums=>'<div class="barsR" role="img" aria-label="'+nums.map((v,i)=>labels[i]+v+' 人').join('，')+'">'+nums.map((v,i)=>v?'<b class="'+colors[i]+'" style="width:'+v/n*100+'%" title="'+labels[i]+v+' 人">'+v+'</b>':'').join('')+'</div>';
-  const bar=(name,v,max,color,unit)=>'<div class="eventR"><span>'+name+'</span><div><i style="width:'+100*v/Math.max(1,max)+'%;background:'+color+'"></i></div><strong>'+v+unit+'</strong></div>';
-  const useBlock=(title,pick)=>{const line=sumEv(pick,0),web=sumEv(pick,1),max=Math.max(1,...line,...web);return '<h3>'+title+'</h3>'+EVN9.map((s,i)=>bar(s+'（LINE）',line[i],max,'#52778a',' 次')+bar(s+'（網頁）',web[i],max,'#8aa7b5',' 次')).join('')};
-  const freq=sc9(3).map((s,i)=>people.filter(p=>p.annoy[3]===i).length);
-  html+='<div class="headlineR"><b>'+n+' 人中，'+counts[0][0]+' 人'+(cross?'在有提醒那週更常回顧':'更常回顧')+'，'+counts[2][0]+' 人更常應用收藏</b><br>研究資料 · 只算問卷都答完的人。比的是自己填的天數區間（'+from+' → '+to+'）。</div>';
-  html+='<div class="pairR"><section><h2>'+from+' → '+to+' · 人數</h2><div class="legend">'+labels.map((s,i)=>'<i class="'+colors[i]+'"></i>'+s).join('　')+'</div>'+topics.map((s,i)=>'<div class="between"><b>'+s+'</b><small>'+counts[i][0]+' 人增加</small></div>'+bars(counts[i])).join('')+'<small>區間相同算不變。</small></section>';
-  html+='<section><h2>使用行為 · 總次數</h2><small>同一人可以重複操作。LINE 和網頁分開算</small>'+useBlock(cross?'有提醒那週':'這 7 天',p=>p.use)+(cross?useBlock('沒提醒那週',p=>p.useOff):'')+'</section></div>';
-  html+='<section><div class="between"><h2>逐人比較</h2><small>'+from+' → '+to+'</small></div><div class="rnav" id="pickR"></div><p id="questionR"></p><div class="recordsR labelsR"><b>代號</b><b>回答變化</b><b>頻率</b><b class="useR">回顧 / 應用 / 儲存（LINE＋網頁）</b></div><div id="dataR"></div></section>';
-  html+='<div class="pairR"><section><h2>通知讓我覺得被打擾</h2><small>'+(cross?'有提醒那週的問卷':'後測')+' · '+(freq[3]+freq[4])+' 人同意或非常同意</small>'+sc9(3).map((s,i)=>bar(s,freq[i],n,i===5?'#bebdb2':['#39745e','#63937a','#b6ab8e','#cc875b','#a6573c'][i],' 人')).join('')+'</section>';
-  html+='<section><h2>這週用上收藏的例子</h2><small>開放題，原文照列</small>'+people.map(p=>'<p><b>'+esc(p.id)+'</b>　'+esc(p.note||'（沒有）')+(cross?'<br><small>沒提醒那週：'+esc(p.noteOff||'（沒有）')+'</small>':'')+'</p>').join('')+'</section></div>';
-  html+='<section><h2>怎麼解讀這些數字？</h2><p>問卷問的是過去 7 天有幾天做過這件事；一天回顧三次，問卷只算一天，操作紀錄會記三次。</p><p>「幫我應用」記的是打開功能的次數，有沒有真的用上，請搭配「實際應用」和開放題一起看。</p><p class="noteR">'+(cross?'兩週對調可以比較有提醒和沒提醒，但人數少、每週只有 7 天，結果只能當初步觀察。':'沒有對照組，這些差異只能描述參與者的變化，不能說是憶尋造成的。')+'</p></section>';
+ const P=d.people,ids=Object.keys(P),n=ids.length,len=d.len||3,cross=n?P[ids[0]].design==='cross':d.cross;
+ const cnt=f=>ids.filter(id=>f(P[id])).length,al=alerts9(d);
+ let h='<div class="a9">';
+ // ---- 1. 一眼看進度 ----
+ h+='<div class="a9top"><h2>研究進度　<small>'+(cross?'兩段對調（'+len+'＋'+len+' 天）':len+' 天前後測')+(d.enabled?'　·　進行中':'　·　<b style="color:#c0392b">研究關閉中</b>')+'</small></h2><span><button type="button" id="a9names">'+(NAMES9?'隱藏暱稱':'顯示暱稱')+'</button> <button type="button" id="a9csv">匯出 CSV</button> <button type="button" id="a9re">重新整理</button></span></div>';
+ h+='<div class="a9nums">'+[['已同意',n],['前測中',cnt(p=>p.phase==='pre')],['體驗中',cnt(p=>p.phase==='w1'||p.phase==='w2')],['該答問卷',cnt(p=>p.due)],['全部完成',cnt(p=>p.phase==='done')]].map(x=>'<div><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('')+'</div>';
+ // ---- 2. 需要注意的人 ----
+ h+='<section class="a9card"><h3>需要注意的人　<small>'+(al.length?al.length+' 件':'')+'</small></h3>'+(al.length?al.map(a=>'<p class="a9al"><button type="button" class="a9go" data-id="'+esc(a[0])+'">'+esc(a[0])+(P[a[0]].name?'（'+esc(P[a[0]].name)+'）':'')+'</button>'+esc(a[1])+'</p>').join(''):'<p class="muted">'+(n?'目前沒有需要特別注意的人。':'還沒有人參加。同學在 LINE 輸入「參與研究」就會出現在這裡。')+'</p>')+'</section>';
+ // ---- 3. 每個人一列 ----
+ if(n){
+  h+='<section class="a9card"><h3>每個人</h3><div class="a9legend"><i class="a9d rem">1</i>從提醒點進來　<i class="a9d self">1</i>自己打開　<i class="a9d none">1</i>沒動　<i class="a9d wait">1</i>還沒到　🔔 那天有送提醒</div>';
+  h+='<div class="a9row a9head"><span>代號</span><span>現在</span><span>每天狀況</span><span>收藏</span><span>回顧／應用／儲存</span><span>最後活動</span></div>';
+  for(const id of ids){
+   const p=P[id],cur=p.day?p.day.split('-').map(Number):null,last=Math.max(p.lastSave||0,p.tl.length?p.tl[p.tl.length-1][0]:0);
+   const where=PH9[p.phase]+(cur?'第 '+(cur[1]+1)+' 天':'')+(p.due?'　<b class="a9due">該答'+(p.due==='mid'?'第一段問卷':'後測')+'</b>':'');
+   h+='<button type="button" class="a9row a9p" data-id="'+esc(id)+'" aria-expanded="'+(OPEN9===id)+'"><span><b>'+esc(id)+'</b>'+(p.name?'<br><small>'+esc(p.name)+'</small>':'')+(cross?'<br><small>'+p.arm+' 組</small>':'')+'</span><span>'+where+'</span><span>'+days9(p,len)+'</span><span>'+p.items+' 篇</span><span>'+sum9(p,'read')+'／'+sum9(p,'apply')+'／'+sum9(p,'save')+'</span><span>'+ago9(last,d.now)+'</span></button>';
+   // ---- 4. 點開看這個人 ----
+   if(OPEN9===id){
+    const ans=(a,m)=>a?a.map((v,i)=>Q9[i]+'：'+sc9(i)[v]).join('　'):'（還沒答）',segs=cross?[['第一段',p.events,p.wev],['第二段',p.events2,p.wev2]]:[['這 '+len+' 天',p.events,p.wev]];
+    h+='<div class="a9detail"><div><h4>他做了什麼</h4>'+(p.tl.length?'<ol class="a9tl">'+p.tl.slice().reverse().map(e=>'<li><time>'+time9(e[0])+'</time>'+esc(TL9[e[1]]||e[1])+'</li>').join('')+'</ol>':'<p class="muted">還沒有紀錄。</p>')+'</div>';
+    h+='<div><h4>時間</h4><p>開始 '+time9(p.start)+'　第一段結束 '+time9(p.end)+(cross?(p.end2?'<br>第二段 '+time9(p.end2-len*86400000)+' 開始　'+time9(p.end2)+' 結束':'<br>第二段還沒開始（等他答第一段問卷）'):'')+'<br>已提醒 '+(cross?'第一段 '+p.rem[0]+' 次、第二段 '+p.rem[1]+' 次':p.rem[0]+' 次')+(p.stop?'（他按了停止）':'')+'</p>';
+    h+='<h4>問卷</h4><p><b>前測</b>　'+ans(p.pre)+'<br><small>'+time9(Date.parse(p.preTime))+'</small></p>'+(cross?'<p><b>第一段問卷</b>　'+ans(p.mid)+'<br>例子：'+esc(p.midOpen||'（沒有）')+'<br><small>'+time9(Date.parse(p.midTime))+'</small></p>':'')+'<p><b>後測</b>　'+ans(p.post)+'<br>例子：'+esc(p.postOpen||'（沒有）')+'<br><small>'+time9(Date.parse(p.postTime))+'</small></p>';
+    h+='<h4>次數</h4><table class="a9t"><tr><th></th>'+KEYS9.map(k=>'<th>'+k[1]+'</th>').join('')+'<th>看收穫</th></tr>'+segs.map(sg=>['LINE','網頁'].map((w,j)=>'<tr><td>'+sg[0]+' '+w+'</td>'+KEYS9.map(k=>'<td>'+((sg[1+j]||{})[k[0]]||0)+'</td>').join('')+'<td>'+((sg[1+j]||{})[j?'view':'web']||0)+'</td></tr>').join('')).join('')+'</table></div></div>';
+   }
+  }
+  h+='</section>'
  }
- $('#adminS').innerHTML=html+'</div>';
- $('#exportR').onclick=()=>csv9(d,cross);
- if(!n)return;
- const rows=j=>{
-  $('#questionR').textContent=Q9[j];
-  $('#pickR').querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',k===j));
-  $('#dataR').innerHTML=people.map(p=>{const diff=p.b[j]-p.a[j],u=EV9.map(k=>((p.use[0]||{})[k]||0)+((p.use[1]||{})[k]||0));
-   return '<div class="recordsR"><b>'+esc(p.id)+'</b><span>'+sc9(j)[p.a[j]]+' → '+sc9(j)[p.b[j]]+'</span><span class="deltaR '+(diff>0?'pos':diff<0?'neg':'')+'">'+(diff>0?'↑ 增加':diff<0?'↓ 減少':'不變')+'</span><span class="useR">'+u.join(' / ')+'</span></div>'}).join('')
- };
- topics.forEach((s,i)=>btn9($('#pickR'),s,()=>rows(i)));rows(0)
+ // ---- 圖表：只算問卷都答完的人 ----
+ const view=id=>{const x=P[id];if(!cross)return {id,a:x.pre,b:x.post,note:x.postOpen,annoy:x.post,on:[x.events,x.wev],rem:x.rem[0]};
+  const A=x.arm==='A';return {id,a:A?x.post:x.mid,b:A?x.mid:x.post,note:A?x.midOpen:x.postOpen,noteOff:A?x.postOpen:x.midOpen,annoy:A?x.mid:x.post,on:A?[x.events,x.wev]:[x.events2,x.wev2],off:A?[x.events2,x.wev2]:[x.events,x.wev],rem:x.rem[A?0:1]}};
+ const done=ids.filter(id=>P[id].pre&&P[id].post&&(!cross||P[id].mid)).map(view),m=done.length;
+ const from=cross?'沒提醒那段':'前測',to=cross?'有提醒那段':'後測';
+ h+='<section class="a9card"><h3>結果　<small>'+m+' 人答完全部問卷　·　'+from+' → '+to+'</small></h3>';
+ if(!m)h+='<p class="muted">還沒有人答完全部問卷。有人答完後，這裡會出現圖表。</p>';
+ else{
+  const tot=(pick,k)=>done.reduce((t,p)=>t+(pick(p)||[]).reduce((s,o)=>s+((o||{})[k]||0),0),0),bar=(name,v,max,color,unit)=>'<div class="a9bar"><span>'+name+'</span><div><i style="width:'+100*v/Math.max(1,max)+'%;background:'+color+'"></i></div><b>'+v+unit+'</b></div>';
+  h+='<div class="a9two"><div><h4>自己填的天數有沒有變多</h4>'+[0,1,2].map(j=>{const up=done.filter(p=>p.b[j]>p.a[j]).length,same=done.filter(p=>p.b[j]===p.a[j]).length;return '<p class="a9chg"><b>'+Q9[j]+'</b><span class="a9stack">'+(up?'<i class="up" style="flex:'+up+'">'+up+'</i>':'')+(same?'<i class="same" style="flex:'+same+'">'+same+'</i>':'')+(m-up-same?'<i class="down" style="flex:'+(m-up-same)+'">'+(m-up-same)+'</i>':'')+'</span></p>'}).join('')+'<small>綠＝變多　灰＝一樣　紅＝變少（人數）</small></div>';
+  const sent=done.reduce((t,p)=>t+p.rem,0),rb=tot(p=>p.on,'rbox'),sb=tot(p=>p.on,'box'),mx=Math.max(1,sent,rb,sb,cross?tot(p=>p.off,'box'):0);
+  h+='<div><h4>提醒有沒有被點開</h4>'+bar('送出提醒',sent,mx,'#b6ab8e',' 次')+bar('從提醒點進來',rb,mx,'#39745e',' 次')+bar('自己打開'+(cross?'（有提醒那段）':''),sb,mx,'#52778a',' 次')+(cross?bar('自己打開（沒提醒那段）',tot(p=>p.off,'box'),mx,'#8aa7b5',' 次'):'')+'<small>LINE 和網頁合計。同一個人可以重複操作。</small></div></div>';
+  const freq=sc9(3).map((s,i)=>done.filter(p=>p.annoy[3]===i).length);
+  h+='<div class="a9two"><div><h4>通知讓我覺得被打擾</h4>'+sc9(3).map((s,i)=>bar(s,freq[i],m,i===5?'#bebdb2':['#39745e','#63937a','#b6ab8e','#cc875b','#a6573c'][i],' 人')).join('')+'</div>';
+  h+='<div><h4>用上收藏的例子（原文）</h4>'+done.map(p=>'<p><b>'+esc(p.id)+'</b>　'+esc(p.note||'（沒有）')+(cross?'<br><small>沒提醒那段：'+esc(p.noteOff||'（沒有）')+'</small>':'')+'</p>').join('')+'</div></div>';
+  h+='<p class="muted small">'+(cross?'有對調可以比較有提醒和沒提醒，但每段只有 '+len+' 天、人數也少，只能當初步觀察。':'沒有對照組，這些差異只能描述參與者的變化，不能說是憶尋造成的。')+'選項只有 0～'+len+' 天，前測就填滿的人沒有進步空間。</p>'
+ }
+ h+='</section>';
+ // ---- 設定（放最下面）----
+ h+='<details class="a9card"><summary>研究設定</summary><label><input type="checkbox" id="study9" '+(d.enabled?'checked':'')+'> 啟用研究（同學在 LINE 輸入「參與研究」加入）</label><p class="muted small">關掉會停止邀請、提醒和計次；已經開始的人，時間照樣在走。</p>'
+  +'<label><input type="checkbox" id="cross9" '+(d.cross?'checked':'')+(d.locked?' disabled':'')+'> 兩段對調比較（'+len+'＋'+len+' 天）</label><p class="muted small">關著：'+len+' 天，每天晚上 7 點提醒一次，滿 '+len+' 天馬上送後測。打開：自動分兩組，一組前 '+len+' 天有提醒、另一組後 '+len+' 天有提醒。滿 '+len+' 天送第一段問卷，他答完才開始第二段，再滿 '+len+' 天送後測。'+(d.locked?'<b>已經有人開始，這個設定鎖住了。</b>':'')+'</p></details></div>';
+ $('#adminS').innerHTML=h;
+ const flip=(sel,key)=>{const el=$(sel);if(el&&!el.disabled)el.onchange=async e=>{const c=e.target;c.disabled=true;try{await report9({[key]:c.checked})}catch(err){c.checked=!c.checked;c.disabled=false;toast(err.message)}}};
+ flip('#study9','enabled');flip('#cross9','cross');
+ $('#a9re').onclick=()=>report9().catch(e=>toast(e.message));
+ $('#a9names').onclick=()=>{NAMES9=!NAMES9;report9().catch(e=>toast(e.message))};
+ $('#a9csv').onclick=()=>csv9(d);
+ const openP=id=>{OPEN9=OPEN9===id?'':id;draw9(d);const el=document.querySelector('.a9p[data-id="'+id+'"]');if(el&&OPEN9)el.scrollIntoView({block:'nearest'})};
+ document.querySelectorAll('#adminS .a9p,#adminS .a9go').forEach(b=>b.onclick=()=>{if(b.classList.contains('a9go'))OPEN9='';openP(b.dataset.id)})
 }
-// 匯出：一個人一列，三份問卷、兩段的次數、開放題都在
-function csv9(d,cross){
- const P=d.people,q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',ans=(a,n)=>Array.from({length:n},(_,k)=>a?sc9(k)[a[k]]:'');
- const ev=(x,keys)=>[x.events,x.wev,x.events2,x.wev2].flatMap(o=>keys.map(k=>(o||{})[k]||0));
- const head=['代號','做法','組別','狀態','前測時間UTC','第一週問卷時間UTC','後測時間UTC','前測回顧','前測理解','前測應用','第一週回顧','第一週理解','第一週應用','第一週打擾','第一週例子','後測回顧','後測理解','後測應用','後測打擾','後測例子','各段提醒次數','停止提醒',
-  ...['第一段LINE','第一段網頁','第二段LINE','第二段網頁'].flatMap(s=>['回顧','應用','儲存','看收穫'].map(k=>s+k))];
- const rows=[head].concat(Object.keys(P).map(id=>{const x=P[id];return [id,x.design==='cross'?'兩週對調':'7天前後測',x.arm,PH9[x.phase],x.preTime,x.midTime,x.postTime,...ans(x.pre,3),...ans(x.mid,4),x.midOpen,...ans(x.post,4),x.postOpen,x.rem.join('+'),x.stop?'是':'',
-  ...[x.events,x.wev,x.events2,x.wev2].flatMap((o,i)=>['read','apply','save',i%2?'view':'web'].map(k=>(o||{})[k]||0))]}));
+// 匯出：一個人一列。問卷、兩段的次數、每天狀況、開放題都在
+function csv9(d){
+ const P=d.people,len=d.len||3,q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',ans=(a,n)=>Array.from({length:n},(_,k)=>a?sc9(k)[a[k]]:'');
+ const segN=['第一段LINE','第一段網頁','第二段LINE','第二段網頁'],evK=['rbox','box','read','apply','save'],evN=['從提醒進來','自己打開','回顧','應用','儲存'];
+ const dayK=[1,2].flatMap(sg=>Array.from({length:len},(_,i)=>sg+'-'+i));
+ const head=['代號','做法','組別','狀態','收藏篇數','開始時間','第二段開始時間','前測時間UTC','第一段問卷時間UTC','後測時間UTC','前測回顧','前測理解','前測應用','第一段回顧','第一段理解','第一段應用','第一段打擾','第一段例子','後測回顧','後測理解','後測應用','後測打擾','後測例子','第一段提醒次數','第二段提醒次數','停止提醒',
+  ...segN.flatMap(s=>evN.concat(['看收穫']).map(k=>s+k)),...dayK.flatMap(k=>{const [sg,i]=k.split('-');return ['有提醒','從提醒進來','自己打開','回顧'].map(x=>'第'+sg+'段第'+(+i+1)+'天'+x)})];
+ const rows=[head].concat(Object.keys(P).map(id=>{const x=P[id];return [id,x.design==='cross'?'兩段對調':len+'天前後測',x.arm,PH9[x.phase],x.items,x.start?new Date(x.start).toISOString():'',x.end2?new Date(x.end2-len*86400000).toISOString():'',x.preTime,x.midTime,x.postTime,...ans(x.pre,3),...ans(x.mid,4),x.midOpen,...ans(x.post,4),x.postOpen,x.rem[0],x.rem[1],x.stop?'是':'',
+  ...[x.events,x.wev,x.events2,x.wev2].flatMap((o,i)=>evK.concat([i%2?'view':'web']).map(k=>(o||{})[k]||0)),...dayK.flatMap(k=>{const y=x.dl[k]||{};return [y.rem?1:0,y.rbox||0,y.box||0,y.read||0]})]}));
  const a=document.createElement('a');a.download='憶尋_研究資料.csv';a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 
