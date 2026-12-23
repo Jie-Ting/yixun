@@ -572,7 +572,18 @@ button:disabled:not(.crumbs button){cursor:default}
 #atlas907 .pending{margin:8px 0;width:100%}
 #page-map .tabs button{font-size:17px}
 </style>
-<script src="atlas.js"></script>
+<script src="atlas.js?v=town1"></script>
+<style>#atlas907 .townOpen,.v9 .townPage,.townHead{display:flex;width:100%;align-items:center;text-align:left;gap:12px;font-size:18px;line-height:1.55;color:#254e40;border:1px solid #d5dfcc;border-radius:18px;padding:10px 13px;background:linear-gradient(110deg,#fcf4dc,#edf4e7);margin:8px 0;overflow-wrap:anywhere}
+.townOpen img,.townPage img,.townHead img{width:clamp(54px,16vw,78px);height:auto;flex:none}
+.townOpen span,.townPage span{flex:1;min-width:0}
+.townOpen small,.townPage strong{display:block}
+.townOpen small,.v9 .townPage{font-size:16px;font-weight:500}
+.v9 .townPage{background:#fffdf7;margin:10px 0}
+.v9 .townPage strong,.townHead b,#atlas907 .townOpen span{font-size:19px;font-weight:800}
+.townPage>b,.townOpen>b{font-size:26px}
+.v9 .townPage:hover,#atlas907 .townOpen:hover{background:#f5edd1}
+@media(max-width:380px){.townHead,.v9 .townPage,#atlas907 .townOpen{gap:7px;padding:8px}.townOpen small{font-size:15px}}
+</style>
 </head>
 <body>
 <div id="goBox" role="status"><div class="goWait">正在打開原文…</div><div class="goFail">這個連結打不開了，可能是這篇已經刪掉。<br><a href="./">回到收藏地圖</a></div></div>
@@ -868,17 +879,18 @@ const rangeLabel = () => { if (WEEK == null) return '到目前為止'; const now
 // ====== 總控：依 TAB 與 POS 畫畫面 ======
 let destroyAtlas907=null, atlasSource907=null, atlasWeek907=null, atlasState907=''
 function drawAtlas907(root,items,pend){
+ town9.ensure()
  const signature=JSON.stringify(items.map(it=>[it.id,it.big,it.small,it.status,!!it.openedAt]))
  if(destroyAtlas907 && atlasSource907===ALL && atlasWeek907===WEEK && signature===atlasState907)return
  atlasState907=signature
  if(destroyAtlas907)destroyAtlas907()
  atlasSource907=ALL;atlasWeek907=WEEK
- root.innerHTML='<div class="heading"><span id="where">正在畫地圖…</span><button id="names">純地景</button></div>'+
+ root.innerHTML='<div id="townStrip"></div><div class="heading"><span id="where">正在畫地圖…</span><button id="names">純地景</button></div>'+
  '<div class="stage"><canvas tabindex="0" aria-label="收藏地圖，方向鍵移動，加減鍵縮放，也可從下方清單開啟小區"></canvas><div class="tools"><button id="minus" aria-label="縮小">−</button><span id="scale">100%</span><button id="plus" aria-label="放大">＋</button><button id="home">全景</button></div></div>'+
  '<button class="pending" hidden></button><div class="zones"></div>'
  const fallback=()=>{if(destroyAtlas907)destroyAtlas907();destroyAtlas907=null;window.YixunAtlas=null;if(PAGE==='map'&&TAB==='map'&&POS.level===1){render();toast('地圖素材暫時無法載入，已切換為方格。')}}
  try{
- destroyAtlas907=window.YixunAtlas.mount(root,{items:items.filter(it=>!isPending(it)),pending:pend.length,base:'./',
+ town9.strip();destroyAtlas907=window.YixunAtlas.mount(root,{town:town9,items:items.filter(it=>!isPending(it)),pending:pend.length,base:'./',
  onArea:big=>logEvent('level_big',big),onGroup:(big,small)=>goto({level:3,big,small}),
  onPending:()=>goto({level:3,pending:true}),onItem:it=>openDetail(it),onFail:fallback})
  }catch(e){console.warn(e);fallback()}
@@ -1139,7 +1151,7 @@ function closeSheet() { $('#sheet').classList.remove('open'); $('#sheet').setAtt
 $('#closeSheet').addEventListener('click', closeSheet);
 
 async function markOpened(it) {
-  if (!it.openedAt) it.openedAt = new Date();
+  if (!it.openedAt) it.openedAt = new Date();town9.strip();
   if (USER.userId !== 'demo') api(`action=open&id=${it.id}`).catch(() => {});
   it.opens = (it.opens || 0) + 1;
   render();
@@ -1631,7 +1643,7 @@ function post9(p){
 }
 async function call9(op,args={}){
  const d=await post9({op,userId:USER.userId,sk:SK,...args});
- if(!d.ok)throw Error(d.error||'操作未完成');return d
+ if(!d.ok)throw Error(d.error||'操作未完成');if(op==='save'||op==='delete')town9.sync();return d
 }
 const dlg9=document.createElement('dialog');dlg9.className='v9';document.body.append(dlg9);
 function panel9(title,body){
@@ -1669,6 +1681,7 @@ function home9(){
   if(m){const hint=document.createElement('p');hint.className='sub9';hint.textContent=m===1?'快速讀一個重點':m===5?(pair?'一起統整 · '+pair.title:'用五分鐘寫下一個想法'):'跟著三步驟練習';read.append(hint)}
   btn9(read,'幫我應用',()=>apply9(pair?[t,pair]:[t]),true);
   btn9(read,'記下想法',()=>edit9({title:t.title.slice(0,140),body:'',kind:'想法',ids:[t.id]}));
+  btn9(read,'我回顧了',async()=>{await town9.record([t]);toast('已記入小鎮發現簿')});
   btn9(read,'查看收藏',()=>openDetail(t));btn9($('#swapUI'),'換一篇',()=>{index9++;pick(m)});
   if(m===15)btn9(read,'帶我一步步做',()=>guide9([t]));
   $('#mins9').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',[0,1,5,15][i]===m))
@@ -1676,6 +1689,116 @@ function home9(){
  ;[0,1,5,15].forEach(m=>btn9($('#mins9'),m?m+' 分鐘':'為你推薦',()=>{index9=0;pick(m)}));pick(0)
 }
 // 記一次網頁上的操作（read 回顧／apply 幫我應用／view 看收穫）。記不到也不影響使用
+// 個人發現簿。週篩選只改變顯示範圍。
+const town9=(()=>{
+ const pet=new Image(),api={pet,strip,ensure,sync,record,open:book,seen,lit,bloom:blossom}
+ let reads=new Map(),works=[],lights=new Set(),owner='',state='idle',seq=0,stamp=0
+ const art=k=>'./hamster-'+k+'.png',group=t=>JSON.stringify([t.big,t.small||'未分類'])
+ const current=()=>inRange().filter(t=>!isPending(t))
+ const allowed=()=>USER&&USER.userId&&USER.userId!=='demo'&&USER.userId!=='admin'&&(SK||NOLOGIN)
+ function lit(t){return lights.has(t.id)}
+ function seen(t){return !!t.openedAt||reads.has(t.id)||lit(t)}
+ pet.onload=()=>api.repaint?.()
+ function ensure(){
+   if(owner!==USER.userId){owner=USER.userId;seq++;reads.clear();works=[];lights.clear();state='idle'}
+   if(allowed()&&(state==='idle'||Date.now()-stamp>60000&&state!=='loading'))sync()
+   strip()
+ }
+ async function sync(){
+   if(!allowed())return
+   const token=++seq,who=USER.userId;state='loading';stamp=Date.now()
+   try{
+     const d=await call9('town')
+     if(seq!==token||who!==USER.userId)return
+     reads=new Map(d.seen);works=d.works;lights=new Set(works.flatMap(w=>w.ids));state='ready'
+   }catch(e){if(seq!==token)return;state='error'}
+   strip()
+ }
+ async function record(list,box=false){
+   if(!allowed())return
+   try{
+    const ids=list.map(t=>t.id),who=USER.userId
+    await call9(box?'count':'townRead',{k:'read',ids})
+    if(who!==USER.userId)return
+    ids.forEach(id=>reads.set(id,Date.now()));strip()
+    if(state!=='ready')sync()
+   }catch(e){if(!box)throw e;toast('這次摘要未能同步到發現簿')}
+ }
+ function summary(){
+   const all=current(),r=all.filter(seen),n=r.filter(lit),ids=new Set(all.map(t=>t.id)),notes=works.filter(w=>w.ids.some(id=>ids.has(id)))
+   const picture=n.length?'life':r.length?'study':'world'
+   return {all,r,n,notes,picture}
+ }
+ function strip(){
+   const el=$('#townStrip');if(!el)return
+   const {all,r,n,picture}=summary()
+   if(pet.getAttribute('src')!==art(picture))pet.src=art(picture)
+   const text=state==='error'?'同步失敗，點此重試':state==='loading'?'正在翻閱紀錄…':'收藏 '+all.length+'　✿ 回顧 '+r.length+'　✦ 應用 '+n.length
+   el.innerHTML='<button class="townOpen"><img alt="" src="'+art(picture)+'"><span>小鎮發現簿<small>'+text+'</small></span><b>›</b></button>'
+   el.firstChild.onclick=()=>state==='error'?sync():book()
+   api.repaint?.()
+ }
+ function detail(t){
+   panel9(t.small||t.big,'<h3>'+esc(t.title)+'</h3><p>'+esc(t.summary||'目前沒有摘要，請查看收藏。')+'</p>')
+   const root=$('#inner9')
+   if(allowed()){
+    btn9(root,seen(t)?'再次回顧':'我回顧了，讓小區開花',async()=>{await record([t]);dlg9.close();toast('已記入小鎮發現簿')},true)
+    btn9(root,'幫我應用',()=>apply9([t]))
+    btn9(root,'寫下做法，儲存到我的收穫',()=>edit9({title:t.title.slice(0,140),kind:'想法',body:'',ids:[t.id]},()=>detail(t)))
+   }
+   btn9(root,'查看收藏',()=>{dlg9.close();openDetail(t)})
+   btn9(root,'返回發現簿',book)
+ }
+ function book(){
+   const {all,r,n,notes,picture}=summary(),byID=new Map(all.map(t=>[t.id,t]))
+   const map=new Map()
+   for(const t of r){const key=group(t);if(!map.has(key))map.set(key,[]);map.get(key).push(t)}
+   const ranked=[...map.values()].sort((a,b)=>b.length-a.length)
+   const title=n.length?'小倉鼠帶著收穫回來了':r.length?'小倉鼠正捧著書':'小倉鼠在找下一站'
+   panel9('小鎮發現簿','<div class="townHead"><img alt="" src="'+art(picture)+'"><div><b>'+title+'</b><br>'+esc(rangeLabel())+' · 已分類 '+all.length+' 篇<br>✿ 回顧 '+r.length+' 篇　✦ 應用 '+n.length+' 篇</div></div><div id="townPages"></div>')
+   const el=$('#townPages')
+   if(state==='loading'||state==='error'){el.textContent=state==='loading'?'正在同步，稍後可重新整理。':'暫時無法讀取紀錄。';btn9(el,'重新整理',async()=>{await sync();if(el.isConnected)book()});return}
+   function page(pic,h,p,fn){
+     const b=btn9(el,'',fn);b.className='townPage'
+     b.innerHTML='<img alt="" src="'+art(pic)+'"><span><strong>'+esc(h)+'</strong>'+esc(p)+'</span><b>›</b>'
+   }
+   function shelf(h,list){
+     panel9(h,'');const root=$('#inner9')
+     btn9(root,'‹ 返回發現簿',book)
+     for(const t of list)btn9(root,(lit(t)?'✦ ':seen(t)?'✿ ':'')+t.title,()=>detail(t))
+   }
+   if(!all.length)el.textContent='這段時間還沒有已分類的收藏。'
+   if(ranked.length){
+     const top=ranked[0]
+     page('study','常走的那條路','你在「'+(top[0].small||top[0].big)+'」回顧了 '+top.length+' 篇。',()=>shelf(top[0].small||top[0].big,top))
+     const culture=r.filter(t=>t.big==='娛樂與文化')
+     if(culture.length)page('culture','小倉鼠的休息時間','你曾回顧 '+culture.length+' 篇娛樂與文化收藏。',()=>shelf('娛樂與文化',culture))
+     const cross=notes.find(w=>new Set(w.ids.map(id=>byID.get(id)).filter(Boolean).map(group)).size>1)
+     if(cross)page('world','兩個小區的交會','「'+cross.title+'」串起了不同主題。',()=>shelf('一起用過的收藏',cross.ids.map(id=>byID.get(id)).filter(Boolean)))
+     if(notes.length)page('life','亮著燈的工作坊',notes.length+' 則收穫，點亮了 '+new Set(n.map(group)).size+' 個小區。',()=>{
+       panel9('亮著燈的工作坊','');const root=$('#inner9');btn9(root,'‹ 返回發現簿',book)
+       for(const w of notes)btn9(root,w.title,async()=>{const d=await call9('gains'),g=d.gains.find(x=>x.key===w.key);if(!g)throw Error('這份成果已移除');if(root.isConnected)view9(g)})
+     })
+     page('study','開花的足跡','重溫 '+ranked.length+' 個小區的收藏。',()=>shelf('回顧過的收藏',r))
+   }
+   const rest=all.filter(t=>!seen(t))
+   if(rest.length)page('world','下一站，翻翻舊收藏',rest[0].title,()=>shelf('挑一篇回顧',rest))
+   const note=document.createElement('p');note.className='sub9'
+   note.textContent='依目前地圖範圍，每篇只算一次。打開寶藏摘要、開原文、完成整理或主動確認回顧會開花。儲存收穫會讓來源收藏開花亮燈，AI 成果只計已確認引用。刪除成果後會重新計算。'
+   el.append(note)
+   if(allowed())btn9(el,'同步最新紀錄',async()=>{await sync();if(el.isConnected)book()})
+ }
+ function blossom(g,group,x,y,w){
+let n=Math.min(3,group.filter(i=>seen(i)).length),glow=group.some(i=>lit(i))
+if(!n)return;g.save();g.translate(x,y)
+if(glow){let h=g.createRadialGradient(0,0,0,0,0,w*.94);h.addColorStop(0,'#ffec62');h.addColorStop(.57,'#fff191dc');h.addColorStop(1,'#ffdb6200');g.fillStyle=h;g.fillRect(-w,-w,2*w,2*w);g.font='bold '+Math.max(22,w*.45)+'px serif';g.fillStyle='#ffae14';g.strokeStyle='#fffde5';g.lineWidth=3;g.strokeText('✦',-w*.65,-w*.25);g.fillText('✦',-w*.65,-w*.25)}
+for(let j=0;j<n*2;j++){let u=(j%2?1:-1)*w*(.45+.165*Math.floor(j/2)),v=w*(.35-.11*Math.floor(j/2)),r=Math.max(3,w*.065);g.fillStyle='#548651';g.beginPath();g.ellipse(u,v+r*1.6,r*1.7,r*.7,.4,0,7);g.fill();g.fillStyle=j%3?'#f88590':'#fff9ed';g.strokeStyle='#bc6351';g.lineWidth=.55;g.beginPath();for(let a=0;a<6;a++){let X=u+r*Math.cos(a*1.047),Y=v+r*Math.sin(a*1.047);g.moveTo(X+r*.81,Y);g.arc(X,Y,r*.81,0,7)}g.fill();g.stroke();g.beginPath();g.fillStyle='#ffd351';g.arc(u,v,r*.72,0,7);g.fill()}g.restore()}
+
+ return api
+})()
+
+
+
 const count9=k=>call9('count',{k}).catch(()=>{});
 // 寶藏盒的內容：三份寶藏、換一批、提醒開關
 function box9(data){
@@ -1691,7 +1814,7 @@ function box9(data){
  btn9(root,data.sub?'停止 LINE 提醒':data.inStudy?'恢復 LINE 提醒':'開啟每週 LINE 提醒',async()=>{await call9('subscribe',{value:!data.sub});dlg9.close();toast('提醒設定已更新')})
 }
 function review9(list,name){
- count9('read');
+ town9.record(list,true);
  panel9(name,list.map(t=>'<h3>'+esc(t.title)+'</h3><p>'+esc(t.summary||'尚無摘要')+'</p>').join(''));
  btn9($('#inner9'),'幫我應用',()=>apply9(list),true);
  for(const t of list)btn9($('#inner9'),'查看 '+t.title,()=>{dlg9.close();openDetail(t)})

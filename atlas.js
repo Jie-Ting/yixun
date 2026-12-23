@@ -183,7 +183,14 @@ terrain=fresh.sort((a,b)=>a.pos[1]-b.pos[1]);sceneTime=performance.now()
  function animate(t){if(!total||dead)return;paint();if(t-sceneTime<315)sceneFrame=requestAnimationFrame(animate)}
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&total)sceneFrame=requestAnimationFrame(animate)
 }
-const rich=50
+const town=options.town
+let rich=50
+const redraw=()=>{rich=50+Math.min(40,items.reduce((n,it)=>n+(town.seen(it)?1:0)+(town.lit(it)?2:0),0));paint()}
+if(town)town.repaint=redraw
+function hamster(x,y,w){
+ if(town&&town.pet.complete&&town.pet.naturalWidth){ctx.drawImage(town.pet,x-w*.64,y-w*.64,w*1.28,w*1.28);hits.unshift({x,y,w,h:w,pet:true})}
+ else sprite(19,x,y,w)
+}
 function ratio(m){
  let d=rich/100
  if(!m.area){
@@ -192,7 +199,7 @@ function ratio(m){
  }
  if(!m.primary)return cap((d-.57)*2.33,0,1)
  let ix=m.rank
- if(ix===0)return 1
+ if(ix===0||town&&ix<3&&zones[m.area.i][m.area.j].rows.some(town.seen))return 1
  if(ix===1)return cap((d-.13)/.34,0,1)
  return cap((d-.53-(ix-2)*.17)/.26,0,1)
 }
@@ -210,7 +217,7 @@ function scenery(k,L){
  if(obj.newborn)w*=.2+.8*u
  if(x<-w||x>W+w||y<-w||y>H+w)continue
  ctx.globalAlpha=(L===2?.16+.13*d:1)*(obj.newborn?u:1)*visible
- if(w>2){sprite(obj.id,x,y,w);if(obj.primary)badge(ctx,zones[obj.area.i][obj.area.j].art,x,y,w)}
+ if(town&&obj.primary&&L<2)town.bloom(ctx,zones[obj.area.i][obj.area.j].rows,x,y,w);if(w>2){sprite(obj.id,x,y,w);if(obj.primary)badge(ctx,zones[obj.area.i][obj.area.j].art,x,y,w)}
  if(obj.area&&visible>.45&&L<2)hot.push({x,y,w:max(w,34),h:max(w,34),ob:obj.area,landmark:true,primary:obj.primary})
  }
  ctx.restore()
@@ -315,8 +322,8 @@ ctx.save();ctx.shadowColor='#35200255';ctx.shadowBlur=8;ctx.shadowOffsetY=4;ctx.
 ctx.beginPath();ctx.roundRect(x-w/2+4,y-h-5,w-8,h-8,7);ctx.clip();thumb(p,x-w/2+4,y-h-5,w-8,h-8);ctx.restore()
 hits.push({x,y:y-h/2-5,w,h:h+14,ob:p})
 }}
-hits.push(...hot);let r=cap(k*(rich<30?70:92),rich<30?30:36,rich<30?65:84);if(L<2){for(let point of [...(total<10?[[600,420+265*Math.sqrt(visibleCount/30)+45]]:[]),[455,391],[590,240],[610,593],[774,290],[332,421],[450,212],[689,508],[310,325]]){let [hx,hy]=screen(point);if(hx>40&&hx<W-50&&hy>60&&hy<H-60&&!hot.some(o=>hypot(o.x-hx,o.y-hy)<(o.w+r)*.46)&&reserve(hx,hy,r,r)){sprite(19,hx,hy,r);break}}}
-let cur=(L?blocks:areas).find(o=>o.paths.every(path=>test.isPointInPath(path,...center,"evenodd")))||nearest(L?blocks:areas,center)
+hits.push(...hot);let r=cap(k*(rich<30?70:92),rich<30?30:36,rich<30?65:84);if(L<2){for(let point of [...(total<10?[[600,420+265*Math.sqrt(visibleCount/30)+45]]:[]),[455,391],[590,240],[610,593],[774,290],[332,421],[450,212],[689,508],[310,325]]){let [hx,hy]=screen(point);if(hx>40&&hx<W-50&&hy>60&&hy<H-60&&!hot.some(o=>hypot(o.x-hx,o.y-hy)<(o.w+r)*.46)&&reserve(hx,hy,r,r)){hamster(hx,hy,r);break}}}
+if(town&&!L&&!hits.some(v=>v.pet))hamster(W-42,H*.68,W<500?48:66);let cur=(L?blocks:areas).find(o=>o.paths.every(path=>test.isPointInPath(path,...center,"evenodd")))||nearest(L?blocks:areas,center)
 $('#where').textContent=L?cat[cur.i]+(L===2?' › '+cur.name:''):'全景 · '+blocks.length+' 個小區'
 $('#scale').textContent=Math.round(z*100)+'%'
 }
@@ -328,7 +335,7 @@ function step(t){let f=1-(1-cap((t-t0)/390,0,1))**3;center=p.map((v,i)=>old[i]+(
 anim=requestAnimationFrame(step)}
 function home(){go([600,420],1)}
 function tap(p){if(!total)return;let a=hits.find(({x,y,w,h})=>abs(p[0]-x)<=w/2&&abs(p[1]-y)<=h/2)
-let spot=hits.filter(v=>v.landmark&&abs(v.x-p[0])<v.w*.48&&abs(v.y-p[1])<v.h*.48).sort((l,r)=>dist([l.x,l.y],p)-dist([r.x,r.y],p))[0]
+if(a?.pet)return town.open();let spot=hits.filter(v=>v.landmark&&abs(v.x-p[0])<v.w*.48&&abs(v.y-p[1])<v.h*.48).sort((l,r)=>dist([l.x,l.y],p)-dist([r.x,r.y],p))[0]
 if(spot)return browse(spot.ob)
 if(a){if(a.dot)return go(a.ob.pos,min(12,z*1.7));return jump(a.ob)}
 let point=world(p)
@@ -385,10 +392,10 @@ Promise.all([4,5].map(i=>{
  return assets[i].decode()
 })).then(()=>{
  if(dead)return
- generate();controls();ready=true;resize()
+ generate();controls();ready=true;resize();if(town)redraw()
  observer=new ResizeObserver(()=>{if(!dead&&c.clientWidth)resize()});observer.observe(c)
 }).catch(e=>{if(!dead){console.warn('Atlas unavailable',e);onFail()}})
-return ()=>{dead=true;stop();cancelAnimationFrame(frame);cancelAnimationFrame(sceneFrame);observer?.disconnect();photos.forEach(i=>i.onload=null);photos.clear()}
+return ()=>{if(town&&town.repaint===redraw)town.repaint=null;dead=true;stop();cancelAnimationFrame(frame);cancelAnimationFrame(sceneFrame);observer?.disconnect();photos.forEach(i=>i.onload=null);photos.clear()}
 }
 window.YixunAtlas={mount}
 })()
