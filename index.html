@@ -554,6 +554,25 @@ button:disabled:not(.crumbs button){cursor:default}
 @media(max-width:520px){.nav-bottom a{padding-inline:8px}}
 
 </style>
+<style>
+#atlas907[hidden],#mapbox[hidden],#atlas907 [hidden]{display:none!important}
+#atlas907{font-size:18px;color:#284434}
+#atlas907 .stage{position:relative;background:radial-gradient(#fffdf4,#f7edd7);border-radius:20px;border:1px solid #d6c9aa;overflow:hidden;height:clamp(400px,57dvh,700px)}
+#atlas907 .stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#atlas907 button,#atlas907 summary{font:inherit;font-size:17px;font-weight:700;color:#294938;cursor:pointer}
+#atlas907 button{background:#fffcf2;border:1px solid #dcd1b5;border-radius:13px;padding:9px 12px;min-height:43px}
+#atlas907 .tools,#atlas907 .heading{display:flex;align-items:center;justify-content:center;gap:6px}
+#atlas907 .tools{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff9e9ed;border-radius:14px}
+#atlas907 #scale{font-size:16px;min-width:49px;text-align:center}
+#atlas907 .heading{justify-content:space-between;margin:5px 0;font-weight:bold}
+#atlas907 #where{overflow-wrap:anywhere}
+#atlas907 .zones summary{font-size:18px;padding:12px 5px;border-bottom:1px solid #dcd7c2}
+#atlas907 .zones button{display:flex;gap:10px;align-items:center;width:100%;margin-top:5px;text-align:left;overflow-wrap:anywhere}
+#atlas907 .zones canvas{width:46px;height:46px;flex-shrink:0}
+#atlas907 .pending{margin:8px 0;width:100%}
+#page-map .tabs button{font-size:17px}
+</style>
+<script src="atlas.js"></script>
 </head>
 <body>
 <div id="goBox" role="status"><div class="goWait">正在打開原文…</div><div class="goFail">這個連結打不開了，可能是這篇已經刪掉。<br><a href="./">回到收藏地圖</a></div></div>
@@ -595,6 +614,7 @@ button:disabled:not(.crumbs button){cursor:default}
   <section class="page" id="page-map" hidden>
     <div class="seg tabs" role="tablist" aria-label="檢視">
       <button data-tab="map" aria-pressed="true">地圖</button>
+      <button data-tab="tiles" aria-pressed="false">方格</button>
       <button data-tab="tags" aria-pressed="false">標籤</button>
     </div>
     <div class="stats">
@@ -608,6 +628,7 @@ button:disabled:not(.crumbs button){cursor:default}
       <div class="tl-months" id="tlMonths"></div>
     </div>
     <div class="crumbs" id="crumbs"></div>
+    <div id="atlas907" hidden></div>
     <div id="mapbox"></div>
     <div id="cloud" class="cloud" hidden></div>
     <div class="legend"><span id="legendText">點格子可以一層一層放大</span></div>
@@ -845,6 +866,23 @@ const isPending = it => it.big === PENDING || it.status === 'pending' || BIGS.in
 const rangeLabel = () => { if (WEEK == null) return '到目前為止'; const now = weekStart(new Date()); if (WEEK === now) return '這週'; if (WEEK === now - WEEK_MS) return '上週'; return fmt(new Date(WEEK)) + ' 那週'; };
 
 // ====== 總控：依 TAB 與 POS 畫畫面 ======
+let destroyAtlas907=null, atlasSource907=null, atlasWeek907=null, atlasState907=''
+function drawAtlas907(root,items,pend){
+ const signature=JSON.stringify(items.map(it=>[it.id,it.big,it.small,it.status,!!it.openedAt]))
+ if(destroyAtlas907 && atlasSource907===ALL && atlasWeek907===WEEK && signature===atlasState907)return
+ atlasState907=signature
+ if(destroyAtlas907)destroyAtlas907()
+ atlasSource907=ALL;atlasWeek907=WEEK
+ root.innerHTML='<div class="heading"><span id="where">正在畫地圖…</span><button id="names">純地景</button></div>'+
+ '<div class="stage"><canvas tabindex="0" aria-label="收藏地圖，方向鍵移動，加減鍵縮放，也可從下方清單開啟小區"></canvas><div class="tools"><button id="minus" aria-label="縮小">−</button><span id="scale">100%</span><button id="plus" aria-label="放大">＋</button><button id="home">全景</button></div></div>'+
+ '<button class="pending" hidden></button><div class="zones"></div>'
+ const fallback=()=>{if(destroyAtlas907)destroyAtlas907();destroyAtlas907=null;window.YixunAtlas=null;if(PAGE==='map'&&TAB==='map'&&POS.level===1){render();toast('地圖素材暫時無法載入，已切換為方格。')}}
+ try{
+ destroyAtlas907=window.YixunAtlas.mount(root,{items:items.filter(it=>!isPending(it)),pending:pend.length,base:'./',
+ onArea:big=>logEvent('level_big',big),onGroup:(big,small)=>goto({level:3,big,small}),
+ onPending:()=>goto({level:3,pending:true}),onItem:it=>openDetail(it),onFail:fallback})
+ }catch(e){console.warn(e);fallback()}
+}
 function render(opts) {
   opts = opts || {};
   const items = inRange();
@@ -858,6 +896,7 @@ function render(opts) {
   const shortcut=$('#shortcutUI');
   shortcut.replaceChildren();
   if((SK||NOLOGIN)&&PAGE!=='admin')btn9(shortcut,'我的收穫',()=>gains9());
+  if(PAGE!=='map'||TAB!=='map'||POS.level!==1||!window.YixunAtlas)$('#atlas907').hidden=true;
   if (PAGE === 'admin') { renderAdmin(); return; }
   if (PAGE === 'today') { renderToday(); return; }
   if (PAGE === 'list') { renderList(); return; }
@@ -868,6 +907,11 @@ function render(opts) {
   if (TAB === 'tags' && POS.level === 1) { map.hidden = true; cloud.hidden = false; renderCloud(items); renderCrumbs(); return; }
   cloud.hidden = true; map.hidden = false;
   renderCrumbs();
+  if (TAB==='map' && POS.level===1 && window.YixunAtlas) {
+    const root=$('#atlas907');root.hidden=false;map.hidden=true
+    $('#legendText').textContent='雙指縮放，點地標看小區收藏。放大後可點近期縮圖，完整收藏請展開上方大區。'
+    drawAtlas907(root,items,pend);return
+  }
   if (POS.level === 1) renderL1(items, opts.anim);
   else if (POS.level === 2) renderL2(items, opts.anim);
   else renderL3(items, opts.anim);
@@ -900,7 +944,8 @@ function renderCrumbs() {
 }
 
 function goBack() {
-  if (POS.level === 3 && POS.small) goto({ level: 2, big: POS.big }, 'out');
+  if (POS.level === 3 && POS.small && TAB==='map' && window.YixunAtlas) goto({level:1},'out');
+  else if (POS.level === 3 && POS.small) goto({ level: 2, big: POS.big }, 'out');
   else goto({ level: 1 }, 'out');
 }
 
@@ -977,7 +1022,7 @@ function renderL2(items, anim) {
   const map = $('#mapbox'); map.className = ''; map.innerHTML = '';
   const list = items.filter(it => it.big === POS.big);
   if (!list.length) { map.innerHTML = `<div class="empty">${rangeLabel()}這一區還沒有收藏。</div>`; return; }
-  const bySmall = {};
+  const bySmall = Object.create(null);
   list.forEach(it => { (bySmall[it.small] = bySmall[it.small] || []).push(it); });
   const kids = Object.keys(bySmall).map(sName => ({ name: sName, items: bySmall[sName].sort((a, c) => c.savedAt - a.savedAt), n: bySmall[sName].length, read: bySmall[sName].filter(it => it.openedAt).length })).sort((a, b) => b.n - a.n);
   map.style.setProperty('--mapH','max(clamp(480px,62dvh,670px),'+(Math.ceil(kids.length/Math.max(2,Math.floor(map.clientWidth/155)))*152)+'px)');
@@ -1009,7 +1054,7 @@ function renderL2(items, anim) {
 function renderL3(items, anim) {
   const map = $('#mapbox'); map.className = 'wall'; map.innerHTML = '';
   let list;
-  if (POS.small) list = items.filter(it => it.big === POS.big && it.small === POS.small);
+  if (POS.small) list = items.filter(it => it.big === POS.big && (it.small||'未分類') === POS.small);
   else if (POS.pending) list = items.filter(isPending);
   else if (POS.tag) list = items.filter(it => it.tags.indexOf(POS.tag) >= 0);
   else list = POS.items || [];
@@ -1123,6 +1168,7 @@ async function recat(it, big, small, quiet) {
     try { const d = await api(`action=recat&id=${it.id}&big=${encodeURIComponent(big)}&small=${encodeURIComponent(small)}`); if (!d.ok) throw new Error(d.error); }
     catch (e) { it.big = oldBig; it.small = oldSmall; toast('存失敗：' + e.message); return; }
   }
+  if(oldSmall!==small||oldBig!==big)it.landmark=null;
   if (quiet) return;
   toast('改好了');
   closeSheet();
